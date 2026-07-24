@@ -704,12 +704,18 @@
        padding) runs along the very bottom of the screen. float-stack
        used the same bottom:20px offset as desktop, which put the
        WhatsApp/Ask-Amana buttons directly on top of the bottom-nav's
-       Messages/Profile buttons (float-stack's z-index:70 is above
-       bottom-nav's z-index:60), silently swallowing taps meant for the
-       nav. Push the stack up by the nav's height so they stack instead
-       of overlap. */
+       Messages/Profile buttons. Push the stack up by the nav's height so
+       they stack instead of overlap. */
     .float-stack{ bottom:calc(64px + 20px); }
   }
+  /* body.overlay-panel-open is toggled by syncOverlayClassForPanel() any
+     time a full-screen mobile panel (Cart, Account, My Orders, etc,
+     z-index:200) is open. Those panels sit above .float-stack (70), so
+     without this the WhatsApp/Ask-Amana FABs kept floating fixed on top
+     of the panel's content — visually overlapping it and swallowing taps
+     meant for whatever was underneath. Hide the stack while a panel
+     covers the screen; it reappears once the panel closes. */
+  body.overlay-panel-open .float-stack{ display:none; }
   .fab{
     width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center;
     font-size:22px; border:none; box-shadow:0 3px 10px rgba(0,0,0,.25); flex-shrink:0; align-self:flex-end;
@@ -744,7 +750,13 @@
 
   /* ============ MODAL ============ */
   .overlay{
-    display:none; position:fixed; inset:0; background:rgba(20,27,51,.55); z-index:80;
+    /* z-index:220 — above .bottom-nav (210) and the full-screen mobile
+       panels (200, see .mobile-overlay-panel below). This modal (order
+       confirmations, buy flow, etc.) is opened from inside those panels
+       too, e.g. tapping Checkout from the Cart panel — at the old
+       z-index:80 it rendered underneath the 200-level panel and was
+       effectively invisible/unusable on mobile. */
+    display:none; position:fixed; inset:0; background:rgba(20,27,51,.55); z-index:220;
     align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto;
   }
   .overlay.open{ display:flex; }
@@ -1341,6 +1353,16 @@ function switchTab(name){
   // not one of these top-level tabs — leaving the market tab entirely
   // means the cart section is hidden too, so drop the FAB-stack offset.
   if(name !== 'market') document.body.classList.remove('cart-footer-visible');
+  // Cart/Account Hub/My Orders/etc. all live *inside* #panelMarket and
+  // only go invisible when it does because the parent tab-panel gets
+  // display:none — their own inline display style never resets. Without
+  // this, opening e.g. Cart, switching to Sell, then back to Market made
+  // Cart silently reappear on top of the marketplace grid, still "open"
+  // from before. Closing them explicitly on every tab change (not just
+  // when leaving market) keeps re-entering Market always showing a clean
+  // marketplace view, matching what switching tabs looks like everywhere
+  // else in the app.
+  hideMarketSidePanels();
   if(name === 'market' && !window._marketLoaded){
     window._marketLoaded = true;
     loadMarketplace();
@@ -1961,7 +1983,12 @@ async function handleMarketSetPassword(){
 async function proceedToCheckoutProfile(){
   document.getElementById('modalBody').innerHTML = '<p style="font-size:13px; color:var(--ink-soft);">Checking your profile...</p>';
   var profile = await fetchCustomerProfile(currentOrder.email, currentOrder.sessionToken);
-  if(profile && profile.name && profile.phone && profile.address){
+  // profile.lga is required too, not just address — see showCheckoutProfileStep's
+  // comment. A profile saved before that fix (or via some other path) can have
+  // name/phone/address but no lga; skipping straight to finalizeMarketOrder()
+  // for that buyer would just hit the backend's "select your LGA" check with
+  // no form on screen left to fix it, so route back into the form instead.
+  if(profile && profile.name && profile.phone && profile.address && profile.lga){
     currentOrder.customer = profile;
     if(currentOrder.isOffer){ await finalizeOffer(); } else { await finalizeMarketOrder(); }
     return;
@@ -1972,12 +1999,28 @@ async function proceedToCheckoutProfile(){
 function showCheckoutProfileStep(profile){
   profile = profile || {};
   var prefillName = profile.name || (currentOrder && currentOrder.googleName) || '';
+  // Structured address (street/apt/lga/landmark) mirrors what the backend
+  // expects in POST /customers (see amana-backend routes/customers.js
+  // formatStructuredAddress) and what it checks before allowing checkout
+  // on a katsina_only listing (POST /orders/marketplace requires
+  // customers.lga to be set — see that route). This form used to only
+  // collect a flat address string with no LGA field at all, so lga never
+  // got saved and checkout on a katsina_only listing always failed at
+  // that check with "Please select your LGA..." no matter what the buyer
+  // typed into the address box — there was simply no way to satisfy it.
+  var parsed = Amana.parseStructuredAddress(profile.address || '');
+  var lgaOptions = Amana.KATSINA_LGAS.map(function(l){
+    return '<option value="' + escapeHtml(l) + '"' + (l === parsed.lga ? ' selected' : '') + '>' + escapeHtml(l) + '</option>';
+  }).join('');
   document.getElementById('modalBody').innerHTML =
     '<h3>Delivery details</h3>' +
     '<p class="modal-sub">So the seller and rider know where to send this.</p>' +
     '<div class="field"><label for="checkoutNameInput">Your name</label><input type="text" id="checkoutNameInput" value="' + escapeHtml(prefillName) + '" autofocus></div>' +
     '<div class="field"><label for="checkoutPhoneInput">Phone number</label><input type="tel" id="checkoutPhoneInput" value="' + escapeHtml(profile.phone || '') + '"></div>' +
-    '<div class="field"><label for="checkoutAddressInput">Delivery address</label><input type="text" id="checkoutAddressInput" value="' + escapeHtml(profile.address || '') + '"></div>' +
+    '<div class="field"><label for="checkoutStreetInput">Street address</label><input type="text" id="checkoutStreetInput" value="' + escapeHtml(parsed.street || '') + '" placeholder="House number and street"></div>' +
+    '<div class="field"><label for="checkoutLgaSelect">LGA (Local Government Area)</label>' +
+      '<select id="checkoutLgaSelect"><option value="">Select your LGA…</option>' + lgaOptions + '</select></div>' +
+    '<div class="field"><label for="checkoutLandmarkInput">Nearest landmark (optional)</label><input type="text" id="checkoutLandmarkInput" value="' + escapeHtml(parsed.landmark || '') + '"></div>' +
     '<div id="checkoutProfileError"></div>' +
     '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="handleCheckoutProfileSubmit()">Continue</button>';
 }
@@ -1987,16 +2030,18 @@ async function handleCheckoutProfileSubmit(){
   errEl.innerHTML = '';
   var name = document.getElementById('checkoutNameInput').value.trim();
   var phone = document.getElementById('checkoutPhoneInput').value.trim();
-  var address = document.getElementById('checkoutAddressInput').value.trim();
-  if(!name || !phone || !address){
-    errEl.innerHTML = '<p class="inline-error">Name, phone number, and address are all required.</p>';
+  var street = document.getElementById('checkoutStreetInput').value.trim();
+  var lga = document.getElementById('checkoutLgaSelect').value;
+  var landmark = document.getElementById('checkoutLandmarkInput').value.trim();
+  if(!name || !phone || !street || !lga){
+    errEl.innerHTML = '<p class="inline-error">Name, phone number, street address, and LGA are all required.</p>';
     return;
   }
   try{
     var res = await fetch(API_BASE + '/customers', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-      body: JSON.stringify({ email: currentOrder.email, name:name, phone:phone, address:address })
+      body: JSON.stringify({ email: currentOrder.email, name:name, phone:phone, street:street, lga:lga, landmark:landmark })
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save your details.'); }
@@ -6141,7 +6186,6 @@ function handleBottomNavClick(which){
   });
   if(which === 'home'){
     switchTab('market');
-    hideMarketSidePanels();
     window.scrollTo({ top:0, behavior:'smooth' });
   } else if(which === 'sell'){
     switchTab('sell');

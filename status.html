@@ -623,12 +623,22 @@ async function loadOrders(isDemo){
   startOrdersPolling();
 }
 
+// Guards against out-of-order responses: with a poll firing every
+// POLL_INTERVAL_MS, a slow response to an earlier request could arrive
+// after a faster response to a later one and overwrite it with stale
+// data. Each call gets a sequence number; only the response matching the
+// most recently *sent* request is allowed to render.
+var ordersFetchSeq = 0;
+
 async function fetchAndRenderOrders(){
   var listEl = document.getElementById('orderList');
+  var seq = ++ordersFetchSeq;
   try{
     var res = await fetch(API_BASE + '/orders/mine/' + session.email, {
-      headers:{ 'Authorization':'Bearer ' + session.token }
+      headers:{ 'Authorization':'Bearer ' + session.token },
+      cache:'no-store'
     });
+    if(seq !== ordersFetchSeq) return; // a newer request has since started — drop this stale response
     if(res.status === 401 || res.status === 403){
       // Cached token no longer valid server-side — drop it and send them
       // back to the login step for a fresh OTP, rather than looping on
@@ -641,9 +651,11 @@ async function fetchAndRenderOrders(){
       return;
     }
     var data = await res.json();
+    if(seq !== ordersFetchSeq) return; // stale by the time the body finished parsing too
     if(!res.ok){ throw new Error(data.error || 'Could not load your orders.'); }
     renderOrders(data.orders, false);
   }catch(err){
+    if(seq !== ordersFetchSeq) return;
     listEl.innerHTML = '<div class="empty-state">' + err.message + '</div>';
   }
 }
