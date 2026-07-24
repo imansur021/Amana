@@ -1006,6 +1006,14 @@
         <div class="meta">${escapeHtml(app.email)} · applied ${fmtDate(app.applied_at)}</div>
         <div class="desc">
           ${escapeHtml(app.bank_name)} · ${escapeHtml(app.account_number)} · ${escapeHtml(app.account_name)}
+          ${app.account_name_match_status === 'match' ? ' · <span class="badge approved">Name matches bank record</span>' : ''}
+          ${app.account_name_match_status === 'mismatch' ? ` · <span class="badge rejected">Name does not match bank record${app.account_name_resolved ? ' (bank has: ' + escapeHtml(app.account_name_resolved) + ')' : ''}</span>` : ''}
+          ${app.account_name_match_status === 'unchecked' ? ' · <span class="badge pending">Bank name not yet checked</span>' : ''}
+        </div>
+        <div class="desc">
+          ID: ${app.id_type ? escapeHtml(app.id_type.toUpperCase()) + ' ' + escapeHtml(app.id_number || '') : '<span style="color:#b33;">Not on file</span>'}
+          ${app.id_photo_url ? ` · <a href="${escapeHtml(app.id_photo_url)}" target="_blank" rel="noopener">view photo</a>` : ''}
+          ${app.id_type ? (app.id_verified ? ' · <span class="badge approved">ID verified</span>' : ' · <span class="badge pending">ID not yet verified</span>') : ''}
         </div>
         ${app.application_note ? `<div class="meta">Note: ${escapeHtml(app.application_note)}</div>` : ''}
       `;
@@ -1017,6 +1025,43 @@
       badge.className = 'badge ' + app.application_status;
       badge.textContent = app.application_status;
       controls.appendChild(badge);
+
+      if (app.id_type && !app.id_verified) {
+        const verifyBtn = document.createElement('button');
+        verifyBtn.className = 'ghost small';
+        verifyBtn.textContent = 'Mark ID verified';
+        verifyBtn.onclick = async () => {
+          verifyBtn.disabled = true;
+          try {
+            await api(`/sellers/${encodeURIComponent(app.email)}/id-verification`, {
+              method: 'PATCH',
+              body: JSON.stringify({ verified: true }),
+            });
+            loadSellers();
+          } catch (err) {
+            alert(err.message);
+            verifyBtn.disabled = false;
+          }
+        };
+        controls.appendChild(verifyBtn);
+      }
+
+      if (app.account_name_match_status !== 'match') {
+        const recheckBtn = document.createElement('button');
+        recheckBtn.className = 'ghost small';
+        recheckBtn.textContent = app.account_name_match_status === 'unchecked' ? 'Check bank name' : 'Re-check bank name';
+        recheckBtn.onclick = async () => {
+          recheckBtn.disabled = true;
+          try {
+            await api(`/sellers/${encodeURIComponent(app.email)}/account-name-check`, { method: 'POST' });
+            loadSellers();
+          } catch (err) {
+            alert(err.message);
+            recheckBtn.disabled = false;
+          }
+        };
+        controls.appendChild(recheckBtn);
+      }
 
       if (app.application_status === 'pending') {
         const row = document.createElement('div');

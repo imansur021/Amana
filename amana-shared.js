@@ -72,14 +72,16 @@
   }
 
   // ---- category / condition tables — keep in sync with amana-backend/routes/listings.js ----
+  // Ordered by validated survey demand (clothes/fashion > electronics > food),
+  // not alphabetically or by launch convenience — see seller survey results.
   var CATEGORIES = [
-    { value: 'electronics',     label: 'Electronics' },
     { value: 'fashion',         label: 'Fashion & Clothing' },
+    { value: 'electronics',     label: 'Electronics' },
+    { value: 'food',            label: 'Food & Snacks' },
     { value: 'home',            label: 'Home & Kitchen' },
     { value: 'beauty',          label: 'Beauty & Personal Care' },
     { value: 'baby_kids',       label: 'Baby & Kids' },
     { value: 'sports_outdoors', label: 'Sports & Outdoors' },
-    { value: 'food',            label: 'Food & Snacks' },
     { value: 'other',           label: 'Other' }
   ];
 
@@ -93,6 +95,78 @@
     food: 'Food & Snacks',
     other: 'Other'
   };
+
+  // Second-level categories, keyed by their parent category's value. Kept
+  // deliberately shallow (one level, no further nesting) and only where
+  // there's likely enough listing volume to make drilling down useful —
+  // 'other' has none on purpose, since it's the catch-all bucket and a
+  // subcategory list for "everything that didn't fit elsewhere" wouldn't
+  // mean anything. This mirrors amana-backend/routes/listings.js
+  // SUBCATEGORIES — same "typed twice, keep in sync" convention as
+  // CATEGORIES/VALID_CATEGORIES above.
+  var SUBCATEGORIES = {
+    fashion: [
+      { value: 'mens_clothing',     label: "Men's Clothing" },
+      { value: 'womens_clothing',   label: "Women's Clothing" },
+      { value: 'kids_clothing',     label: "Kids' Clothing" },
+      { value: 'shoes',             label: 'Shoes' },
+      { value: 'bags_accessories',  label: 'Bags & Accessories' },
+      { value: 'jewelry_watches',   label: 'Jewelry & Watches' }
+    ],
+    electronics: [
+      { value: 'mobile_phones',       label: 'Mobile Phones' },
+      { value: 'phone_accessories',   label: 'Phone Accessories' },
+      { value: 'laptops_computers',   label: 'Laptops & Computers' },
+      { value: 'audio_headphones',    label: 'Audio & Headphones' },
+      { value: 'tv_home_electronics', label: 'TVs & Home Electronics' },
+      { value: 'cameras',             label: 'Cameras' },
+      { value: 'gaming',              label: 'Gaming' }
+    ],
+    food: [
+      { value: 'groceries',           label: 'Groceries' },
+      { value: 'snacks_drinks',       label: 'Snacks & Drinks' },
+      { value: 'spices_condiments',   label: 'Spices & Condiments' },
+      { value: 'homemade_delicacies', label: 'Homemade & Local Delicacies' }
+    ],
+    home: [
+      { value: 'kitchen_dining',       label: 'Kitchen & Dining' },
+      { value: 'furniture',            label: 'Furniture' },
+      { value: 'home_decor',           label: 'Home Decor' },
+      { value: 'bedding',              label: 'Bedding' },
+      { value: 'storage_organization', label: 'Storage & Organization' }
+    ],
+    beauty: [
+      { value: 'skincare',             label: 'Skincare' },
+      { value: 'makeup',               label: 'Makeup' },
+      { value: 'hair_care',            label: 'Hair Care & Extensions' },
+      { value: 'perfumes',             label: 'Perfumes' },
+      { value: 'personal_care_tools',  label: 'Personal Care Tools' }
+    ],
+    baby_kids: [
+      { value: 'baby_gear',            label: 'Baby Gear' },
+      { value: 'toys_games',           label: 'Toys & Games' },
+      { value: 'kids_clothing_shoes',  label: "Kids' Clothing & Shoes" },
+      { value: 'feeding_nursing',      label: 'Feeding & Nursing' }
+    ],
+    sports_outdoors: [
+      { value: 'fitness_exercise',  label: 'Fitness & Exercise' },
+      { value: 'outdoor_camping',   label: 'Outdoor & Camping' },
+      { value: 'sportswear',        label: 'Sportswear' },
+      { value: 'bicycles',          label: 'Bicycles' }
+    ]
+    // 'other' intentionally has no entry — falsy lookups just mean "no
+    // subcategories for this category", handled at every call site below.
+  };
+
+  // Flat value -> label lookup across every category's subcategories, for
+  // contexts (like a listing card) that have a subcategory value on hand
+  // but not necessarily which category it belongs to.
+  var SUBCATEGORY_LABELS = {};
+  Object.keys(SUBCATEGORIES).forEach(function(catValue){
+    SUBCATEGORIES[catValue].forEach(function(sub){
+      SUBCATEGORY_LABELS[sub.value] = sub.label;
+    });
+  });
 
   var CONDITION_LABELS = {
     new: 'New',
@@ -125,12 +199,66 @@
   };
 
   function categoryLabel(c) { return CATEGORY_LABELS[c] || c; }
+  function subcategoryLabel(s) { return s ? (SUBCATEGORY_LABELS[s] || s) : ''; }
+  // Returns [] (not undefined) for categories with no subcategory list —
+  // callers can always .map()/.length this without a null check.
+  function subcategoriesFor(categoryValue) { return SUBCATEGORIES[categoryValue] || []; }
   function conditionLabel(c) { return CONDITION_LABELS[c] || c; }
   function payoutLabel(status) { return PAYOUT_LABELS[status] || status; }
   function deliveryAreaLabel(a) { return DELIVERY_AREA_LABELS[a] || a; }
   function deliveryZoneLabel(z) { return (DELIVERY_ZONES[z] || {}).label || z; }
   function deliveryZoneFeeNgn(z) { return (DELIVERY_ZONES[z] || {}).feeNgn || 0; }
   function deliveryZoneEtaLabel(z) { return (DELIVERY_ZONES[z] || {}).etaLabel || ''; }
+
+  var KATSINA_LGAS = [
+    'Katsina', 'Batagarawa', 'Batsari', 'Baure', 'Bindawa', 'Charanchi',
+    'Dan Musa', 'Dandume', 'Danja', 'Daura', 'Dutsi', 'Dutsin-Ma',
+    'Faskari', 'Funtua', 'Ingawa', 'Jibia', 'Kafur', 'Kaita', 'Kankara',
+    'Kankia', 'Kurfi', 'Kusada', 'Mai\u2019Adua', 'Malumfashi',
+    'Mani', 'Mashi', 'Matazu', 'Musawa', 'Rimi', 'Sabuwa', 'Safana',
+    'Sandamu', 'Zango'
+  ];
+  function lgaToDeliveryZone(lga) {
+    return (lga === 'Katsina') ? 'katsina_metro' : 'katsina_other_lga';
+  }
+
+  function formatStructuredAddress(addr) {
+    if (!addr) return '';
+    var parts = [];
+    if (addr.street) parts.push(addr.street);
+    if (addr.apt) parts.push(addr.apt);
+    var line2 = [];
+    if (addr.lga) line2.push(addr.lga + ' LGA');
+    line2.push('Katsina State');
+    parts.push(line2.join(', '));
+    if (addr.landmark) parts.push('Landmark: ' + addr.landmark);
+    return parts.join(' | ');
+  }
+
+  function parseStructuredAddress(str) {
+    var out = { street: '', apt: '', lga: '', landmark: '' };
+    if (!str) return out;
+    var segments = String(str).split(' | ');
+    var lgaSegIdx = -1, lga = '';
+    segments.forEach(function(s, i){
+      var m = s.match(/^(.*?) LGA, Katsina State$/);
+      if (m) { lga = m[1].trim(); lgaSegIdx = i; }
+    });
+    var landmarkIdx = -1, landmark = '';
+    segments.forEach(function(s, i){
+      if (/^Landmark:/.test(s)) { landmark = s.replace(/^Landmark:\s*/, ''); landmarkIdx = i; }
+    });
+    var rest = segments.filter(function(s, i){ return i !== lgaSegIdx && i !== landmarkIdx; });
+    if (lgaSegIdx === -1 && landmarkIdx === -1) {
+      out.street = str;
+      return out;
+    }
+    out.street = rest[0] || '';
+    out.apt = rest[1] || '';
+    out.lga = lga;
+    out.landmark = landmark;
+    return out;
+  }
 
   // Short location tag for a marketplace card — "Katsina metro", "Other
   // Katsina LGA", or "Nationwide delivery" for listings not restricted to
@@ -432,6 +560,7 @@
 
   var Amana = {
     CATEGORIES: CATEGORIES,
+    SUBCATEGORIES: SUBCATEGORIES,
     PAYOUT_ACCOUNT: PAYOUT_ACCOUNT,
     bankDetailsHTML: bankDetailsHTML,
     copyAccountNumber: copyAccountNumber,
@@ -441,9 +570,15 @@
     RATE_UPDATED: RATE_UPDATED,
     calcPricing: calcPricing,
     categoryLabel: categoryLabel,
+    subcategoryLabel: subcategoryLabel,
+    subcategoriesFor: subcategoriesFor,
     conditionLabel: conditionLabel,
     deliveryAreaLabel: deliveryAreaLabel,
     deliveryZoneLabel: deliveryZoneLabel,
+    KATSINA_LGAS: KATSINA_LGAS,
+    lgaToDeliveryZone: lgaToDeliveryZone,
+    formatStructuredAddress: formatStructuredAddress,
+    parseStructuredAddress: parseStructuredAddress,
     deliveryZoneFeeNgn: deliveryZoneFeeNgn,
     deliveryZoneEtaLabel: deliveryZoneEtaLabel,
     listingLocationLabel: listingLocationLabel,

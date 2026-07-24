@@ -48,15 +48,30 @@
 
   .wrap{ max-width:640px; margin:0 auto; padding:0 24px; }
 
+  /* ============ HEADER (matches app.html exactly, so tracking never
+     feels like a separate site) ============ */
   .site-header{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:16px 24px; background:var(--indigo-950); border-bottom:1px solid var(--indigo-800);
+    position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between;
+    padding:12px 24px; background:var(--indigo-950); border-bottom:1px solid var(--indigo-800);
+    flex-wrap:wrap; gap:8px 16px;
   }
-  .logo{ display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:700; font-size:22px; color:var(--cream); letter-spacing:.2px; text-decoration:none; }
+  .logo{ display:flex; align-items:center; gap:7px; font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--cream); letter-spacing:.2px; text-decoration:none; }
   .logo em{ font-style:normal; color:var(--ochre-light); }
-  .logo-mark{ width:26px; height:26px; flex-shrink:0; }
-  .header-link{ font-size:13.5px; color:#C9CEE0; text-decoration:none; }
-  .header-link:hover{ color:var(--cream); }
+  .logo-mark{ width:20px; height:20px; flex-shrink:0; }
+  .site-header .btn{ padding:9px 16px; font-size:13px; gap:6px; }
+  .header-links{ display:flex; align-items:center; gap:2px 6px; flex-wrap:wrap; }
+  .header-link{
+    font-size:13.5px !important; color:#C9CEE0; text-decoration:none; padding:10px 12px;
+    display:inline-flex; align-items:center; min-height:40px; border-radius:6px;
+    transition:color .12s ease, background .12s ease; background:none; border:none; cursor:pointer; font-family:inherit;
+  }
+  .header-link:hover{ color:var(--cream); background:rgba(255,255,255,.06); }
+  .header-divider{ width:1px; height:22px; background:var(--indigo-700); margin:0 4px; }
+  @media (max-width:480px){
+    .header-links{ order:3; width:100%; justify-content:space-between; gap:2px; }
+    .header-link{ font-size:12.5px !important; padding:8px 6px; }
+    .header-divider{ display:none; }
+  }
 
   .page-head{ padding:48px 0 8px; text-align:center; }
   .page-head h1{ font-size:clamp(26px,5vw,34px); font-weight:700; margin-bottom:8px; }
@@ -183,6 +198,43 @@
     .stamp-label{ display:none; }
   }
 
+  /* ---- detailed tracking timeline (vertical event log) ----
+     Sits below the compact stamp tracker, collapsed by default. The
+     stamp tracker stays as the at-a-glance summary; this is for anyone
+     who wants the full step-by-step history with timestamps. */
+  .tracking-toggle{
+    background:none; border:none; color:var(--ochre-dark); font-size:13px; font-weight:600;
+    padding:10px 0 0; cursor:pointer; display:flex; align-items:center; gap:5px;
+  }
+  .tracking-toggle:hover{ color:var(--ochre); }
+  .tracking-toggle .chev{ transition:transform .15s ease; font-size:11px; }
+  .tracking-toggle.open .chev{ transform:rotate(90deg); }
+  .timeline{ list-style:none; margin:14px 0 0; padding:0 0 0 4px; display:none; }
+  .timeline.open{ display:block; }
+  .timeline-item{ position:relative; padding:0 0 20px 26px; }
+  .timeline-item:last-child{ padding-bottom:2px; }
+  .timeline-item::before{
+    /* the dot */
+    content:''; position:absolute; left:0; top:3px; width:11px; height:11px; border-radius:50%;
+    background:var(--cream); border:2px solid #C9BFA4; box-sizing:border-box;
+  }
+  .timeline-item::after{
+    /* the connecting line down to the next dot */
+    content:''; position:absolute; left:5px; top:14px; bottom:0; width:1px; background:#D9CBA5;
+  }
+  .timeline-item:last-child::after{ display:none; }
+  .timeline-item.done::before{ background:var(--ochre); border-color:var(--ochre); }
+  .timeline-item.current::before{
+    background:var(--cream); border-color:var(--ochre); box-shadow:0 0 0 3px rgba(171,91,46,.18);
+  }
+  .timeline-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:3px; }
+  .timeline-title{ font-size:14px; font-weight:600; color:var(--ink-soft); }
+  .timeline-item.done .timeline-title, .timeline-item.current .timeline-title{ color:var(--ink); }
+  .timeline-time{ font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft); }
+  .timeline-desc{ font-size:13px; color:var(--ink-soft); line-height:1.5; }
+  .timeline-item.cancelled-note-item::before{ background:var(--red); border-color:var(--red); }
+  .timeline-item.cancelled-note-item .timeline-title{ color:var(--red); }
+
   .cancelled-note{
     background:#F6E7E5; border:1px solid #E3BFBA; color:var(--red);
     border-radius:8px; padding:10px 14px; font-size:13.5px; margin-top:16px;
@@ -200,7 +252,7 @@
 <body>
 
 <header class="site-header">
-  <a class="logo" href="index.html">
+  <a class="logo" href="index.html" style="text-decoration:none;">
     <svg class="logo-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <g transform="translate(50,52)">
         <path d="M0,-30 L26,-19.5 L26,2.5 C26,21 14,32.5 0,37.5 C-14,32.5 -26,21 -26,2.5 L-26,-19.5 Z" fill="#AB5B2E"/>
@@ -208,9 +260,11 @@
         <path d="M-13,2.5 L-4,13 L15.5,-9" fill="none" stroke="#F6F1E4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </svg>
-    Aman<em>a</em>
+    Am<em>a</em>na
   </a>
-  <a class="header-link" href="index.html">Back to site</a>
+  <div class="header-links">
+    <a class="header-link" href="app.html">Back to marketplace</a>
+  </div>
 </header>
 
 <div class="wrap">
@@ -641,6 +695,120 @@ function stampsHTML(status){
   return '<div class="tracker-wrap"><div class="tracker-line"></div><div class="tracker">' + stampsMarkup + '</div></div>';
 }
 
+var RIDER_STATUS_TIMELINE_LABELS = {
+  picked_up: { title:'Rider picked up the item', desc:'Your rider has collected the item from the seller and is preparing to head your way.' },
+  en_route:  { title:'Rider is on the way', desc:'Your order is out for delivery. Keep your phone nearby in case the rider needs to reach you.' },
+  delivered: { title:'Rider marked as delivered', desc:'The rider has marked this as delivered. Confirm arrival once you\'ve checked the item to release payment.' }
+};
+
+// Builds the expandable, timestamped event log for one order — same
+// underlying status/timestamp fields as stampsHTML above, just laid out
+// as a vertical history with a description per step instead of a
+// compact horizontal summary. Events are listed most-recent-first, like
+// a courier tracking page, and only include steps that have actually
+// happened (no "Arrived" row until arrived_at is actually set).
+function timelineHTML(order){
+  if(order.status === 'cancelled'){
+    return '<ul class="timeline" id="timeline-' + order.id + '">' +
+      '<li class="timeline-item cancelled-note-item">' +
+        '<div class="timeline-head"><span class="timeline-title">Order cancelled</span></div>' +
+        '<div class="timeline-desc">This order was cancelled. Message Amana on WhatsApp if you have questions.</div>' +
+      '</li>' +
+      '<li class="timeline-item done">' +
+        '<div class="timeline-head"><span class="timeline-title">Order placed</span>' +
+          (order.created_at ? '<span class="timeline-time">' + fmtDate(order.created_at) + '</span>' : '') + '</div>' +
+        '<div class="timeline-desc">Order confirmed, seller was notified to prepare it.</div>' +
+      '</li>' +
+    '</ul>';
+  }
+
+  var events = [];
+
+  // Delivered / arrived — the buyer's own confirmation, the most final step.
+  if(order.status === 'arrived'){
+    events.push({
+      done:true,
+      title:'Delivered',
+      time:order.arrived_at,
+      desc:'You confirmed this order arrived. Payment has been released to the seller.'
+    });
+  }
+
+  // Rider self-reported pings — finer-grained than the order status itself,
+  // so they slot in between "Shipped" and "Delivered" when present.
+  if(order.rider_status && RIDER_STATUS_TIMELINE_LABELS[order.rider_status]){
+    var rl = RIDER_STATUS_TIMELINE_LABELS[order.rider_status];
+    events.push({
+      done:true,
+      title:rl.title,
+      time:order.rider_status_updated_at,
+      desc:rl.desc + (order.rider_name ? ' Rider: ' + order.rider_name + (order.rider_phone ? ' · ' + order.rider_phone : '') + '.' : '')
+    });
+  }
+
+  // Shipped — seller handed the item to a rider.
+  if(order.shipped_at || order.status === 'shipped' || order.status === 'arrived'){
+    events.push({
+      done:true,
+      title:'Shipped',
+      time:order.shipped_at,
+      desc: order.delivery_zone
+        ? 'The seller handed this order to a rider for delivery to ' + Amana.deliveryZoneLabel(order.delivery_zone) + '.'
+        : 'The seller handed this order off for delivery.'
+    });
+  }
+
+  // Ordered / packed — seller confirmed and is preparing the item. Shown
+  // once the order has moved past pending, since that's the real signal
+  // the seller has acted on it.
+  if(order.status === 'ordered' || order.status === 'shipped' || order.status === 'arrived'){
+    events.push({
+      done:true,
+      title:'Order confirmed',
+      time:null,
+      desc:'The seller confirmed your order and is preparing the item.'
+    });
+  }
+
+  // Placed — always present, the one event every order has.
+  events.push({
+    done:true,
+    title:'Order placed',
+    time:order.created_at,
+    desc:'You placed this order and it was sent to the seller.'
+  });
+
+  // Mark whichever event corresponds to the order's current status as
+  // "current" rather than "done", so the log visually distinguishes
+  // "this already happened" from "this is where things stand right now".
+  var currentTitleByStatus = {
+    pending:'Order placed', ordered:'Order confirmed', shipped:'Shipped', arrived:'Delivered'
+  };
+  var currentTitle = currentTitleByStatus[order.status];
+  var markedCurrent = false;
+  events.forEach(function(e){
+    if(!markedCurrent && e.title === currentTitle){ e.current = true; e.done = false; markedCurrent = true; }
+  });
+
+  return '<ul class="timeline" id="timeline-' + order.id + '">' +
+    events.map(function(e){
+      var cls = 'timeline-item' + (e.current ? ' current' : (e.done ? ' done' : ''));
+      return '<li class="' + cls + '">' +
+        '<div class="timeline-head"><span class="timeline-title">' + e.title + '</span>' +
+          (e.time ? '<span class="timeline-time">' + fmtDate(e.time) + '</span>' : '') + '</div>' +
+        '<div class="timeline-desc">' + e.desc + '</div>' +
+      '</li>';
+    }).join('') +
+  '</ul>';
+}
+
+function toggleTrackingTimeline(orderId, btnEl){
+  var panel = document.getElementById('timeline-' + orderId);
+  var open = panel.classList.toggle('open');
+  btnEl.classList.toggle('open', open);
+  btnEl.querySelector('.toggle-label').textContent = open ? 'Hide tracking details' : 'View tracking details';
+}
+
 function payoutNote(order){
   var text = Amana.escrowNote(order);
   if(!text) return '';
@@ -651,6 +819,13 @@ function payoutNote(order){
 }
 
 async function handleConfirmArrival(orderId, btnEl){
+  // A single tap here releases the seller's escrow clock — cheap to add
+  // friction, expensive to accidentally trigger. This isn't foolproof on
+  // its own (see the undo window below for the real safety net), but it
+  // stops the most common accidental case: a slip of the thumb on a list
+  // of buttons.
+  var proceed = window.confirm("Only confirm once you've actually checked the item. Once confirmed, payment moves toward the seller — you'll have " + UNDO_ARRIVAL_MINUTES_LABEL + " minutes to undo if this was a mistake. Confirm it arrived?");
+  if(!proceed) return;
   btnEl.disabled = true;
   btnEl.textContent = 'Confirming...';
   try{
@@ -665,6 +840,31 @@ async function handleConfirmArrival(orderId, btnEl){
     alert(err.message);
     btnEl.disabled = false;
     btnEl.textContent = 'Confirm it arrived';
+  }
+}
+
+// Mirrors UNDO_ARRIVAL_MINUTES on the backend (routes/orders.js) — kept in
+// sync by hand since the frontend has no build step that could import a
+// shared constant here; only used for the confirmation copy above and the
+// undo button's own visible countdown, never for enforcement (the backend
+// is the source of truth on whether undo is still actually allowed).
+var UNDO_ARRIVAL_MINUTES_LABEL = 15;
+
+async function handleUndoConfirmArrival(orderId, btnEl){
+  btnEl.disabled = true;
+  btnEl.textContent = 'Undoing...';
+  try{
+    var res = await fetch(API_BASE + '/orders/' + orderId + '/undo-confirm-arrival', {
+      method:'PATCH',
+      headers:{ 'Authorization':'Bearer ' + session.token }
+    });
+    var data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Could not undo — the window may have passed.'); }
+    fetchAndRenderOrders();
+  }catch(err){
+    alert(err.message);
+    btnEl.disabled = false;
+    btnEl.textContent = 'Undo (tapped by mistake)';
   }
 }
 
@@ -825,7 +1025,17 @@ function renderOrders(orders, isDemo){
       if(o.disputed_at){
         disputeBlock = ''; // escrowNote already covers this via payoutNote()
       }else if(o.payout_status === 'held'){
-        disputeBlock =
+        // Undo only makes sense for a real buyer tap, within the same
+        // short window the backend enforces — auto_confirmed orders (the
+        // system confirmed on their behalf after a shipping timeout) have
+        // no "undo" concept, since the buyer never made the claim in the
+        // first place; 'This isn't as described' is the correct button
+        // for those instead, same as after the undo window closes.
+        var minutesSinceArrival = o.arrived_at ? (Date.now() - new Date(o.arrived_at + 'Z').getTime()) / 60000 : Infinity;
+        var undoBlock = (!o.auto_confirmed && minutesSinceArrival <= UNDO_ARRIVAL_MINUTES_LABEL)
+          ? '<button class="small-link" onclick="handleUndoConfirmArrival(\'' + o.id + '\', this)">Undo (tapped by mistake)</button>'
+          : '';
+        disputeBlock = undoBlock +
           '<button class="small-link dispute-link" id="disputeLink-' + o.id + '" onclick="showDisputeForm(\'' + o.id + '\')">This isn\'t as described</button>' +
           '<div class="dispute-form" id="disputeForm-' + o.id + '" style="display:none;">' +
             '<textarea id="disputeReason-' + o.id + '" placeholder="What was wrong with the item?" maxlength="1000"></textarea>' +
@@ -934,6 +1144,10 @@ function renderOrders(orders, isDemo){
       receiptNote +
       claimBtn +
       stampsHTML(o.status) +
+      '<button type="button" class="tracking-toggle" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
+        '<span class="chev">&#9656;</span><span class="toggle-label">View tracking details</span>' +
+      '</button>' +
+      timelineHTML(o) +
       payoutNote(o) +
       confirmBtn +
       disputeBlock +

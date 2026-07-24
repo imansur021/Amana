@@ -4,7 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amana — Marketplace</title>
-<meta name="description" content="Browse the Amana marketplace, sell an item, or manage your orders — buy and sell directly in Katsina with Amana holding payment in escrow.">
+<meta name="description" content="Amana is a Katsina-based marketplace and delivery platform. Local sellers — shops, market traders, and home businesses — list items for buyers across Katsina to order, with delivery handled by our own rider network.">
+<!-- Open Graph / Twitter Card: what shows up when this link is shared
+     (WhatsApp, Twitter/X, iMessage, etc). Platforms look for these tags
+     specifically and ignore plain <meta name="description"> if these
+     aren't present, so without them a sharer's preview can fall back to
+     stale or scraped text instead of this. Keep this in sync with what
+     Amana actually is if that ever changes. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amana">
+<meta property="og:title" content="Amana — Marketplace &amp; delivery in Katsina">
+<meta property="og:description" content="Amana is a Katsina-based marketplace and delivery platform. Local sellers — shops, market traders, and home businesses — list items for buyers across Katsina to order, with delivery handled by our own rider network. We are not a cross-border sourcing or import business.">
+<meta property="og:url" content="https://amana.app/">
+<meta property="og:image" content="https://amana.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amana — Marketplace &amp; delivery in Katsina">
+<meta name="twitter:description" content="Amana is a Katsina-based marketplace and delivery platform. Local sellers list items for buyers across Katsina, with delivery handled by our own rider network.">
+<meta name="twitter:image" content="https://amana.app/assets/og-image.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,16 +273,24 @@
        init script) so this bar sticks just under the site header instead
        of scrolling underneath it. */
     position:sticky; top:var(--header-height, 64px); z-index:20; background:var(--parchment); padding:12px 0;
-    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; border-bottom:1px solid #E1D6BA;
+    display:flex; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #E1D6BA;
   }
+  /* Inputs are fused into one continuous control — shared border via
+     dividers between fields rather than each input carrying its own box,
+     so the group reads as a single search/filter bar, not stacked pieces. */
   .market-filters input, .market-filters select{
-    font-family:var(--font-body); font-size:14px; padding:9px 12px; border-radius:8px;
+    font-family:var(--font-body); font-size:14px; padding:9px 12px;
     border:1px solid #C9BFA4; background:#fff; color:var(--ink);
+    border-radius:0; margin-left:-1px; position:relative;
   }
-  .market-filters input:focus, .market-filters select:focus{ border-color:var(--ochre); }
+  .market-filters input:focus, .market-filters select:focus{
+    border-color:var(--ochre); z-index:1; outline:none;
+  }
+  .market-filters > :first-child{ border-radius:8px 0 0 8px; margin-left:0; }
+  .market-filters > :last-child{ border-radius:0 8px 8px 0; }
   .market-filters input[type="text"]{ flex:2; min-width:160px; }
   .market-filters select{ flex:1; min-width:130px; }
-  .market-filters input[type="number"]{ width:92px; }
+  .market-filters input[type="number"]{ width:92px; flex:0 0 auto; }
 
   /* Category pills — one tap to filter, no dropdown-open-scroll-select
      round trip. Horizontal scroll on narrow screens rather than wrapping,
@@ -444,8 +470,18 @@
   .cart-product-remove:hover{ color:var(--red); }
 
   .cart-page-footer{
-    position:sticky; bottom:0; background:var(--cream); border-top:1px solid #E1D6BA;
+    /* z-index above .float-stack (70) — the sticky Checkout button lives
+       in the same bottom-right corner as the WhatsApp/Ask-Amana FABs, so
+       without this the FABs (fixed, drawn after) sat on top of it and
+       swallowed taps meant for Checkout. */
+    position:sticky; bottom:0; z-index:80; background:var(--cream); border-top:1px solid #E1D6BA;
     padding:14px 0 max(14px, env(safe-area-inset-bottom)); margin-top:8px;
+  }
+  /* Cart page footer is on screen (id set via JS below) — push the FAB
+     stack up clear of the Checkout button instead of overlapping it. */
+  body.cart-footer-visible .float-stack{ bottom:calc(20px + 78px); }
+  @media (max-width:780px){
+    body.cart-footer-visible .float-stack{ bottom:calc(64px + 20px + 78px); }
   }
   .cart-page-footer-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
   .cart-page-footer-left{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--ink-soft); }
@@ -559,6 +595,33 @@
     transition:background .15s ease, transform .15s ease;
   }
   .gallery-dots span.active{ background:#fff; transform:scale(1.3); }
+  /* Thumbnail strip under the hero image (AliExpress-style "Item N/6"
+     picker) — lets a buyer jump straight to a photo instead of only
+     swiping one at a time. */
+  .gallery-thumbs{
+    display:flex; gap:8px; padding:10px 20px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+  .gallery-thumb{
+    flex:0 0 auto; width:52px; height:52px; border-radius:8px; overflow:hidden;
+    border:2px solid transparent; padding:0; background:var(--parchment-dim); cursor:pointer;
+  }
+  .gallery-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-thumb.active{ border-color:var(--indigo-900); }
+  /* Footer icon row — chat-with-support + cart shortcuts sitting beside
+     the main Buy/Offer/Cart actions, mirroring the icon-row + big-CTA
+     pattern from AliExpress/Temu product footers. */
+  .footer-icon-row{ display:flex; gap:8px; }
+  .footer-icon-btn{
+    position:relative; flex:0 0 auto; width:44px; height:44px; border-radius:10px;
+    border:1px solid #E1D6BA; background:#fff; font-size:19px; display:flex;
+    align-items:center; justify-content:center; padding:0; cursor:pointer;
+  }
+  .footer-icon-btn .footer-icon-badge{
+    position:absolute; top:-6px; right:-6px; background:var(--ochre, #c76b2b); color:#fff;
+    font-family:var(--font-mono); font-size:10px; line-height:1; padding:3px 5px;
+    border-radius:999px; min-width:16px; text-align:center;
+  }
+  .listing-detail-price{ font-family:var(--font-mono); font-size:22px; font-weight:700; margin:10px 0; }
   #listingDetailSection.mobile-overlay-panel .listing-detail-body-pad{ padding:16px 20px 0; }
   .my-listing-card{ background:#fff; border:1px solid #E1D6BA; border-radius:10px; padding:14px 16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   .my-listing-card .name{ font-weight:600; font-size:14.5px; }
@@ -590,6 +653,19 @@
   .link-row{ display:flex; gap:10px; flex-wrap:wrap; }
   .link-row input{ flex:1; min-width:220px; padding:12px 14px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:15px; }
 
+  /* Seller-search pill bar — rounded search-engine-style input with an
+     icon docked inside the left edge, closer to how a marketplace app's
+     top search bar reads than the boxier .link-row input used elsewhere. */
+  .seller-search-bar{
+    display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #C9BFA4;
+    border-radius:999px; padding:6px 8px 6px 16px; margin-bottom:14px;
+  }
+  .seller-search-bar .icon{ font-size:16px; color:var(--ink-soft); flex-shrink:0; }
+  .seller-search-bar input{
+    flex:1; border:none; background:transparent; font-size:15px; padding:8px 0; min-width:0;
+  }
+  .seller-search-bar input:focus{ outline:none; }
+
   /* ============ FAQ ============ */
   .faq-item{ border-bottom:1px solid #D8CCAC; }
   .faq-q{ width:100%; text-align:left; background:none; border:none; padding:18px 0; font-size:15.5px; font-weight:600; display:flex; justify-content:space-between; align-items:center; color:var(--ink); }
@@ -604,7 +680,7 @@
   footer .foot-note{ margin-top:10px; color:#8A90AC; }
 
   /* ============ BOTTOM NAV ============ */
-  .bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; justify-content:space-around; align-items:center; background:var(--cream); border-top:1px solid #E1D6BA; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -2px 10px rgba(27,32,51,.06); }
+  .bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:210; display:flex; justify-content:space-around; align-items:center; background:var(--cream); border-top:1px solid #E1D6BA; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -2px 10px rgba(27,32,51,.06); }
   .bottom-nav-item{ display:flex; flex-direction:column; align-items:center; gap:2px; background:none; border:none; cursor:pointer; padding:4px 8px; flex:1; color:var(--ink-soft); font-family:var(--font-body); }
   .bottom-nav-item .icon{ font-size:19px; line-height:1; position:relative; }
   .bottom-nav-item .label{ font-size:10.5px; font-weight:500; }
@@ -743,6 +819,50 @@
   .account-hub-row .icon{ font-size:18px; flex:none; width:22px; text-align:center; }
   .account-hub-row .chev{ margin-left:auto; color:var(--ink-soft); flex:none; }
   .account-hub-row.signout{ color:var(--red,#B23A2E); }
+  .unread-badge{
+    background:var(--ochre); color:var(--cream); font-size:11px; font-weight:700; line-height:1;
+    padding:3px 7px; border-radius:100px; font-family:var(--font-mono);
+  }
+  /* ---- messages: inbox list ---- */
+  .message-thread-preview{
+    display:flex; align-items:flex-start; gap:12px; width:100%; text-align:left; background:#fff;
+    border:1px solid #E1D6BA; border-radius:10px; padding:14px 16px; margin-bottom:10px; cursor:pointer;
+    font-family:inherit; color:var(--ink);
+  }
+  .message-thread-preview:hover{ background:var(--parchment-dim); }
+  .message-thread-preview-body{ flex:1; min-width:0; }
+  .message-thread-preview-top{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .message-thread-preview-name{ font-size:14.5px; font-weight:700; }
+  .message-thread-preview-time{ font-size:11.5px; color:var(--ink-soft); font-family:var(--font-mono); flex-shrink:0; }
+  .message-thread-preview-item{ font-size:12.5px; color:var(--ochre-dark); margin:2px 0 3px; }
+  .message-thread-preview-snippet{
+    font-size:13px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; max-width:100%;
+  }
+  .message-thread-preview-unread .message-thread-preview-snippet{ color:var(--ink); font-weight:600; }
+  .message-thread-preview .unread-badge{ flex-shrink:0; }
+
+  /* ---- messages: single thread view ---- */
+  .message-thread-list{
+    display:flex; flex-direction:column; gap:10px; max-height:min(50vh, 420px); overflow-y:auto;
+    padding:4px 2px 12px; margin-bottom:8px;
+  }
+  .message-bubble{
+    max-width:78%; padding:10px 13px; border-radius:14px; font-size:14px; line-height:1.4;
+  }
+  .message-bubble-time{ font-size:10.5px; margin-top:4px; opacity:.7; font-family:var(--font-mono); }
+  .message-bubble.mine{
+    align-self:flex-end; background:var(--ochre); color:var(--cream); border-bottom-right-radius:4px;
+  }
+  .message-bubble.theirs{
+    align-self:flex-start; background:#fff; border:1px solid #E1D6BA; border-bottom-left-radius:4px;
+  }
+  .message-thread-composer{ display:flex; gap:8px; align-items:flex-end; }
+  .message-thread-composer textarea{
+    flex:1; resize:none; min-height:44px; max-height:120px; padding:10px 13px; border-radius:10px;
+    border:1px solid #C9BFA4; background:#fff; font-family:inherit; font-size:14px; color:var(--ink);
+  }
+  .message-thread-composer .btn{ flex-shrink:0; }
   .nav-row{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:-10px 0 16px; flex-wrap:wrap; }
   .nav-row-left{ display:flex; align-items:center; gap:16px; }
   .nav-row-right{ display:flex; align-items:center; gap:16px; }
@@ -787,6 +907,10 @@
 <main>
   <section class="section section--dim" id="order">
     <div class="wrap">
+      <div class="cart-escrow-banner" style="margin-bottom:18px;">
+        <span class="badge">Amana</span>
+        <span class="msg">Every order is protected — we <strong>hold your payment until you confirm the item arrived</strong>. Sellers are never paid before that.</span>
+      </div>
       <div class="order-tabs">
         <button class="tab-btn active" id="tabBtnMarket" onclick="switchTab('market')">Marketplace</button>
         <button class="tab-btn" id="tabBtnSell" onclick="switchTab('sell')">Sell an item</button>
@@ -823,6 +947,7 @@
           </div>
           <button type="button" class="account-hub-row" onclick="toggleMyOrders()"><span class="icon">&#128230;</span>My orders<span class="chev">&#8250;</span></button>
           <button type="button" class="account-hub-row" onclick="toggleMyOffers()"><span class="icon">&#129309;</span>My offers<span class="chev">&#8250;</span></button>
+          <button type="button" class="account-hub-row" onclick="toggleMyMessages()"><span class="icon">&#128172;</span>Messages<span class="unread-badge" id="accountHubMessagesBadge" style="display:none;"></span><span class="chev">&#8250;</span></button>
           <button type="button" class="account-hub-row" onclick="toggleSavedItems()"><span class="icon">&#9825;</span>Saved items<span class="chev">&#8250;</span></button>
           <button type="button" class="account-hub-row" onclick="hideMarketSidePanels(); window.location.href='status.html';"><span class="icon">&#128230;</span>Track your order<span class="chev">&#8250;</span></button>
           <button type="button" class="account-hub-row" onclick="toggleMyProfile()"><span class="icon">&#9881;</span>My profile<span class="chev">&#8250;</span></button>
@@ -835,6 +960,20 @@
         <div class="my-listings" id="myOffersSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:12px;" id="myOffersHeading">Your offers</h3>
           <div id="myOffersList"></div>
+        </div>
+        <div class="my-listings" id="myMessagesSection" style="display:none;">
+          <h3 style="font-size:16px; margin-bottom:12px;" id="myMessagesHeading">Messages</h3>
+          <div id="myMessagesList"></div>
+        </div>
+        <div class="my-listings" id="messageThreadSection" style="display:none;">
+          <button type="button" class="small-link" style="margin-bottom:12px; display:inline-block;" onclick="closeMessageThread()">← Back</button>
+          <div id="messageThreadHeader"></div>
+          <div id="messageThreadList" class="message-thread-list"></div>
+          <div class="message-thread-composer">
+            <textarea id="messageThreadInput" placeholder="Write a message…" maxlength="2000"></textarea>
+            <button type="button" class="btn btn-ochre" id="messageThreadSendBtn" onclick="handleSendMessage()">Send</button>
+          </div>
+          <div class="inline-error" id="messageThreadError"></div>
         </div>
         <div class="my-listings" id="myProfileSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:4px;">My profile</h3>
@@ -880,9 +1019,11 @@
         </div>
         <div class="my-listings" id="sellerSearchSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:12px;">Find a seller</h3>
-          <div class="link-row" style="margin-bottom:14px;">
+          <div class="seller-search-bar">
+            <span class="icon" aria-hidden="true">&#128269;</span>
             <input type="text" id="sellerSearchInput" placeholder="Search by store name…" oninput="handleSellerSearchInput()">
           </div>
+          <div class="category-pills" id="sellerSearchCategoryPills" role="group" aria-label="Filter sellers by category"></div>
           <div id="sellerSearchResults"></div>
         </div>
         <div class="my-listings" id="sellerProfileSection" style="display:none;">
@@ -902,13 +1043,14 @@
           <input type="number" id="marketMaxPrice" placeholder="Max ₦" min="0" oninput="handleMarketFilterChange()" aria-label="Maximum price">
         </div>
         <div class="category-pills" id="marketCategoryPills" role="group" aria-label="Filter by category"></div>
+        <div class="category-pills" id="marketSubcategoryPills" role="group" aria-label="Filter by subcategory" style="display:none;"></div>
         <div class="market-grid" id="marketGrid"></div>
       </div>
 
       <div class="tab-panel" id="panelSell">
         <div class="my-listings" id="sellGateSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:4px;" id="sellGateHeading">Become a seller</h3>
-          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellGateSub">Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
+          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellGateSub">Reach buyers across Katsina who don't know your shop exists yet. Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
           <div id="sellGateBody"></div>
         </div>
 
@@ -929,6 +1071,11 @@
             <div class="field"><label for="sellCategory">Category</label>
               <select id="sellCategory" onchange="handleSellCategoryChange()">
                 <option value="" disabled selected>Select a category</option>
+              </select>
+            </div>
+            <div class="field" id="sellSubcategoryField" style="display:none;"><label for="sellSubcategory">Subcategory <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></label>
+              <select id="sellSubcategory">
+                <option value="">No specific subcategory</option>
               </select>
             </div>
             <div class="field"><label for="sellCondition">Condition</label>
@@ -1001,7 +1148,7 @@
 
         <div class="my-listings" id="sellerApplicationSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:4px;" id="sellerApplicationHeading">Become a seller</h3>
-          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellerApplicationSub">Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
+          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellerApplicationSub">Reach buyers across Katsina who don't know your shop exists yet. Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
           <div id="sellerApplicationBody"></div>
         </div>
 
@@ -1040,6 +1187,9 @@
           </div>
         </div>
 
+        <button type="button" class="small-link" id="sellerMessagesLink" style="margin:-6px 0 16px; display:none; align-items:center; gap:6px;" onclick="openSellerMessages()">
+          Messages from buyers<span class="unread-badge" id="sellerMessagesBadge" style="display:none;"></span>
+        </button>
         <div class="my-listings" id="myListingsSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:12px;" id="myListingsHeading">Your listings</h3>
           <div id="myListingsList"></div>
@@ -1187,6 +1337,10 @@ function switchTab(name){
     if(btn) btn.classList.toggle('active', t === name);
     if(panel) panel.classList.toggle('active', t === name);
   });
+  // The cart panel is a toggle within the market tab (see toggleCart()),
+  // not one of these top-level tabs — leaving the market tab entirely
+  // means the cart section is hidden too, so drop the FAB-stack offset.
+  if(name !== 'market') document.body.classList.remove('cart-footer-visible');
   if(name === 'market' && !window._marketLoaded){
     window._marketLoaded = true;
     loadMarketplace();
@@ -1381,9 +1535,57 @@ function renderMarketCategoryPills(){
 
 function handleCategoryPillClick(value){
   selectedMarketCategory = value;
+  // Switching top-level category invalidates whatever subcategory was
+  // selected before (it belonged to the old category) — reset it rather
+  // than silently carrying an invalid filter into the new category.
+  selectedMarketSubcategory = '';
   renderMarketCategoryPills();
+  renderMarketSubcategoryPills();
   handleMarketFilterChange();
 }
+
+// '' means "All" within whichever category is currently selected — same
+// convention as selectedMarketCategory itself.
+var selectedMarketSubcategory = '';
+
+// Second-level pill row — only shown once a real top-level category is
+// selected (not 'All') and only if that category actually has
+// subcategories ('other' doesn't, several others might not gain any for
+// a while). Kept as a wholly separate row rather than nested/indented
+// pills so it reads as "narrow further", not as competing with the
+// top-level row for attention.
+function renderMarketSubcategoryPills(){
+  var wrap = document.getElementById('marketSubcategoryPills');
+  var subs = Amana.subcategoriesFor(selectedMarketCategory);
+  if(!selectedMarketCategory || !subs.length){
+    wrap.style.display = 'none';
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.style.display = '';
+  var all = [{ value:'', label:'All' }].concat(subs);
+  wrap.innerHTML = all.map(function(sub){
+    var active = sub.value === selectedMarketSubcategory;
+    return '<button type="button" class="category-pill' + (active ? ' active' : '') + '" data-subcategory="' + sub.value + '" aria-pressed="' + active + '" style="width:auto; padding:0 2px;">' +
+      '<span class="cat-label" style="font-size:12.5px; padding:8px 14px; border-radius:999px; background:' + (active ? 'var(--ochre)' : 'var(--cream)') + '; color:' + (active ? 'var(--cream)' : 'var(--ink-soft)') + '; border:1px solid ' + (active ? 'var(--ochre)' : '#E1D6BA') + ';">' + escapeHtml(sub.label) + '</span></button>';
+  }).join('');
+}
+
+function handleMarketSubcategoryPillClick(value){
+  selectedMarketSubcategory = value;
+  renderMarketSubcategoryPills();
+  handleMarketFilterChange();
+}
+
+(function(){
+  var wrap = document.getElementById('marketSubcategoryPills');
+  if(wrap){
+    wrap.addEventListener('click', function(e){
+      var btn = e.target.closest('.category-pill');
+      if(btn) handleMarketSubcategoryPillClick(btn.dataset.subcategory);
+    });
+  }
+})();
 
 // Event delegation on the wrapper — pills are re-rendered (innerHTML
 // replaced) on every selection change, so binding to the wrapper once
@@ -1433,6 +1635,7 @@ async function loadMarketplace(){
   try{
     var params = [];
     if(category) params.push('category=' + encodeURIComponent(category));
+    if(selectedMarketSubcategory) params.push('subcategory=' + encodeURIComponent(selectedMarketSubcategory));
     if(minPrice) params.push('minPrice=' + encodeURIComponent(minPrice));
     if(maxPrice) params.push('maxPrice=' + encodeURIComponent(maxPrice));
     if(q) params.push('q=' + encodeURIComponent(q));
@@ -1460,7 +1663,7 @@ function renderMarketplace(listings){
     var anyFilterActive = selectedMarketCategory || q || minPrice || maxPrice;
     var message;
     if(selectedMarketCategory){
-      var catLabel = categoryLabel(selectedMarketCategory);
+      var catLabel = selectedMarketSubcategory ? Amana.subcategoryLabel(selectedMarketSubcategory) : categoryLabel(selectedMarketCategory);
       message = 'No ' + catLabel + ' listed yet — check back soon, or try a different category.';
     } else if(anyFilterActive){
       message = 'Nothing matches those filters — try widening your search or price range.';
@@ -1483,7 +1686,7 @@ function renderMarketplace(listings){
       '</div>' +
       '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="event.stopPropagation(); toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
       '<div class="body">' +
-        '<span class="cond">' + categoryLabel(l.category) + ' · ' + conditionLabel(l.condition) + '</span>' +
+        '<span class="cond">' + (l.subcategory ? Amana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
         '<h3>' + escapeHtml(l.item_name) + '</h3>' +
         '<p class="desc">' + escapeHtml(l.description) + '</p>' +
         Amana.sellerChipHtml(l.seller) +
@@ -2186,6 +2389,7 @@ async function performWishlistToggle(listingId, btnEl){
 }
 
 var MARKET_SIDE_PANEL_IDS = ['accountHubSection','myOrdersSection','myOffersSection',
+  'myMessagesSection','messageThreadSection',
   'myProfileSection','savedItemsSection','sellerSearchSection','sellerProfileSection',
   'listingDetailSection','buyerProfileSection','cartSection'];
 
@@ -2197,6 +2401,9 @@ function hideMarketSidePanels(){
     el.classList.remove('mobile-overlay-panel');
   });
   document.body.classList.remove('overlay-panel-open');
+  // Cart's sticky Checkout footer (and the FAB-stack offset that clears
+  // it) only applies while cartSection is actually visible.
+  document.body.classList.remove('cart-footer-visible');
 }
 
 // Many existing code paths open a side panel with a plain
@@ -2306,6 +2513,7 @@ function toggleAccountHub(){
   if(showing) return;
   document.getElementById('accountHubSignOut').style.display = buyerSession.email ? 'block' : 'none';
   section.style.display = 'block';
+  if(buyerSession.sessionToken) updateMessagesUnreadBadge();
 }
 
 function toggleCart(){
@@ -2348,6 +2556,7 @@ function renderCart(){
 
   if(!ids.length){
     listEl.innerHTML = '<p class="cart-empty-note">Your cart is empty. Add items from the marketplace below.</p>';
+    document.body.classList.remove('cart-footer-visible');
     return;
   }
 
@@ -2450,6 +2659,7 @@ function renderCart(){
   '</div>';
 
   listEl.innerHTML = html;
+  document.body.classList.add('cart-footer-visible');
 }
 
 // Reuses the exact same email → OTP/password → profile flow as "Buy this"
@@ -2567,6 +2777,289 @@ async function loadMyOffers(email, token){
     list.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
 }
+
+/* ================= buyer/seller messaging ("Messages") =================
+   Threaded per listing (see routes/messages.js) — a buyer's "Messages"
+   tab lists one row per conversation, opening into a simple chat view.
+   Same sign-in gate as My orders/My offers: a buyer's messages are only
+   visible to that buyer (every /messages route requires their own
+   session token), never looked up by anyone else. Both buyers and
+   sellers can have open threads (a buyer asking about an item, or a
+   seller replying to it), so every function below reads from
+   activeMessagingSession — pointed at buyerSession or sellSession by
+   whichever entry point opened the panel — rather than hardcoding one. */
+var messagesPollTimer = null;
+var openThreadContext = null; // { listingId, otherEmail, itemName } while a thread is open
+var activeMessagingSession = null; // points at buyerSession or sellSession
+var activeMessagingRole = null; // 'buyer' | 'seller' — which panel to return to on close
+
+// Entry point from a listing's detail page — same sign-in gate as the
+// Messages tab itself, since sending a message needs a buyer session
+// token either way. Remembers which listing/seller to open once signed
+// in, the same way _pendingAfterBuyerLogin already resumes "My orders"
+// or "My profile" after the OTP/password step.
+function openMessageSellerFromListing(listingId, sellerEmail, itemName){
+  if(buyerSession.email && buyerSession.email === sellerEmail){
+    alert("You can't message yourself about your own listing.");
+    return;
+  }
+  if(!buyerSession.sessionToken && buyerSession.email){
+    var cached = Amana.getSessionToken(buyerSession.email);
+    if(cached) buyerSession.sessionToken = cached;
+    updateTrackOrderLink();
+  }
+  if(!buyerSession.sessionToken){
+    window._pendingAfterBuyerLogin = 'messages';
+    window._pendingMessageThread = { listingId:listingId, otherEmail:sellerEmail, itemName:itemName };
+    openBuyerVerifyForOrdersView();
+    return;
+  }
+  activeMessagingSession = buyerSession;
+  activeMessagingRole = 'buyer';
+  openMessageThread(listingId, sellerEmail, itemName);
+}
+
+function toggleMyMessages(){
+  var section = document.getElementById('myMessagesSection');
+  var showing = section.style.display !== 'none';
+  hideMarketSidePanels();
+  if(showing){
+    return;
+  }
+  if(!buyerSession.sessionToken && buyerSession.email){
+    var cached = Amana.getSessionToken(buyerSession.email);
+    if(cached) buyerSession.sessionToken = cached;
+    updateTrackOrderLink();
+  }
+  if(!buyerSession.sessionToken){
+    window._pendingAfterBuyerLogin = 'messages';
+    openBuyerVerifyForOrdersView();
+    return;
+  }
+  activeMessagingSession = buyerSession;
+  activeMessagingRole = 'buyer';
+  section.style.display = 'block';
+  loadMyMessages();
+}
+
+// Seller equivalent of toggleMyMessages — reuses the exact same inbox/
+// thread panels and markup, just scoped to sellSession instead of
+// buyerSession. Only reachable once a seller session already exists
+// (the "Messages from buyers" link only appears inside the seller
+// dashboard, which itself requires being signed in), so there's no
+// separate sign-in gate to build here.
+function openSellerMessages(){
+  if(!sellSession.sessionToken) return;
+  activeMessagingSession = sellSession;
+  activeMessagingRole = 'seller';
+  hideMarketSidePanels();
+  document.getElementById('myMessagesSection').style.display = 'block';
+  loadMyMessages();
+}
+
+async function loadMyMessages(){
+  var section = document.getElementById('myMessagesSection');
+  var list = document.getElementById('myMessagesList');
+  var heading = document.getElementById('myMessagesHeading');
+  section.style.display = 'block';
+  list.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
+  try{
+    var res = await fetch(API_BASE + '/messages/inbox/' + activeMessagingSession.email, {
+      headers:{ 'Authorization':'Bearer ' + activeMessagingSession.sessionToken }
+    });
+    var data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Could not load your messages.'); }
+
+    var threads = data.threads || [];
+    heading.textContent = 'Messages' + (threads.length ? ' (' + threads.length + ')' : '');
+    if(!threads.length){
+      list.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">' +
+        (activeMessagingRole === 'seller'
+          ? 'No messages yet — buyers can message you from any of your listings.'
+          : 'No conversations yet — you can message a seller from any listing.') +
+        '</p>';
+      return;
+    }
+
+    list.innerHTML = threads.map(function(t){
+      var unread = t.unreadCount > 0;
+      return '<button type="button" class="message-thread-preview' + (unread ? ' message-thread-preview-unread' : '') + '" ' +
+        'onclick="openMessageThread(\'' + t.listingId + '\', \'' + t.otherEmail + '\', \'' + escapeHtml(t.itemName).replace(/'/g, "\\'") + '\')">' +
+        '<div class="message-thread-preview-body">' +
+          '<div class="message-thread-preview-top">' +
+            '<span class="message-thread-preview-name">' + escapeHtml(t.otherEmail) + '</span>' +
+            '<span class="message-thread-preview-time">' + (t.lastMessageAt ? fmtDate(t.lastMessageAt) : '') + '</span>' +
+          '</div>' +
+          '<div class="message-thread-preview-item">' + escapeHtml(t.itemName) + '</div>' +
+          '<div class="message-thread-preview-snippet">' + escapeHtml(t.lastMessage) + '</div>' +
+        '</div>' +
+        (unread ? '<span class="unread-badge">' + t.unreadCount + '</span>' : '') +
+        '</button>';
+    }).join('');
+  }catch(err){
+    list.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+  }
+}
+
+// Opens one conversation. itemName is passed straight through from the
+// inbox row (or from the listing detail panel when starting a fresh
+// thread) purely for display — the actual thread lookup only needs
+// listingId + otherEmail, since GET /messages/thread re-derives who's
+// the buyer and who's the seller from the listing itself server-side.
+async function openMessageThread(listingId, otherEmail, itemName){
+  hideMarketSidePanels();
+  openThreadContext = { listingId:listingId, otherEmail:otherEmail, itemName:itemName || '' };
+  var section = document.getElementById('messageThreadSection');
+  section.style.display = 'block';
+  document.getElementById('messageThreadHeader').innerHTML =
+    '<h3 style="font-size:16px; margin-bottom:2px;">' + escapeHtml(otherEmail) + '</h3>' +
+    (itemName ? '<p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;">About: ' + escapeHtml(itemName) + '</p>' : '');
+  document.getElementById('messageThreadInput').value = '';
+  document.getElementById('messageThreadError').textContent = '';
+  await refreshMessageThread();
+  startMessagesPolling();
+}
+
+async function refreshMessageThread(){
+  if(!openThreadContext || !activeMessagingSession) return;
+  var listEl = document.getElementById('messageThreadList');
+  var wasEmpty = !listEl.dataset.loaded;
+  if(wasEmpty) listEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
+  try{
+    var res = await fetch(API_BASE + '/messages/thread/' + openThreadContext.listingId + '/' + openThreadContext.otherEmail, {
+      headers:{ 'Authorization':'Bearer ' + activeMessagingSession.sessionToken }
+    });
+    var data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Could not load this conversation.'); }
+
+    if(!openThreadContext.itemName && data.listing){
+      openThreadContext.itemName = data.listing.item_name;
+      document.getElementById('messageThreadHeader').innerHTML =
+        '<h3 style="font-size:16px; margin-bottom:2px;">' + escapeHtml(openThreadContext.otherEmail) + '</h3>' +
+        '<p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;">About: ' + escapeHtml(data.listing.item_name) + '</p>';
+    }
+
+    var messages = data.messages || [];
+    listEl.dataset.loaded = '1';
+    if(!messages.length){
+      listEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Say hello — ask about the item, condition, or delivery.</p>';
+    }else{
+      listEl.innerHTML = messages.map(function(m){
+        var mine = m.sender_email === activeMessagingSession.email;
+        return '<div class="message-bubble ' + (mine ? 'mine' : 'theirs') + '">' +
+          '<div>' + escapeHtml(m.body) + '</div>' +
+          '<div class="message-bubble-time">' + fmtDate(m.created_at) + '</div>' +
+          '</div>';
+      }).join('');
+    }
+    listEl.scrollTop = listEl.scrollHeight;
+    updateMessagesUnreadBadge();
+  }catch(err){
+    if(wasEmpty) listEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+  }
+}
+
+async function handleSendMessage(){
+  if(!openThreadContext || !activeMessagingSession) return;
+  var inputEl = document.getElementById('messageThreadInput');
+  var errEl = document.getElementById('messageThreadError');
+  var btnEl = document.getElementById('messageThreadSendBtn');
+  var body = inputEl.value.trim();
+  if(!body) return;
+
+  btnEl.disabled = true;
+  errEl.textContent = '';
+  try{
+    // A seller replying needs to say which buyer's thread this is (see
+    // POST /messages) — a buyer sending never does, since they're always
+    // messaging as themselves.
+    var payload = { listingId: openThreadContext.listingId, body: body };
+    if(activeMessagingRole === 'seller') payload.buyerEmail = openThreadContext.otherEmail;
+
+    var res = await fetch(API_BASE + '/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + activeMessagingSession.sessionToken },
+      body: JSON.stringify(payload)
+    });
+    var data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Could not send that message.'); }
+    inputEl.value = '';
+    await refreshMessageThread();
+  }catch(err){
+    errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+  }finally{
+    btnEl.disabled = false;
+  }
+}
+
+document.getElementById('messageThreadInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); handleSendMessage(); }
+});
+
+function closeMessageThread(){
+  stopMessagesPolling();
+  openThreadContext = null;
+  document.getElementById('messageThreadList').dataset.loaded = '';
+  document.getElementById('messageThreadSection').style.display = 'none';
+  document.getElementById('myMessagesSection').style.display = 'block';
+  loadMyMessages();
+}
+
+function startMessagesPolling(){
+  stopMessagesPolling();
+  messagesPollTimer = setInterval(function(){
+    if(openThreadContext) refreshMessageThread();
+  }, 8000);
+}
+function stopMessagesPolling(){
+  if(messagesPollTimer){ clearInterval(messagesPollTimer); messagesPollTimer = null; }
+}
+
+// Badge on the buyer-side "Messages" nav row and the seller-side
+// "Messages from buyers" link — same lightweight poll pattern as the
+// rest of the account hub. Checks whichever session is currently
+// active; if neither is signed in yet, both badges just stay hidden.
+async function updateMessagesUnreadBadge(){
+  var accountBadge = document.getElementById('accountHubMessagesBadge');
+  var sellerLink = document.getElementById('sellerMessagesLink');
+  var sellerBadge = document.getElementById('sellerMessagesBadge');
+
+  if(accountBadge){
+    if(!buyerSession.sessionToken){
+      accountBadge.style.display = 'none';
+    }else{
+      try{
+        var buyerRes = await fetch(API_BASE + '/messages/unread-count/' + buyerSession.email, {
+          headers:{ 'Authorization':'Bearer ' + buyerSession.sessionToken }
+        });
+        var buyerData = await buyerRes.json();
+        if(buyerRes.ok){
+          if(buyerData.count > 0){ accountBadge.textContent = buyerData.count; accountBadge.style.display = 'inline-block'; }
+          else{ accountBadge.style.display = 'none'; }
+        }
+      }catch(err){ /* silent — badge just won't update this cycle */ }
+    }
+  }
+
+  if(sellerLink){
+    if(!sellSession.sessionToken){
+      sellerLink.style.display = 'none';
+    }else{
+      sellerLink.style.display = 'flex';
+      try{
+        var sellerRes = await fetch(API_BASE + '/messages/unread-count/' + sellSession.email, {
+          headers:{ 'Authorization':'Bearer ' + sellSession.sessionToken }
+        });
+        var sellerData = await sellerRes.json();
+        if(sellerRes.ok){
+          if(sellerData.count > 0){ sellerBadge.textContent = sellerData.count; sellerBadge.style.display = 'inline-block'; }
+          else{ sellerBadge.style.display = 'none'; }
+        }
+      }catch(err){ /* silent — badge just won't update this cycle */ }
+    }
+  }
+}
+
 
 // Buyer's own profile — name/phone/address, backed by the same
 // GET/POST /customers endpoints the seller-application flow already
@@ -2828,6 +3321,18 @@ function finishOrdersLoginFlow(){
     window._pendingAfterBuyerLogin = null;
     document.getElementById('myProfileSection').style.display = 'block';
     loadMyProfile();
+    return;
+  }
+  if(window._pendingAfterBuyerLogin === 'messages'){
+    window._pendingAfterBuyerLogin = null;
+    var pendingThread = window._pendingMessageThread;
+    window._pendingMessageThread = null;
+    if(pendingThread){
+      openMessageThread(pendingThread.listingId, pendingThread.otherEmail, pendingThread.itemName);
+      return;
+    }
+    document.getElementById('myMessagesSection').style.display = 'block';
+    loadMyMessages();
     return;
   }
   window._pendingAfterBuyerLogin = null;
@@ -3414,7 +3919,7 @@ function renderSellerApplicationInto(sectionId, headingId, subId, bodyId, app){
   heading.textContent = app.applicationStatus === 'rejected' ? 'Application not approved' : 'Become a seller';
   sub.textContent = app.applicationStatus === 'rejected'
     ? (app.note ? 'Note from Amana: ' + app.note + ' You\'re welcome to fix this and re-apply below.' : 'You\'re welcome to re-apply below.')
-    : 'Selling on Amana needs a quick one-time application — a store name, your delivery contact details, and the bank account we\'ll pay you out to. Amana reviews every application before you can list anything.';
+    : 'Reach buyers across Katsina who don\'t know your shop exists yet. Selling on Amana needs a quick one-time application — a store name, your delivery contact details, and the bank account we\'ll pay you out to. Amana reviews every application before you can list anything.';
 
   var c = app.contact || {};
   body.innerHTML =
@@ -3561,6 +4066,42 @@ async function handleSaveStoreName(){
 
 /* ================= seller search & public profile ================= */
 var sellerSearchDebounce = null;
+// '' means "All categories" — same convention as selectedMarketCategory.
+var selectedSellerCategory = '';
+
+function renderSellerSearchCategoryPills(){
+  var wrap = document.getElementById('sellerSearchCategoryPills');
+  if(!wrap) return;
+  var all = [{ value:'', label:'All' }].concat(CATEGORIES.map(function(cat){
+    return { value:cat.value, label:cat.label.split(' & ')[0].split(' ')[0], full:cat.label };
+  }));
+  wrap.innerHTML = all.map(function(cat){
+    var active = cat.value === selectedSellerCategory;
+    var icon = CATEGORY_ICONS[cat.value] || CATEGORY_ICONS.other;
+    return '<button type="button" class="category-pill' + (active ? ' active' : '') + '" data-category="' + cat.value + '" title="' + (cat.full || cat.label) + '" aria-pressed="' + active + '">' +
+      '<span class="cat-icon" aria-hidden="true">' + icon + '</span><span class="cat-label">' + cat.label + '</span></button>';
+  }).join('');
+}
+
+// Tapping a category re-runs the search immediately with whatever text is
+// already in the box — no separate "apply" step, same live-as-you-tap feel
+// as the marketplace category pills.
+function handleSellerCategoryPillClick(value){
+  selectedSellerCategory = value;
+  renderSellerSearchCategoryPills();
+  var q = document.getElementById('sellerSearchInput').value.trim();
+  runSellerSearch(q);
+}
+
+(function(){
+  var wrap = document.getElementById('sellerSearchCategoryPills');
+  if(wrap){
+    wrap.addEventListener('click', function(e){
+      var btn = e.target.closest('.category-pill');
+      if(btn) handleSellerCategoryPillClick(btn.dataset.category);
+    });
+  }
+})();
 
 function toggleSellerSearch(){
   var section = document.getElementById('sellerSearchSection');
@@ -3568,6 +4109,8 @@ function toggleSellerSearch(){
   hideMarketSidePanels();
   if(showing) return;
   section.style.display = 'block';
+  selectedSellerCategory = '';
+  renderSellerSearchCategoryPills();
   document.getElementById('sellerSearchResults').innerHTML = '';
   runSellerSearch('');
 }
@@ -3586,12 +4129,15 @@ async function runSellerSearch(q){
   }
   resultsEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
   try{
-    var url = API_BASE + '/sellers' + (q ? '?q=' + encodeURIComponent(q) : '');
+    var params = [];
+    if(q) params.push('q=' + encodeURIComponent(q));
+    if(selectedSellerCategory) params.push('category=' + encodeURIComponent(selectedSellerCategory));
+    var url = API_BASE + '/sellers' + (params.length ? '?' + params.join('&') : '');
     var res = await fetch(url);
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not search sellers.'); }
     if(!data.sellers.length){
-      resultsEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">' + (q ? 'No sellers match that search.' : 'No sellers with live listings yet.') + '</p>';
+      resultsEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">' + (q || selectedSellerCategory ? 'No sellers match that search.' : 'No sellers with live listings yet.') + '</p>';
       return;
     }
     resultsEl.innerHTML = data.sellers.map(function(s){
@@ -3634,7 +4180,7 @@ async function viewSellerProfile(email){
             '</div>' +
             '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="event.stopPropagation(); toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
             '<div class="body">' +
-              '<span class="cond">' + categoryLabel(l.category) + ' · ' + conditionLabel(l.condition) + '</span>' +
+              '<span class="cond">' + (l.subcategory ? Amana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
               '<h3>' + escapeHtml(l.item_name) + '</h3>' +
               '<p class="desc">' + escapeHtml(l.description) + '</p>' +
               '<div class="price">' + formatNGN(l.price_ngn) + '</div>' +
@@ -3721,6 +4267,14 @@ function openListingDetail(listingId){
       '</div>'
     : '<div class="gallery-hero"><div class="photo-wrap" style="width:100%; height:100%;">' + PHOTO_PLACEHOLDER_SVG + '</div></div>';
 
+  var thumbsHtml = photos.length > 1
+    ? '<div class="gallery-thumbs" id="galleryThumbs">' +
+        photos.map(function(url, i){
+          return '<button type="button" class="gallery-thumb' + (i === 0 ? ' active' : '') + '" data-thumb-index="' + i + '" onclick="jumpToGalleryPhoto(' + i + ', this)"><img src="' + url + '" alt=""></button>';
+        }).join('') +
+      '</div>'
+    : '';
+
   var inCart = isInCart(l.id);
   var s = l.seller || {};
   var ratingLine = (s.avg_rating != null)
@@ -3729,13 +4283,14 @@ function openListingDetail(listingId){
 
   contentEl.innerHTML =
     galleryHtml +
+    thumbsHtml +
     '<div class="listing-detail-body-pad" style="padding:16px 0 0;">' +
-    '<span class="cond">' + categoryLabel(l.category) + ' · ' + conditionLabel(l.condition) + '</span>' +
+    '<span class="cond">' + (l.subcategory ? Amana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
     '<h3 style="margin:4px 0 6px;">' + escapeHtml(l.item_name) + '</h3>' +
     '<p class="desc" style="white-space:pre-wrap;">' + escapeHtml(l.description) + '</p>' +
     attributesTableHtml(l.attributes) +
     (!l.always_in_stock && l.stock_qty > 0 && l.stock_qty <= 3 ? '<div class="stock-hint">Only ' + l.stock_qty + ' left</div>' : '') +
-    '<div class="price" style="margin:8px 0;">' + formatNGN(l.price_ngn) + '</div>' +
+    '<div class="listing-detail-price">' + formatNGN(l.price_ngn) + '</div>' +
     (s.display_name
       ? '<div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">' +
           Amana.sellerChipHtml(s) +
@@ -3751,10 +4306,22 @@ function openListingDetail(listingId){
   // Buy / offer / cart stay in a footer pinned to the bottom of the
   // overlay (like AliExpress's product page) instead of scrolling away
   // with the description — these are the actions someone needs
-  // reachable at any scroll position.
+  // reachable at any scroll position. The icon row (chat + cart) sits
+  // above the main actions, same AliExpress-style pattern: quick
+  // shortcuts to "ask a question" and "see what's in my cart" beside the
+  // primary purchase actions, without replacing them.
+  var cartCount = readCart().length;
   var footerEl = document.getElementById('listingDetailFooter');
   footerEl.innerHTML =
-    '<button class="btn btn-ink" style="width:100%; justify-content:center;" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
+    '<div class="footer-icon-row">' +
+      (l.seller_email
+        ? '<button type="button" class="footer-icon-btn" onclick="openMessageSellerFromListing(\'' + l.id + '\', \'' + l.seller_email + '\', \'' + escapeHtml(l.item_name || '').replace(/'/g, "\\'") + '\')" aria-label="Message the seller">&#128172;</button>'
+        : '') +
+      '<button type="button" class="footer-icon-btn" onclick="toggleCart()" aria-label="View cart">&#128722;' +
+        (cartCount ? '<span class="footer-icon-badge">' + cartCount + '</span>' : '') +
+      '</button>' +
+      '<button class="btn btn-ink" style="flex:1; justify-content:center;" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
+    '</div>' +
     '<div style="display:flex; gap:8px;">' +
       '<button class="btn btn-ghost" style="flex:1; justify-content:center;" onclick="openMakeOffer(\'' + l.id + '\')">Make an offer</button>' +
       '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
@@ -3786,7 +4353,14 @@ function initGallerySwipe(photoCount){
         dot.classList.toggle('active', i === current);
       });
     }
+    var thumbsWrap = document.getElementById('galleryThumbs');
+    if(thumbsWrap){
+      Array.prototype.forEach.call(thumbsWrap.children, function(thumb, i){
+        thumb.classList.toggle('active', i === current);
+      });
+    }
   }
+  window.__galleryGoTo = goTo;
 
   function pointerX(e){ return (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX; }
   function pointerY(e){ return (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY; }
@@ -3833,6 +4407,13 @@ function initGallerySwipe(photoCount){
   window.addEventListener('mouseup', onEnd);
 
   goTo(0);
+}
+
+// Called by a gallery-thumb click — jumps the swipeable hero straight to
+// that photo (window.__galleryGoTo is set by initGallerySwipe each time
+// the listing detail panel opens).
+function jumpToGalleryPhoto(index, btnEl){
+  if(window.__galleryGoTo) window.__galleryGoTo(index);
 }
 
 function closeListingDetail(){
@@ -4262,6 +4843,21 @@ function handleSellCategoryChange(){
     alwaysInStockEl.checked = true;
     handleAlwaysInStockToggle();
   }
+  populateSellSubcategoryOptions(category);
+}
+
+// Rebuilds the subcategory dropdown for whichever category was just
+// picked, and hides the whole field when that category has none (e.g.
+// 'other') — no point showing an empty "no specific subcategory" select
+// with nothing else in it.
+function populateSellSubcategoryOptions(category){
+  var field = document.getElementById('sellSubcategoryField');
+  var select = document.getElementById('sellSubcategory');
+  var subs = Amana.subcategoriesFor(category);
+  select.innerHTML = '<option value="">No specific subcategory</option>' +
+    subs.map(function(s){ return '<option value="' + s.value + '">' + escapeHtml(s.label) + '</option>'; }).join('');
+  field.style.display = subs.length ? '' : 'none';
+  select.value = '';
 }
 
 function handleAlwaysInStockToggle(){
@@ -4342,6 +4938,7 @@ async function handleSellSubmit(){
   var itemName = document.getElementById('sellItemName').value.trim();
   var description = document.getElementById('sellDescription').value.trim();
   var category = document.getElementById('sellCategory').value;
+  var subcategory = document.getElementById('sellSubcategory').value || null;
   var condition = document.getElementById('sellCondition').value;
   var priceNgn = Number(document.getElementById('sellPrice').value);
   var photoUrls = collectPhotoUrls();
@@ -4394,7 +4991,7 @@ async function handleSellSubmit(){
   }
   if(!API_BASE){
     sellSession.email = email; Amana.rememberLastEmail('seller', email);
-    renderSellVerifyStepDemo({ itemName:itemName, description:description, category:category, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
+    renderSellVerifyStepDemo({ itemName:itemName, description:description, category:category, subcategory:subcategory, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
     return;
   }
 
@@ -4406,7 +5003,7 @@ async function handleSellSubmit(){
   if(cachedToken){
     sellSession.sessionToken = cachedToken;
     errEl.innerHTML = '<p style="font-size:13px; color:var(--ink-soft);">Submitting…</p>';
-    await submitListing(cachedToken, { itemName:itemName, description:description, category:category, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone }, errEl);
+    await submitListing(cachedToken, { itemName:itemName, description:description, category:category, subcategory:subcategory, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone }, errEl);
     return;
   }
 
@@ -4420,7 +5017,7 @@ async function handleSellSubmit(){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not send code.'); }
 
-    renderSellVerifyStep({ itemName:itemName, description:description, category:category, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
+    renderSellVerifyStep({ itemName:itemName, description:description, category:category, subcategory:subcategory, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
   }catch(err){
     errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
@@ -4462,6 +5059,7 @@ async function submitListing(token, pendingListing, errEl){
         itemName: pendingListing.itemName,
         description: pendingListing.description,
         category: pendingListing.category,
+        subcategory: pendingListing.subcategory || null,
         condition: pendingListing.condition,
         priceNgn: pendingListing.priceNgn,
         photoUrls: pendingListing.photoUrls,
@@ -4543,6 +5141,7 @@ async function handleSellVerifyDemo(pendingListing){
     item_name: pendingListing.itemName,
     description: pendingListing.description,
     category: pendingListing.category,
+    subcategory: pendingListing.subcategory || null,
     condition: pendingListing.condition,
     price_ngn: pendingListing.priceNgn,
     photo_urls: pendingListing.photoUrls,
@@ -4637,6 +5236,7 @@ function showSellerDashboard(email, token){
   fetchSellerApplication(email, token).then(renderSellerApplication);
   loadMyListings(email, token);
   loadMySales(email, token);
+  updateMessagesUnreadBadge();
   document.getElementById('myListingsSection').scrollIntoView({ behavior:'smooth' });
 }
 

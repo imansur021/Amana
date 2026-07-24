@@ -4,7 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amana — Marketplace</title>
-<meta name="description" content="Browse the Amana marketplace, sell an item, or manage your orders — buy and sell directly in Katsina with Amana holding payment in escrow.">
+<meta name="description" content="Amana is a Katsina-based marketplace and delivery platform. Local sellers — shops, market traders, and home businesses — list items for buyers across Katsina to order, with delivery handled by our own rider network.">
+<!-- Open Graph / Twitter Card: what shows up when this link is shared
+     (WhatsApp, Twitter/X, iMessage, etc). Platforms look for these tags
+     specifically and ignore plain <meta name="description"> if these
+     aren't present, so without them a sharer's preview can fall back to
+     stale or scraped text instead of this. Keep this in sync with what
+     Amana actually is if that ever changes. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amana">
+<meta property="og:title" content="Amana — Marketplace &amp; delivery in Katsina">
+<meta property="og:description" content="Amana is a Katsina-based marketplace and delivery platform. Local sellers — shops, market traders, and home businesses — list items for buyers across Katsina to order, with delivery handled by our own rider network. We are not a cross-border sourcing or import business.">
+<meta property="og:url" content="https://amana.app/">
+<meta property="og:image" content="https://amana.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amana — Marketplace &amp; delivery in Katsina">
+<meta name="twitter:description" content="Amana is a Katsina-based marketplace and delivery platform. Local sellers list items for buyers across Katsina, with delivery handled by our own rider network.">
+<meta name="twitter:image" content="https://amana.app/assets/og-image.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -214,6 +232,58 @@
   .market-card .meta-line{ display:flex; align-items:center; gap:5px; font-size:11px; color:var(--ink-soft); }
   .market-card .meta-line .pin{ flex-shrink:0; }
   .market-card .posted-line{ font-size:10.5px; color:#888780; margin:-2px 0 0; }
+  /* Listing detail gallery — swipeable hero + thumbnail strip, same
+     AliExpress-style pattern as the main marketplace app. */
+  .gallery-hero{
+    position:relative; width:100%; aspect-ratio:1/1; background:#EFE7D3;
+    overflow:hidden; touch-action:pan-y; user-select:none; border-radius:10px;
+  }
+  .gallery-track{
+    display:flex; height:100%; transition:transform .32s cubic-bezier(.22,.61,.36,1);
+    will-change:transform;
+  }
+  .gallery-track.dragging{ transition:none; }
+  .gallery-slide{ flex:0 0 100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .gallery-slide img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  .gallery-counter{
+    position:absolute; top:14px; left:14px; background:rgba(20,27,51,.65); color:#fff;
+    font-family:var(--font-mono); font-size:12px; padding:5px 11px; border-radius:20px;
+    letter-spacing:.02em; pointer-events:none;
+  }
+  .gallery-heart{
+    position:absolute; top:14px; right:14px; width:38px; height:38px; border-radius:50%;
+    background:rgba(20,27,51,.55); border:none; color:#fff; font-size:18px;
+    display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
+  }
+  .gallery-heart.saved{ color:var(--ochre-light); }
+  .gallery-dots{
+    position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:center; gap:6px;
+    pointer-events:none;
+  }
+  .gallery-dots span{
+    width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55);
+    transition:background .15s ease, transform .15s ease;
+  }
+  .gallery-dots span.active{ background:#fff; transform:scale(1.3); }
+  .gallery-thumbs{ display:flex; gap:8px; padding:10px 0; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .gallery-thumb{
+    flex:0 0 auto; width:52px; height:52px; border-radius:8px; overflow:hidden;
+    border:2px solid transparent; padding:0; background:var(--parchment-dim); cursor:pointer;
+  }
+  .gallery-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-thumb.active{ border-color:var(--indigo-900); }
+  .listing-detail-price{ font-family:var(--font-mono); font-size:22px; font-weight:700; margin:10px 0; }
+  .footer-icon-row{ display:flex; gap:8px; }
+  .footer-icon-btn{
+    position:relative; flex:0 0 auto; width:44px; height:44px; border-radius:10px;
+    border:1px solid #E1D6BA; background:#fff; font-size:19px; display:flex;
+    align-items:center; justify-content:center; padding:0; cursor:pointer;
+  }
+  .footer-icon-btn .footer-icon-badge{
+    position:absolute; top:-6px; right:-6px; background:var(--ochre, #c76b2b); color:#fff;
+    font-family:var(--font-mono); font-size:10px; line-height:1; padding:3px 5px;
+    border-radius:999px; min-width:16px; text-align:center;
+  }
   .seller-chip{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-soft); }
   .seller-chip .avatar{ width:16px; height:16px; border-radius:50%; background:var(--indigo-700); color:#fff; font-family:var(--font-mono); font-size:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .seller-chip .avatar.tier-top{ background:var(--olive); }
@@ -233,16 +303,24 @@
        init script) so this bar sticks just under the site header instead
        of scrolling underneath it. */
     position:sticky; top:var(--header-height, 64px); z-index:20; background:var(--parchment); padding:12px 0;
-    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; border-bottom:1px solid #E1D6BA;
+    display:flex; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #E1D6BA;
   }
+  /* Inputs are fused into one continuous control — shared border via
+     dividers between fields rather than each input carrying its own box,
+     so the group reads as a single search/filter bar, not stacked pieces. */
   .market-filters input, .market-filters select{
-    font-family:var(--font-body); font-size:14px; padding:9px 12px; border-radius:8px;
+    font-family:var(--font-body); font-size:14px; padding:9px 12px;
     border:1px solid #C9BFA4; background:#fff; color:var(--ink);
+    border-radius:0; margin-left:-1px; position:relative;
   }
-  .market-filters input:focus, .market-filters select:focus{ border-color:var(--ochre); }
+  .market-filters input:focus, .market-filters select:focus{
+    border-color:var(--ochre); z-index:1; outline:none;
+  }
+  .market-filters > :first-child{ border-radius:8px 0 0 8px; margin-left:0; }
+  .market-filters > :last-child{ border-radius:0 8px 8px 0; }
   .market-filters input[type="text"]{ flex:2; min-width:160px; }
   .market-filters select{ flex:1; min-width:130px; }
-  .market-filters input[type="number"]{ width:92px; }
+  .market-filters input[type="number"]{ width:92px; flex:0 0 auto; }
 
   /* Category pills — one tap to filter, no dropdown-open-scroll-select
      round trip. Horizontal scroll on narrow screens rather than wrapping,
@@ -317,15 +395,63 @@
   .seller-search-link:hover{ color:var(--ink); }
   .seller-search-link .seller-search-icon{ font-size:13px; line-height:1; flex:none; }
   .cart-seller-group{ border:1px solid #E1D6BA; border-radius:10px; padding:12px 14px; margin-bottom:10px; background:#fff; }
-  .cart-seller-group-header{ font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:8px; text-transform:uppercase; letter-spacing:.03em; }
-  .cart-item-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid #F0EAD9; }
+  .cart-seller-group-header{ display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:8px; text-transform:uppercase; letter-spacing:.03em; }
+  .cart-item-row{ display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #F0EAD9; }
   .cart-item-row:last-of-type{ border-bottom:none; }
   .cart-item-name{ font-size:14px; }
   .cart-item-price{ font-size:13.5px; color:var(--ink-soft); white-space:nowrap; }
-  .cart-item-remove{ background:none; border:none; color:var(--red,#B23A2E); font-size:12.5px; cursor:pointer; padding:2px 4px; }
+  .cart-item-remove{ background:none; border:none; color:var(--red,#B23A2E); font-size:12.5px; cursor:pointer; padding:2px 4px; margin-top:2px; }
   .cart-seller-fee-note{ font-size:12px; color:var(--ink-soft); margin-top:6px; }
   .cart-total-row{ display:flex; justify-content:space-between; font-size:16px; font-weight:700; padding:12px 0; border-top:2px solid #E1D6BA; margin-top:6px; }
   .cart-empty-note{ font-size:13.5px; color:var(--ink-soft); }
+
+  /* -- cart checkbox / qty stepper -- */
+  .cart-checkbox{ appearance:none; -webkit-appearance:none; width:19px; height:19px; border-radius:50%; border:1.5px solid #C9BC97; background:#fff; flex:none; margin-top:2px; cursor:pointer; position:relative; }
+  .cart-checkbox:checked{ background:var(--ochre); border-color:var(--ochre); }
+  .cart-checkbox:checked::after{ content:''; position:absolute; left:5px; top:1px; width:5px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .cart-item-main{ flex:1; min-width:0; }
+  .cart-item-top{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .cart-item-bottom{ display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:10px; }
+  .qty-stepper{ display:inline-flex; align-items:center; border:1px solid #D8CBA6; border-radius:20px; overflow:hidden; background:#fff; }
+  .qty-stepper button{ background:none; border:none; width:28px; height:28px; font-size:16px; line-height:1; color:var(--ink); cursor:pointer; }
+  .qty-stepper button:disabled{ color:#C9BC97; cursor:not-allowed; }
+  .qty-stepper .qty-value{ min-width:24px; text-align:center; font-size:13.5px; font-weight:600; }
+  .cart-escrow-banner{
+    display:flex; align-items:center; gap:10px; background:var(--indigo-900); color:var(--cream);
+    border-radius:10px; padding:12px 14px; margin-bottom:16px; font-size:13px;
+  }
+  .cart-escrow-banner .badge{
+    font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em;
+    background:var(--ochre); color:var(--cream); padding:3px 8px; border-radius:5px; flex-shrink:0;
+  }
+  .cart-escrow-banner .msg{ flex:1; color:#DCE1F0; }
+  .cart-escrow-banner .msg strong{ color:var(--cream); }
+
+  .cart-select-all-row{ display:flex; align-items:center; gap:8px; padding:10px 0; font-size:13.5px; }
+  .cart-select-all-row label{ display:flex; align-items:center; gap:8px; cursor:pointer; }
+  .cart-checkout-bar{ position:sticky; bottom:0; background:var(--parchment); padding-top:10px; }
+
+  /* -- structured address form -- */
+  .addr-form .field{ margin-bottom:12px; }
+  .addr-form-row{ display:flex; gap:10px; }
+  .addr-form-row .field{ flex:1; min-width:0; }
+  .addr-phone-row{ display:flex; gap:8px; }
+  .addr-phone-row .addr-cc{ width:64px; flex:none; text-align:center; background:#F6F1E4; }
+  .addr-section-label{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); margin:14px 0 8px; }
+  .addr-section-label:first-child{ margin-top:0; }
+  .addr-default-row{ display:flex; align-items:center; justify-content:space-between; padding:10px 0; font-size:13.5px; }
+  .addr-toggle{ position:relative; width:42px; height:24px; flex:none; }
+  .addr-toggle input{ opacity:0; width:100%; height:100%; margin:0; position:absolute; cursor:pointer; }
+  .addr-toggle .track{ position:absolute; inset:0; background:#D8CBA6; border-radius:20px; transition:background .15s; pointer-events:none; }
+  .addr-toggle .track::after{ content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .addr-toggle input:checked + .track{ background:var(--ochre); }
+  .addr-toggle input:checked + .track::after{ transform:translateX(18px); }
+  .addr-saved-card{ border:1px solid #E1D6BA; border-radius:10px; padding:12px 14px; margin-bottom:10px; background:#fff; }
+  .addr-saved-card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .addr-default-badge{ display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--olive); background:#EAF0E4; border-radius:4px; padding:2px 6px; margin-left:8px; }
+  .addr-saved-actions{ display:flex; gap:14px; margin-top:8px; font-size:12.5px; }
+  .addr-saved-actions button{ background:none; border:none; padding:0; color:var(--ochre-dark); cursor:pointer; }
+  .addr-saved-actions button.danger{ color:var(--red); }
 
   /* ============ SELL FORM ============ */
   .sell-panel{ background:var(--cream); border:1px solid #E1D6BA; border-radius:12px; padding:24px; max-width:520px; }
@@ -372,6 +498,16 @@
 
   .link-row{ display:flex; gap:10px; flex-wrap:wrap; }
   .link-row input{ flex:1; min-width:220px; padding:12px 14px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:15px; }
+
+  .seller-search-bar{
+    display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #C9BFA4;
+    border-radius:999px; padding:6px 8px 6px 16px; margin-bottom:14px;
+  }
+  .seller-search-bar .icon{ font-size:16px; color:var(--ink-soft); flex-shrink:0; }
+  .seller-search-bar input{
+    flex:1; border:none; background:transparent; font-size:15px; padding:8px 0; min-width:0;
+  }
+  .seller-search-bar input:focus{ outline:none; }
 
   /* ============ FAQ ============ */
   .faq-item{ border-bottom:1px solid #D8CCAC; }
@@ -564,6 +700,10 @@
 </div>
   <section class="section section--dim" id="order">
     <div class="wrap">
+      <div class="cart-escrow-banner" style="margin-bottom:18px;">
+        <span class="badge">Amana</span>
+        <span class="msg">Every order is protected — we <strong>hold your payment until you confirm the item arrived</strong>. Sellers are never paid before that.</span>
+      </div>
       <div class="order-tabs">
         <button class="tab-btn active" id="tabBtnMarket" onclick="switchTab('market')">Marketplace</button>
         <button class="tab-btn" id="tabBtnSell" onclick="switchTab('sell')">Sell an item</button>
@@ -651,9 +791,11 @@
         </div>
         <div class="my-listings" id="sellerSearchSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:12px;">Find a seller</h3>
-          <div class="link-row" style="margin-bottom:14px;">
+          <div class="seller-search-bar">
+            <span class="icon" aria-hidden="true">&#128269;</span>
             <input type="text" id="sellerSearchInput" placeholder="Search by store name…" oninput="handleSellerSearchInput()">
           </div>
+          <div class="category-pills" id="sellerSearchCategoryPills" role="group" aria-label="Filter sellers by category"></div>
           <div id="sellerSearchResults"></div>
         </div>
         <div class="my-listings" id="sellerProfileSection" style="display:none;">
@@ -663,6 +805,7 @@
         <div class="my-listings" id="listingDetailSection" style="display:none;">
           <button type="button" class="small-link" style="margin-bottom:12px; display:inline-block;" onclick="closeListingDetail()">← Back</button>
           <div id="listingDetailContent"></div>
+          <div id="listingDetailFooter" style="display:flex; flex-direction:column; gap:8px; margin-top:14px;"></div>
         </div>
         <div class="market-filters">
           <input type="text" id="marketSearchInput" placeholder="Search marketplace…" oninput="handleMarketFilterChange()" aria-label="Search marketplace">
@@ -670,13 +813,14 @@
           <input type="number" id="marketMaxPrice" placeholder="Max ₦" min="0" oninput="handleMarketFilterChange()" aria-label="Maximum price">
         </div>
         <div class="category-pills" id="marketCategoryPills" role="group" aria-label="Filter by category"></div>
+        <div class="category-pills" id="marketSubcategoryPills" role="group" aria-label="Filter by subcategory" style="display:none;"></div>
         <div class="market-grid" id="marketGrid"></div>
       </div>
 
       <div class="tab-panel" id="panelSell">
         <div class="my-listings" id="sellGateSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:4px;" id="sellGateHeading">Become a seller</h3>
-          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellGateSub">Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
+          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellGateSub">Reach buyers across Katsina who don't know your shop exists yet. Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
           <div id="sellGateBody"></div>
         </div>
 
@@ -697,6 +841,11 @@
             <div class="field"><label for="sellCategory">Category</label>
               <select id="sellCategory" onchange="handleSellCategoryChange()">
                 <option value="" disabled selected>Select a category</option>
+              </select>
+            </div>
+            <div class="field" id="sellSubcategoryField" style="display:none;"><label for="sellSubcategory">Subcategory <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></label>
+              <select id="sellSubcategory">
+                <option value="">No specific subcategory</option>
               </select>
             </div>
             <div class="field"><label for="sellCondition">Condition</label>
@@ -751,12 +900,7 @@
               </select>
             </div>
             <div class="field" id="sellDeliveryZoneField">
-              <label for="sellDeliveryZone">Katsina delivery zone</label>
-              <select id="sellDeliveryZone">
-                <option value="katsina_metro" selected>Katsina metro (same city) — ₦1,000 rider fee, same day</option>
-                <option value="katsina_other_lga">Other Katsina LGA (Daura, Funtua, Malumfashi, etc.) — ₦2,500 rider fee, 1–2 days</option>
-              </select>
-              <p style="font-size:12px; color:var(--ink-soft); margin-top:6px;">This fee is added to what the buyer pays and goes to the rider who delivers it — it's separate from your payout.</p>
+              <p style="font-size:12px; color:var(--ink-soft); margin-top:6px;">The rider delivery fee (₦1,000–₦2,000) is based on the buyer's own delivery address, added on top of what they pay — it's separate from your payout.</p>
             </div>
             <div id="sellFormError"></div>
             <p style="font-size:11.5px; color:var(--ink-soft); margin:10px 0 8px;">Listing this item is covered by the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--ochre-dark);">Terms &amp; Conditions</a> you agreed to as a seller, including the 5% fee on completed sales.</p>
@@ -769,7 +913,7 @@
 
         <div class="my-listings" id="sellerApplicationSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:4px;" id="sellerApplicationHeading">Become a seller</h3>
-          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellerApplicationSub">Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
+          <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;" id="sellerApplicationSub">Reach buyers across Katsina who don't know your shop exists yet. Selling on Amana needs a quick one-time application — a store name and the bank account we'll pay you out to. Amana reviews every application before you can list anything.</p>
           <div id="sellerApplicationBody"></div>
         </div>
 
@@ -1140,9 +1284,46 @@ function renderMarketCategoryPills(){
 
 function handleCategoryPillClick(value){
   selectedMarketCategory = value;
+  selectedMarketSubcategory = '';
   renderMarketCategoryPills();
+  renderMarketSubcategoryPills();
   handleMarketFilterChange();
 }
+
+var selectedMarketSubcategory = '';
+
+function renderMarketSubcategoryPills(){
+  var wrap = document.getElementById('marketSubcategoryPills');
+  var subs = Amana.subcategoriesFor(selectedMarketCategory);
+  if(!selectedMarketCategory || !subs.length){
+    wrap.style.display = 'none';
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.style.display = '';
+  var all = [{ value:'', label:'All' }].concat(subs);
+  wrap.innerHTML = all.map(function(sub){
+    var active = sub.value === selectedMarketSubcategory;
+    return '<button type="button" class="category-pill' + (active ? ' active' : '') + '" data-subcategory="' + sub.value + '" aria-pressed="' + active + '" style="width:auto; padding:0 2px;">' +
+      '<span class="cat-label" style="font-size:12.5px; padding:8px 14px; border-radius:999px; background:' + (active ? 'var(--ochre)' : 'var(--cream)') + '; color:' + (active ? 'var(--cream)' : 'var(--ink-soft)') + '; border:1px solid ' + (active ? 'var(--ochre)' : '#E1D6BA') + ';">' + escapeHtml(sub.label) + '</span></button>';
+  }).join('');
+}
+
+function handleMarketSubcategoryPillClick(value){
+  selectedMarketSubcategory = value;
+  renderMarketSubcategoryPills();
+  handleMarketFilterChange();
+}
+
+(function(){
+  var wrap = document.getElementById('marketSubcategoryPills');
+  if(wrap){
+    wrap.addEventListener('click', function(e){
+      var btn = e.target.closest('.category-pill');
+      if(btn) handleMarketSubcategoryPillClick(btn.dataset.subcategory);
+    });
+  }
+})();
 
 // Event delegation on the wrapper — pills are re-rendered (innerHTML
 // replaced) on every selection change, so binding to the wrapper once
@@ -1192,6 +1373,7 @@ async function loadMarketplace(){
   try{
     var params = [];
     if(category) params.push('category=' + encodeURIComponent(category));
+    if(selectedMarketSubcategory) params.push('subcategory=' + encodeURIComponent(selectedMarketSubcategory));
     if(minPrice) params.push('minPrice=' + encodeURIComponent(minPrice));
     if(maxPrice) params.push('maxPrice=' + encodeURIComponent(maxPrice));
     if(q) params.push('q=' + encodeURIComponent(q));
@@ -1200,9 +1382,21 @@ async function loadMarketplace(){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not load the marketplace.'); }
     renderMarketplace(data.listings);
+    if(q) logMarketSearch(q);
   }catch(err){
     grid.innerHTML = '<p class="market-empty">' + friendlyError(err) + '</p>';
   }
+}
+
+// Fire-and-forget, same shape as logListingView above. Only called once
+// per debounced fetch (loadMarketplace already waits 300ms after typing
+// stops), so this logs "searches", not "keystrokes".
+function logMarketSearch(query){
+  if(!API_BASE || !query) return;
+  var headers = { 'Content-Type':'application/json' };
+  var token = buyerSession && buyerSession.email ? Amana.getSessionToken(buyerSession.email) : null;
+  if(token) headers.Authorization = 'Bearer ' + token;
+  fetch(API_BASE + '/events/search', { method:'POST', headers:headers, body: JSON.stringify({ query: query }) }).catch(function(){});
 }
 
 function handleMarketFilterChange(){
@@ -1219,7 +1413,7 @@ function renderMarketplace(listings){
     var anyFilterActive = selectedMarketCategory || q || minPrice || maxPrice;
     var message;
     if(selectedMarketCategory){
-      var catLabel = categoryLabel(selectedMarketCategory);
+      var catLabel = selectedMarketSubcategory ? Amana.subcategoryLabel(selectedMarketSubcategory) : categoryLabel(selectedMarketCategory);
       message = 'No ' + catLabel + ' listed yet — check back soon, or try a different category.';
     } else if(anyFilterActive){
       message = 'Nothing matches those filters — try widening your search or price range.';
@@ -1242,7 +1436,7 @@ function renderMarketplace(listings){
       '</div>' +
       '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="event.stopPropagation(); toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
       '<div class="body">' +
-        '<span class="cond">' + categoryLabel(l.category) + ' · ' + conditionLabel(l.condition) + '</span>' +
+        '<span class="cond">' + (l.subcategory ? Amana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
         '<h3>' + escapeHtml(l.item_name) + '</h3>' +
         '<p class="desc">' + escapeHtml(l.description) + '</p>' +
         Amana.sellerChipHtml(l.seller) +
@@ -1292,6 +1486,23 @@ function openMarketOrder(listingId){
   }
   currentOrder = { marketplace:true, listingId:listingId, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
   document.getElementById('orderOverlay').classList.add('open');
+
+  // If this browser already has a live buyer session (from browsing,
+  // "My orders", etc.), reuse it instead of asking to sign in again —
+  // straight to the delivery-profile/finalize step, same as any other
+  // already-authenticated flow on this page.
+  var cachedToken = buyerSession.sessionToken || (buyerSession.email ? Amana.getSessionToken(buyerSession.email) : null);
+  if(cachedToken && buyerSession.email){
+    currentOrder.email = buyerSession.email;
+    currentOrder.sessionToken = cachedToken;
+    document.getElementById('modalBody').innerHTML =
+      '<h3>Buy this item</h3>' +
+      '<p class="modal-sub">Your payment is held by Amana until you confirm the item arrived as described — the seller isn\'t paid until then.</p>' +
+      '<p style="font-size:13px; color:var(--ink-soft);">Checking your profile...</p>';
+    proceedToCheckoutProfile();
+    return;
+  }
+
   document.getElementById('modalBody').innerHTML =
     '<h3>Buy this item</h3>' +
     '<p class="modal-sub">Your payment is held by Amana until you confirm the item arrived as described — the seller isn\'t paid until then.</p>' +
@@ -1317,13 +1528,15 @@ function openMakeOffer(listingId){
   }
   var listing = marketListingCache[listingId];
   document.getElementById('orderOverlay').classList.add('open');
-  document.getElementById('modalBody').innerHTML =
-    '<h3>Make an offer</h3>' +
+
+  var offerIntroHtml = '<h3>Make an offer</h3>' +
     (listing ? '<p class="modal-sub">Listed at ' + formatNGN(listing.price_ngn) + '. The seller can accept or decline — you\'ll only have one pending offer on this item at a time.</p>' : '') +
     '<div class="field"><label for="offerAmountInput">Your offer (₦)</label>' +
     '<input type="number" id="offerAmountInput" min="1" step="1" placeholder="e.g. 4500" autofocus></div>' +
     '<div id="offerAmountError"></div>' +
     '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="handleOfferAmountSubmit(\'' + listingId + '\')">Continue</button>';
+
+  document.getElementById('modalBody').innerHTML = offerIntroHtml;
 }
 
 function handleOfferAmountSubmit(listingId){
@@ -1335,6 +1548,20 @@ function handleOfferAmountSubmit(listingId){
     return;
   }
   currentOrder = { marketplace:true, isOffer:true, listingId:listingId, offerAmountNgn:amount, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
+
+  // Same already-signed-in shortcut as openMarketOrder — reuse the live
+  // buyer session instead of asking to sign in again.
+  var cachedToken = buyerSession.sessionToken || (buyerSession.email ? Amana.getSessionToken(buyerSession.email) : null);
+  if(cachedToken && buyerSession.email){
+    currentOrder.email = buyerSession.email;
+    currentOrder.sessionToken = cachedToken;
+    document.getElementById('modalBody').innerHTML =
+      '<h3>Make an offer</h3>' +
+      '<p style="font-size:13px; color:var(--ink-soft);">Checking your profile...</p>';
+    proceedToCheckoutProfile();
+    return;
+  }
+
   document.getElementById('modalBody').innerHTML =
     '<h3>Make an offer</h3>' +
     '<div id="googleSignInDiv" style="display:flex; justify-content:center;"></div>' +
@@ -1512,7 +1739,17 @@ async function handleMarketSetPassword(){
 // POST /orders/marketplace requires this to be on file (see backend).
 async function proceedToCheckoutProfile(){
   document.getElementById('modalBody').innerHTML = '<p style="font-size:13px; color:var(--ink-soft);">Checking your profile...</p>';
-  var profile = await fetchCustomerProfile(currentOrder.email, currentOrder.sessionToken);
+  var result = await fetchCustomerProfileChecked(currentOrder.email, currentOrder.sessionToken);
+  if(result.authFailed){
+    // Cached token didn't actually work server-side (expired, or the
+    // server's JWT secret rotated) — drop it and fall back to a fresh
+    // sign-in instead of leaving the buyer stuck on a dead-end screen.
+    Amana.clearSessionToken(currentOrder.email);
+    if(buyerSession.email === currentOrder.email){ buyerSession.sessionToken = null; }
+    showCheckoutSignInStep('Your session expired — please sign in again to continue.');
+    return;
+  }
+  var profile = result.profile;
   if(profile && profile.name && profile.phone && profile.address){
     currentOrder.customer = profile;
     if(currentOrder.isOffer){ await finalizeOffer(); } else { await finalizeMarketOrder(); }
@@ -1521,41 +1758,58 @@ async function proceedToCheckoutProfile(){
   showCheckoutProfileStep(profile);
 }
 
+// Re-shows the email/password/OTP sign-in step inside the order modal —
+// used both for a fresh checkout and to recover from a stale cached
+// token (see proceedToCheckoutProfile) without losing the in-progress
+// listingId/offer amount already stashed on currentOrder.
+function showCheckoutSignInStep(noticeText){
+  var heading = currentOrder && currentOrder.isOffer ? 'Make an offer' : 'Buy this item';
+  var notice = noticeText ? '<p class="inline-error" style="margin-bottom:14px;">' + noticeText + '</p>' : '';
+  document.getElementById('modalBody').innerHTML =
+    '<h3>' + heading + '</h3>' +
+    notice +
+    '<div id="googleSignInDiv" style="display:flex; justify-content:center;"></div>' +
+    GOOGLE_DIVIDER_HTML +
+    '<div class="field"><label for="emailInput">Your email address</label>' +
+    '<input type="email" id="emailInput" placeholder="you@example.com" autofocus></div>' +
+    '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="handleMarketEmailSubmit()">Continue</button>';
+  renderGoogleSignInButton('googleSignInDiv', handleGoogleCredentialForOrder);
+}
+
 function showCheckoutProfileStep(profile){
   profile = profile || {};
-  var prefillName = profile.name || (currentOrder && currentOrder.googleName) || '';
   document.getElementById('modalBody').innerHTML =
-    '<h3>Delivery details</h3>' +
-    '<p class="modal-sub">So the seller and rider know where to send this.</p>' +
-    '<div class="field"><label for="checkoutNameInput">Your name</label><input type="text" id="checkoutNameInput" value="' + escapeHtml(prefillName) + '" autofocus></div>' +
-    '<div class="field"><label for="checkoutPhoneInput">Phone number</label><input type="tel" id="checkoutPhoneInput" value="' + escapeHtml(profile.phone || '') + '"></div>' +
-    '<div class="field"><label for="checkoutAddressInput">Delivery address</label><input type="text" id="checkoutAddressInput" value="' + escapeHtml(profile.address || '') + '"></div>' +
+    '<h3>Add New Address</h3>' +
+    '<p class="modal-sub">So the seller and rider know where to send this. All information is encrypted.</p>' +
+    buildAddressFormHtml('checkout', profile, { prefillName: currentOrder && currentOrder.googleName }) +
     '<div id="checkoutProfileError"></div>' +
-    '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="handleCheckoutProfileSubmit()">Continue</button>';
+    '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="handleCheckoutProfileSubmit()">Save</button>';
 }
 
 async function handleCheckoutProfileSubmit(){
-  var errEl = document.getElementById('checkoutProfileError');
-  errEl.innerHTML = '';
-  var name = document.getElementById('checkoutNameInput').value.trim();
-  var phone = document.getElementById('checkoutPhoneInput').value.trim();
-  var address = document.getElementById('checkoutAddressInput').value.trim();
-  if(!name || !phone || !address){
-    errEl.innerHTML = '<p class="inline-error">Name, phone number, and address are all required.</p>';
-    return;
-  }
+  var fields = readAddressForm('checkout', 'checkoutProfileError');
+  if(!fields) return;
   try{
     var res = await fetch(API_BASE + '/customers', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-      body: JSON.stringify({ email: currentOrder.email, name:name, phone:phone, address:address })
+      body: JSON.stringify({
+        email: currentOrder.email, name:fields.name, phone:fields.phone, address:fields.address,
+        street:fields.street, apt:fields.apt, lga:fields.lga, landmark:fields.landmark, isDefault:fields.isDefault
+      })
     });
+    if(res.status === 401 || res.status === 403){
+      Amana.clearSessionToken(currentOrder.email);
+      if(buyerSession.email === currentOrder.email){ buyerSession.sessionToken = null; }
+      showCheckoutSignInStep('Your session expired — please sign in again to continue.');
+      return;
+    }
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save your details.'); }
     currentOrder.customer = data.customer;
     if(currentOrder.isOffer){ await finalizeOffer(); } else { await finalizeMarketOrder(); }
   }catch(err){
-    errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+    document.getElementById('checkoutProfileError').innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
 }
 
@@ -1575,6 +1829,12 @@ async function finalizeOffer(){
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
       body: JSON.stringify({ email: currentOrder.email, offerAmountNgn: currentOrder.offerAmountNgn })
     });
+    if(res.status === 401 || res.status === 403){
+      Amana.clearSessionToken(currentOrder.email);
+      if(buyerSession.email === currentOrder.email){ buyerSession.sessionToken = null; }
+      showCheckoutSignInStep('Your session expired — please sign in again to send this offer.');
+      return;
+    }
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not send your offer.'); }
 
@@ -1604,6 +1864,12 @@ async function finalizeMarketOrder(){
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
       body: JSON.stringify({ email: currentOrder.email, listingId: currentOrder.listingId })
     });
+    if(orderRes.status === 401 || orderRes.status === 403){
+      Amana.clearSessionToken(currentOrder.email);
+      if(buyerSession.email === currentOrder.email){ buyerSession.sessionToken = null; }
+      showCheckoutSignInStep('Your session expired — please sign in again to finish this purchase.');
+      return;
+    }
     var orderData = await orderRes.json();
     if(!orderRes.ok){ throw new Error(orderData.error || 'Could not complete the purchase.'); }
 
@@ -1932,6 +2198,92 @@ async function performWishlistToggle(listingId, btnEl){
   }
 }
 
+/* ================= structured delivery-address form =================
+   The backend only stores a flat "address" text column (see
+   amana-backend routes/customers.js), so this form collects more
+   structured detail — street, apartment/unit, LGA, landmark, and a
+   default-address toggle — purely on the frontend, then folds it into
+   one string via Amana.formatStructuredAddress() before it's sent.
+   idPrefix lets the same HTML/JS be reused in two places (checkout
+   step and My Profile) without id collisions if both ever render at
+   once. existing = { name, phone, address } from fetchCustomerProfile,
+   or {} for a first-time buyer. */
+function buildAddressFormHtml(idPrefix, existing, opts){
+  existing = existing || {};
+  opts = opts || {};
+  // GET /customers now returns street/apt/lga/landmark directly (see
+  // amana-backend routes/customers.js) — use those when present. Falls
+  // back to parsing the flat `address` string for any pre-migration
+  // customer row that only ever had that column filled in.
+  var parsed = (existing.street || existing.lga)
+    ? { street: existing.street || '', apt: existing.apt || '', lga: existing.lga || '', landmark: existing.landmark || '' }
+    : Amana.parseStructuredAddress(existing.address || '');
+  var prefillName = existing.name || opts.prefillName || '';
+  var lgaOptions = Amana.KATSINA_LGAS.map(function(lga){
+    return '<option value="' + escapeHtml(lga) + '" ' + (parsed.lga === lga ? 'selected' : '') + '>' + escapeHtml(lga) + '</option>';
+  }).join('');
+  return (
+    '<div class="addr-form">' +
+    '<div class="addr-section-label">Contact information</div>' +
+    '<div class="field"><label for="' + idPrefix + 'Name">Contact name</label>' +
+      '<input type="text" id="' + idPrefix + 'Name" placeholder="Full name" value="' + escapeHtml(prefillName) + '" autofocus></div>' +
+    '<div class="field"><label for="' + idPrefix + 'Phone">Mobile number</label>' +
+      '<div class="addr-phone-row"><input type="text" class="addr-cc" value="+234" disabled>' +
+      '<input type="tel" id="' + idPrefix + 'Phone" placeholder="80X XXX XXXX" value="' + escapeHtml(existing.phone || '') + '" style="flex:1;"></div></div>' +
+    '<div class="addr-section-label">Address</div>' +
+    '<div class="field"><label for="' + idPrefix + 'Street">Street, house/apartment/unit</label>' +
+      '<input type="text" id="' + idPrefix + 'Street" placeholder="e.g. 12 Ibrahim Babangida Way" value="' + escapeHtml(parsed.street) + '"></div>' +
+    '<div class="field"><label for="' + idPrefix + 'Apt">Apt, suite, unit, etc (optional)</label>' +
+      '<input type="text" id="' + idPrefix + 'Apt" placeholder="Optional" value="' + escapeHtml(parsed.apt) + '"></div>' +
+    '<div class="addr-form-row">' +
+      '<div class="field"><label for="' + idPrefix + 'State">State</label>' +
+        '<input type="text" id="' + idPrefix + 'State" value="Katsina" disabled></div>' +
+      '<div class="field"><label for="' + idPrefix + 'Lga">LGA</label>' +
+        '<select id="' + idPrefix + 'Lga">' +
+          '<option value="">Select LGA</option>' + lgaOptions +
+        '</select></div>' +
+    '</div>' +
+    '<div class="field"><label for="' + idPrefix + 'Landmark">Landmark (optional)</label>' +
+      '<input type="text" id="' + idPrefix + 'Landmark" placeholder="Nearby landmark to help the rider find you" value="' + escapeHtml(parsed.landmark) + '"></div>' +
+    (opts.showDefaultToggle ?
+      '<div class="addr-default-row"><span>Set as default shipping address</span>' +
+        '<label class="addr-toggle"><input type="checkbox" id="' + idPrefix + 'IsDefault" checked><span class="track"></span></label></div>'
+      : '') +
+    '</div>'
+  );
+}
+
+// Reads the fields written by buildAddressFormHtml(idPrefix, ...) back
+// out, folds street/apt/lga/landmark into one address string via
+// Amana.formatStructuredAddress, and returns { name, phone, address,
+// street, apt, lga, landmark, isDefault, deliveryZone } — or null (with
+// an inline error already shown in errElId) if a required field is
+// missing. The raw structured fields are included (not just the folded
+// `address` string) so callers can send them straight through to
+// POST /customers, which now stores them in their own columns too.
+function readAddressForm(idPrefix, errElId){
+  var errEl = document.getElementById(errElId);
+  if(errEl) errEl.innerHTML = '';
+  var name = document.getElementById(idPrefix + 'Name').value.trim();
+  var phone = document.getElementById(idPrefix + 'Phone').value.trim();
+  var street = document.getElementById(idPrefix + 'Street').value.trim();
+  var apt = document.getElementById(idPrefix + 'Apt').value.trim();
+  var lga = document.getElementById(idPrefix + 'Lga').value;
+  var landmark = document.getElementById(idPrefix + 'Landmark').value.trim();
+  if(!name || !phone || !street || !lga){
+    if(errEl) errEl.innerHTML = '<p class="inline-error">Contact name, mobile number, street address, and LGA are all required.</p>';
+    return null;
+  }
+  var address = Amana.formatStructuredAddress({ street:street, apt:apt, lga:lga, landmark:landmark });
+  var defaultToggle = document.getElementById(idPrefix + 'IsDefault');
+  return {
+    name:name, phone:'+234' + phone.replace(/^0+/, ''), address:address,
+    street:street, apt:apt, lga:lga, landmark:landmark,
+    isDefault: defaultToggle ? defaultToggle.checked : true,
+    deliveryZone: Amana.lgaToDeliveryZone(lga)
+  };
+}
+
 function hideMarketSidePanels(){
   document.getElementById('accountHubSection').style.display = 'none';
   document.getElementById('myOrdersSection').style.display = 'none';
@@ -1959,23 +2311,48 @@ function hideMarketSidePanels(){
    checkout re-validates every listing server-side regardless, same as any other
    purchase, so a stale cache entry can never actually mis-charge anyone. */
 var CART_STORAGE_KEY = 'amana_cart';
+var CART_SELECTED_KEY = 'amana_cart_selected';
 var marketListingCache = {};
 
+// Cart is stored as { listingId: qty }. Older versions of this page stored
+// a flat array of ids (qty always 1, no duplicates) — readCart() migrates
+// that shape transparently the first time it's read so nobody's existing
+// cart appears to empty out after this update.
 function readCart(){
   try{
     var raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    var ids = raw ? JSON.parse(raw) : [];
-    return Array.isArray(ids) ? ids : [];
-  }catch(e){ return []; }
+    var parsed = raw ? JSON.parse(raw) : {};
+    if(Array.isArray(parsed)){
+      var migrated = {};
+      parsed.forEach(function(id){ migrated[id] = (migrated[id] || 0) + 1; });
+      return migrated;
+    }
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  }catch(e){ return {}; }
 }
-function writeCart(ids){
-  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(ids));
+function writeCart(qtyMap){
+  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(qtyMap));
   updateCartBadge();
 }
-function isInCart(listingId){ return readCart().indexOf(listingId) !== -1; }
+function cartItemCount(){
+  var map = readCart();
+  return Object.keys(map).reduce(function(sum, id){ return sum + map[id]; }, 0);
+}
+function isInCart(listingId){ return !!readCart()[listingId]; }
+
+function readCartSelection(){
+  try{
+    var raw = window.localStorage.getItem(CART_SELECTED_KEY);
+    var ids = raw ? JSON.parse(raw) : null;
+    return Array.isArray(ids) ? ids : null;
+  }catch(e){ return null; }
+}
+function writeCartSelection(ids){
+  window.localStorage.setItem(CART_SELECTED_KEY, JSON.stringify(ids));
+}
 
 function updateCartBadge(){
-  var count = readCart().length;
+  var count = cartItemCount();
   var badge = document.getElementById('cartBadgeCount');
   if(badge){
     badge.textContent = String(count);
@@ -1989,14 +2366,13 @@ function updateCartBadge(){
 }
 
 function toggleCartItem(listingId, btnEl){
-  var ids = readCart();
-  var idx = ids.indexOf(listingId);
-  if(idx === -1){
-    ids.push(listingId);
+  var map = readCart();
+  if(map[listingId]){
+    delete map[listingId];
   }else{
-    ids.splice(idx, 1);
+    map[listingId] = 1;
   }
-  writeCart(ids);
+  writeCart(map);
   if(btnEl){
     var nowIn = isInCart(listingId);
     btnEl.textContent = nowIn ? 'Remove from cart' : 'Add to cart';
@@ -2027,20 +2403,66 @@ function toggleCart(){
 }
 
 function removeFromCartAndRender(listingId){
-  var ids = readCart().filter(function(id){ return id !== listingId; });
-  writeCart(ids);
+  var map = readCart();
+  delete map[listingId];
+  writeCart(map);
+  var sel = readCartSelection();
+  if(sel){ writeCartSelection(sel.filter(function(id){ return id !== listingId; })); }
   var btn = document.getElementById('cartBtn-' + listingId);
   if(btn){ btn.textContent = 'Add to cart'; btn.classList.remove('btn-ink'); }
   renderCart();
 }
 
+// Bumps a single listing's cart quantity up/down by 1 (min 1 — going to 0
+// is "Remove", handled separately by removeFromCartAndRender so a stray
+// tap on the stepper can't silently drop an item). Re-renders just enough
+// to refresh that row's number and the totals, without losing scroll
+// position by re-rendering the whole list.
+function changeCartQty(listingId, delta){
+  var map = readCart();
+  if(!map[listingId]) return;
+  var next = map[listingId] + delta;
+  if(next < 1) return;
+  map[listingId] = next;
+  writeCart(map);
+  renderCart();
+}
+
+function toggleCartSelected(listingId){
+  var ids = Object.keys(readCart());
+  var sel = readCartSelection();
+  if(!sel) sel = ids.slice();
+  var idx = sel.indexOf(listingId);
+  if(idx === -1) sel.push(listingId); else sel.splice(idx, 1);
+  writeCartSelection(sel);
+  renderCart();
+}
+
+function toggleCartSelectAll(){
+  var allIds = Object.keys(readCart());
+  var sel = readCartSelection();
+  var allSelected = sel && allIds.length && allIds.every(function(id){ return sel.indexOf(id) !== -1; });
+  writeCartSelection(allSelected ? [] : allIds.slice());
+  renderCart();
+}
+
 function renderCart(){
-  var ids = readCart();
+  var qtyMap = readCart();
+  var ids = Object.keys(qtyMap);
   var listEl = document.getElementById('cartList');
   if(!ids.length){
+    writeCartSelection([]);
     listEl.innerHTML = '<p class="cart-empty-note">Your cart is empty. Add items from the marketplace below.</p>';
     return;
   }
+
+  // Selection defaults to "everything selected" the first time a cart with
+  // items is rendered (matches most shopping-cart conventions — items you
+  // just added are ready to buy, not opted out by default).
+  var sel = readCartSelection();
+  if(sel === null){ sel = ids.slice(); writeCartSelection(sel); }
+  // Drop selection entries for ids no longer in the cart.
+  sel = sel.filter(function(id){ return ids.indexOf(id) !== -1; });
 
   // Group by seller purely for display + the per-seller delivery-fee note —
   // the actual fee split happens server-side at checkout (see
@@ -2049,6 +2471,7 @@ function renderCart(){
   var bySeller = {};
   var sellerOrder = [];
   var grandTotal = 0;
+  var selectedCount = 0;
   var anyMissingFromCache = false;
 
   ids.forEach(function(id){
@@ -2059,24 +2482,46 @@ function renderCart(){
     bySeller[key].items.push(l);
   });
 
-  var html = sellerOrder.map(function(key){
+  var html = '<div class="cart-select-all-row"><label>' +
+    '<input type="checkbox" class="cart-checkbox" ' + (ids.length && ids.every(function(id){ return sel.indexOf(id) !== -1; }) ? 'checked' : '') + ' onchange="toggleCartSelectAll()">' +
+    'Select all</label></div>';
+
+  html += sellerOrder.map(function(key){
     var group = bySeller[key];
     var sellerName = (group.seller && group.seller.storeName) || key;
     var zones = {};
     group.items.forEach(function(l){ if(l.delivery_area === 'katsina_only') zones[l.delivery_zone] = true; });
     var zoneKeys = Object.keys(zones);
     var feeNgn = zoneKeys.length === 1 ? Amana.deliveryZoneFeeNgn(zoneKeys[0]) : null;
-    var subtotal = group.items.reduce(function(sum, l){ return sum + l.price_ngn; }, 0) + (feeNgn || 0);
-    grandTotal += subtotal;
+
+    var groupSelectedSubtotal = 0;
 
     var rows = group.items.map(function(l){
+      var qty = qtyMap[l.id] || 1;
+      var isSelected = sel.indexOf(l.id) !== -1;
+      var lineTotal = l.price_ngn * qty;
+      if(isSelected){ groupSelectedSubtotal += lineTotal; selectedCount += qty; }
       return '<div class="cart-item-row">' +
-        '<span class="cart-item-name">' + escapeHtml(l.item_name) + '</span>' +
-        '<span class="cart-item-price">' + formatNGN(l.price_ngn) +
-          ' <button type="button" class="cart-item-remove" onclick="removeFromCartAndRender(\'' + l.id + '\')">Remove</button>' +
-        '</span>' +
+        '<input type="checkbox" class="cart-checkbox" ' + (isSelected ? 'checked' : '') + ' onchange="toggleCartSelected(\'' + l.id + '\')">' +
+        '<div class="cart-item-main">' +
+          '<div class="cart-item-top">' +
+            '<span class="cart-item-name">' + escapeHtml(l.item_name) + '</span>' +
+            '<span class="cart-item-price">' + formatNGN(lineTotal) + '</span>' +
+          '</div>' +
+          '<div class="cart-item-bottom">' +
+            '<button type="button" class="cart-item-remove" onclick="removeFromCartAndRender(\'' + l.id + '\')">Remove</button>' +
+            '<span class="qty-stepper">' +
+              '<button type="button" onclick="changeCartQty(\'' + l.id + '\', -1)" ' + (qty <= 1 ? 'disabled' : '') + ' aria-label="Decrease quantity">\u2212</button>' +
+              '<span class="qty-value">' + qty + '</span>' +
+              '<button type="button" onclick="changeCartQty(\'' + l.id + '\', 1)" aria-label="Increase quantity">+</button>' +
+            '</span>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     }).join('');
+
+    if(feeNgn && zoneKeys.length === 1) grandTotal += groupSelectedSubtotal + feeNgn;
+    else grandTotal += groupSelectedSubtotal;
 
     var feeNote = zoneKeys.length > 1
       ? '<div class="cart-seller-fee-note">Items from this seller have mixed delivery zones — you\'ll need to check out separately for these.</div>'
@@ -2088,8 +2533,10 @@ function renderCart(){
     '</div>';
   }).join('');
 
+  html += '<div class="cart-checkout-bar">';
   html += '<div class="cart-total-row"><span>Total</span><span>' + formatNGN(grandTotal) + '</span></div>';
-  html += '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="startCartCheckout()" id="cartCheckoutBtn">Checkout (' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ')</button>';
+  html += '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="startCartCheckout()" id="cartCheckoutBtn" ' + (selectedCount ? '' : 'disabled') + '>Checkout (' + selectedCount + ')</button>';
+  html += '</div>';
 
   if(anyMissingFromCache){
     html += '<p class="cart-empty-note" style="margin-top:8px;">Some saved items weren\'t visible on this page load — reopen the marketplace list to refresh them before checking out.</p>';
@@ -2103,23 +2550,34 @@ function renderCart(){
 // just with currentOrder.cart = true and a list of listingIds instead of a
 // single one — see the branch in finalizeMarketOrder() below for where
 // this actually diverges (which endpoint gets called and what the
-// confirmation screen shows).
+// confirmation screen shows). Only checked/selected items go to checkout;
+// a listing bought at qty 2 is expanded into the id twice, since the
+// POST /orders/marketplace/cart endpoint takes a flat listingIds array
+// with no separate quantity field — repeating the id has the same effect
+// as the buyer checking out that item twice in one cart.
 function startCartCheckout(){
-  var ids = readCart();
-  if(!ids.length) return;
+  var qtyMap = readCart();
+  var sel = readCartSelection();
+  var selectedIds = (sel || Object.keys(qtyMap)).filter(function(id){ return qtyMap[id]; });
+  if(!selectedIds.length) return;
+  var expandedIds = [];
+  selectedIds.forEach(function(id){
+    var qty = qtyMap[id] || 1;
+    for(var i = 0; i < qty; i++){ expandedIds.push(id); }
+  });
   if(!API_BASE){
     alert('Checkout needs the real backend connected.');
     return;
   }
-  if(ids.length === 1){
-    openMarketOrder(ids[0]);
+  if(expandedIds.length === 1){
+    openMarketOrder(expandedIds[0]);
     return;
   }
-  currentOrder = { marketplace:true, cart:true, listingIds:ids, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
+  currentOrder = { marketplace:true, cart:true, listingIds:expandedIds, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
   document.getElementById('orderOverlay').classList.add('open');
   document.getElementById('modalBody').innerHTML =
-    '<h3>Buy these ' + ids.length + ' items</h3>' +
-    '<p class="modal-sub">One payment for everything in your cart. Your payment is held by Amana per item until you confirm each one arrived as described — sellers aren\'t paid until then.</p>' +
+    '<h3>Buy these ' + expandedIds.length + ' items</h3>' +
+    '<p class="modal-sub">One payment for everything you selected. Your payment is held by Amana per item until you confirm each one arrived as described — sellers aren\'t paid until then.</p>' +
     '<div id="googleSignInDiv" style="display:flex; justify-content:center;"></div>' +
     GOOGLE_DIVIDER_HTML +
     '<div class="field"><label for="emailInput">Your email address</label>' +
@@ -2129,7 +2587,8 @@ function startCartCheckout(){
 }
 
 function clearCart(){
-  writeCart([]);
+  writeCart({});
+  writeCartSelection([]);
   var section = document.getElementById('cartSection');
   if(section && section.style.display !== 'none') renderCart();
 }
@@ -2246,9 +2705,7 @@ async function loadMyProfile(){
   var c = contact || {};
   body.innerHTML =
     '<div class="field"><label for="myProfileEmail">Email</label><input type="email" id="myProfileEmail" value="' + escapeHtml(buyerSession.email) + '" disabled></div>' +
-    '<div class="field"><label for="myProfileName">Your name</label><input type="text" id="myProfileName" value="' + escapeHtml(c.name || '') + '"></div>' +
-    '<div class="field"><label for="myProfilePhone">Phone number</label><input type="tel" id="myProfilePhone" value="' + escapeHtml(c.phone || '') + '"></div>' +
-    '<div class="field"><label for="myProfileAddress">Delivery address</label><input type="text" id="myProfileAddress" placeholder="Where riders should deliver to" value="' + escapeHtml(c.address || '') + '"></div>' +
+    buildAddressFormHtml('myProfile', c) +
     '<div id="myProfileError"></div>' +
     '<div id="myProfileSaved" style="display:none; font-size:13px; color:var(--olive); margin:6px 0;">Saved.</div>' +
     '<button class="btn btn-ink" style="width:100%; justify-content:center;" onclick="handleSaveMyProfile()">Save</button>';
@@ -2437,28 +2894,24 @@ function closeBuyerProfile(){
 }
 
 async function handleSaveMyProfile(){
-  var errEl = document.getElementById('myProfileError');
   var savedEl = document.getElementById('myProfileSaved');
-  errEl.innerHTML = '';
   savedEl.style.display = 'none';
-  var name = document.getElementById('myProfileName').value.trim();
-  var phone = document.getElementById('myProfilePhone').value.trim();
-  var address = document.getElementById('myProfileAddress').value.trim();
-  if(!name || !address){
-    errEl.innerHTML = '<p class="inline-error">Your name and delivery address are required.</p>';
-    return;
-  }
+  var fields = readAddressForm('myProfile', 'myProfileError');
+  if(!fields) return;
   try{
     var res = await fetch(API_BASE + '/customers', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + buyerSession.sessionToken },
-      body: JSON.stringify({ email: buyerSession.email, name:name, phone:phone, address:address })
+      body: JSON.stringify({
+        email: buyerSession.email, name:fields.name, phone:fields.phone, address:fields.address,
+        street:fields.street, apt:fields.apt, lga:fields.lga, landmark:fields.landmark, isDefault:fields.isDefault
+      })
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save your profile.'); }
     savedEl.style.display = 'block';
   }catch(err){
-    errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+    document.getElementById('myProfileError').innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
 }
 
@@ -2994,6 +3447,27 @@ async function fetchCustomerProfile(email, token){
   }
 }
 
+// Same as fetchCustomerProfile, but tells the caller WHY a null came
+// back — a stale/rejected token (401/403) needs a fresh sign-in, while
+// "no profile saved yet" just needs the address form. Used by the
+// checkout flow, which reuses a cached session token and needs to tell
+// those two cases apart instead of treating both as "show the form".
+async function fetchCustomerProfileChecked(email, token){
+  try{
+    var res = await fetch(API_BASE + '/customers/' + email, {
+      headers:{ 'Authorization':'Bearer ' + token }
+    });
+    if(res.status === 401 || res.status === 403){
+      return { authFailed:true, profile:null };
+    }
+    if(!res.ok){ return { authFailed:false, profile:null }; }
+    var data = await res.json();
+    return { authFailed:false, profile:data.customer || null };
+  }catch(err){
+    return { authFailed:false, profile:null };
+  }
+}
+
 // Fetches the caller's own seller-application status. Returns 'none' on
 // any network/parse failure rather than throwing — callers treat that the
 // same as "hasn't applied yet," which is the safe direction to fail in
@@ -3058,7 +3532,7 @@ function renderSellerApplicationInto(sectionId, headingId, subId, bodyId, app){
   heading.textContent = app.applicationStatus === 'rejected' ? 'Application not approved' : 'Become a seller';
   sub.textContent = app.applicationStatus === 'rejected'
     ? (app.note ? 'Note from Amana: ' + app.note + ' You\'re welcome to fix this and re-apply below.' : 'You\'re welcome to re-apply below.')
-    : 'Selling on Amana needs a quick one-time application — a store name, your delivery contact details, and the bank account we\'ll pay you out to. Amana reviews every application before you can list anything.';
+    : 'Reach buyers across Katsina who don\'t know your shop exists yet. Selling on Amana needs a quick one-time application — a store name, your delivery contact details, and the bank account we\'ll pay you out to. Amana reviews every application before you can list anything.';
 
   var c = app.contact || {};
   body.innerHTML =
@@ -3069,6 +3543,32 @@ function renderSellerApplicationInto(sectionId, headingId, subId, bodyId, app){
     '<div class="field"><label for="sellerAppBankName">Bank name</label><input type="text" id="sellerAppBankName" placeholder="e.g. GTBank" value="' + escapeHtml(app.bankName || '') + '"></div>' +
     '<div class="field"><label for="sellerAppAccountNumber">Account number</label><input type="text" id="sellerAppAccountNumber" inputmode="numeric" value="' + escapeHtml(app.accountNumber || '') + '"></div>' +
     '<div class="field"><label for="sellerAppAccountName">Account name</label><input type="text" id="sellerAppAccountName" placeholder="Name on the account" value="' + escapeHtml(app.accountName || '') + '"></div>' +
+    // ID verification (KYC) — required so Amana can trace a real person,
+    // not just an email and a bank account, if a seller ever scams a
+    // buyer and disappears. Kept as its own labeled block rather than
+    // blending into the fields above, since it's asking for something
+    // more sensitive than a store name and buyers should understand why.
+    '<div class="field" style="margin-top:6px;">' +
+      '<label style="font-weight:600;">ID verification</label>' +
+      '<p class="section-sub" style="margin:0 0 8px; max-width:none; font-size:12.5px;">Required so Amana can identify you if something goes wrong with a sale. This is never shown to buyers.</p>' +
+    '</div>' +
+    '<div class="field"><label for="sellerAppIdType">ID type</label>' +
+      '<select id="sellerAppIdType">' +
+        '<option value="">Select…</option>' +
+        '<option value="nin"' + (app.idType === 'nin' ? ' selected' : '') + '>NIN</option>' +
+        '<option value="bvn"' + (app.idType === 'bvn' ? ' selected' : '') + '>BVN</option>' +
+        '<option value="passport"' + (app.idType === 'passport' ? ' selected' : '') + '>International Passport</option>' +
+        '<option value="drivers_license"' + (app.idType === 'drivers_license' ? ' selected' : '') + '>Driver\'s License</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="field"><label for="sellerAppIdNumber">ID number</label><input type="text" id="sellerAppIdNumber" inputmode="numeric" value="' + escapeHtml(app.idNumber || '') + '"></div>' +
+    '<div class="field">' +
+      '<label for="sellerAppIdPhotoInput">Photo of your ID</label>' +
+      '<input type="file" id="sellerAppIdPhotoInput" accept="image/*" onchange="handleSellerIdPhotoSelected(this.files)">' +
+      '<div id="sellerAppIdPhotoPreview">' + (app.idPhotoUrl ? '<img src="' + escapeHtml(app.idPhotoUrl) + '" alt="ID uploaded" style="max-width:120px; border-radius:8px; margin-top:6px;">' : '') + '</div>' +
+      '<div class="inline-error" id="sellerAppIdPhotoError"></div>' +
+      '<input type="hidden" id="sellerAppIdPhotoUrl" value="' + escapeHtml(app.idPhotoUrl || '') + '">' +
+    '</div>' +
     '<div id="sellerAppError"></div>' +
     '<div class="field" style="margin-bottom:14px;">' +
       '<label style="display:flex; align-items:flex-start; gap:8px; font-weight:normal; font-size:12.5px; color:var(--ink-soft);">' +
@@ -3122,6 +3622,45 @@ async function handleSellerContactOnlySubmit(){
   }
 }
 
+async function handleSellerIdPhotoSelected(fileList){
+  var errEl = document.getElementById('sellerAppIdPhotoError');
+  errEl.innerHTML = '';
+  var fileInput = document.getElementById('sellerAppIdPhotoInput');
+  var file = fileList && fileList[0];
+  if(!file){ return; }
+
+  if(!sellSession.email || !sellSession.sessionToken){
+    errEl.innerHTML = '<p class="inline-error">Please verify your email first.</p>';
+    fileInput.value = '';
+    return;
+  }
+
+  var formData = new FormData();
+  formData.append('idPhoto', file);
+
+  try{
+    var res = await fetch(API_BASE + '/sellers/' + sellSession.email + '/id-photo', {
+      method:'POST',
+      headers:{ 'Authorization':'Bearer ' + sellSession.sessionToken },
+      body: formData
+    });
+    if(res.status === 401 || res.status === 403){
+      Amana.clearSessionToken(sellSession.email);
+      sellSession.sessionToken = null;
+      throw new Error('Your session expired — verify again to upload your ID.');
+    }
+    var data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Could not upload your ID photo.'); }
+    document.getElementById('sellerAppIdPhotoUrl').value = data.url;
+    document.getElementById('sellerAppIdPhotoPreview').innerHTML =
+      '<img src="' + data.url + '" alt="ID uploaded" style="max-width:120px; border-radius:8px; margin-top:6px;">';
+  }catch(err){
+    errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+  }finally{
+    fileInput.value = ''; // allow re-picking the same file later
+  }
+}
+
 async function handleSellerApplicationSubmit(){
   var errEl = document.getElementById('sellerAppError');
   errEl.innerHTML = '';
@@ -3132,6 +3671,9 @@ async function handleSellerApplicationSubmit(){
   var bankName = document.getElementById('sellerAppBankName').value.trim();
   var accountNumber = document.getElementById('sellerAppAccountNumber').value.trim();
   var accountName = document.getElementById('sellerAppAccountName').value.trim();
+  var idType = document.getElementById('sellerAppIdType').value;
+  var idNumber = document.getElementById('sellerAppIdNumber').value.trim();
+  var idPhotoUrl = document.getElementById('sellerAppIdPhotoUrl').value;
 
   if(displayName.length < 2 || displayName.length > 40){
     errEl.innerHTML = '<p class="inline-error">Store name must be 2–40 characters.</p>';
@@ -3143,6 +3685,22 @@ async function handleSellerApplicationSubmit(){
   }
   if(!bankName || !accountNumber || !accountName){
     errEl.innerHTML = '<p class="inline-error">Bank name, account number, and account name are all required — that\'s where payouts get sent.</p>';
+    return;
+  }
+  if(!idType){
+    errEl.innerHTML = '<p class="inline-error">Please select which type of ID you\'re providing.</p>';
+    return;
+  }
+  if((idType === 'nin' || idType === 'bvn') && !/^\d{11}$/.test(idNumber)){
+    errEl.innerHTML = '<p class="inline-error">' + idType.toUpperCase() + ' must be exactly 11 digits.</p>';
+    return;
+  }
+  if(!idNumber || idNumber.length < 4){
+    errEl.innerHTML = '<p class="inline-error">Please enter your ID number.</p>';
+    return;
+  }
+  if(!idPhotoUrl){
+    errEl.innerHTML = '<p class="inline-error">Please upload a photo of your ID before submitting.</p>';
     return;
   }
   var agreedTerms = document.getElementById('sellerAppAgreeTerms').checked;
@@ -3167,7 +3725,7 @@ async function handleSellerApplicationSubmit(){
     var res = await fetch(API_BASE + '/sellers/' + sellSession.email + '/application', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + sellSession.sessionToken },
-      body: JSON.stringify({ displayName:displayName, bankName:bankName, accountNumber:accountNumber, accountName:accountName })
+      body: JSON.stringify({ displayName:displayName, bankName:bankName, accountNumber:accountNumber, accountName:accountName, idType:idType, idNumber:idNumber, idPhotoUrl:idPhotoUrl })
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not submit your application.'); }
@@ -3205,6 +3763,38 @@ async function handleSaveStoreName(){
 
 /* ================= seller search & public profile ================= */
 var sellerSearchDebounce = null;
+var selectedSellerCategory = '';
+
+function renderSellerSearchCategoryPills(){
+  var wrap = document.getElementById('sellerSearchCategoryPills');
+  if(!wrap) return;
+  var all = [{ value:'', label:'All' }].concat(CATEGORIES.map(function(cat){
+    return { value:cat.value, label:cat.label.split(' & ')[0].split(' ')[0], full:cat.label };
+  }));
+  wrap.innerHTML = all.map(function(cat){
+    var active = cat.value === selectedSellerCategory;
+    var icon = CATEGORY_ICONS[cat.value] || CATEGORY_ICONS.other;
+    return '<button type="button" class="category-pill' + (active ? ' active' : '') + '" data-category="' + cat.value + '" title="' + (cat.full || cat.label) + '" aria-pressed="' + active + '">' +
+      '<span class="cat-icon" aria-hidden="true">' + icon + '</span><span class="cat-label">' + cat.label + '</span></button>';
+  }).join('');
+}
+
+function handleSellerCategoryPillClick(value){
+  selectedSellerCategory = value;
+  renderSellerSearchCategoryPills();
+  var q = document.getElementById('sellerSearchInput').value.trim();
+  runSellerSearch(q);
+}
+
+(function(){
+  var wrap = document.getElementById('sellerSearchCategoryPills');
+  if(wrap){
+    wrap.addEventListener('click', function(e){
+      var btn = e.target.closest('.category-pill');
+      if(btn) handleSellerCategoryPillClick(btn.dataset.category);
+    });
+  }
+})();
 
 function toggleSellerSearch(){
   var section = document.getElementById('sellerSearchSection');
@@ -3212,6 +3802,8 @@ function toggleSellerSearch(){
   hideMarketSidePanels();
   if(showing) return;
   section.style.display = 'block';
+  selectedSellerCategory = '';
+  renderSellerSearchCategoryPills();
   document.getElementById('sellerSearchResults').innerHTML = '';
   runSellerSearch('');
 }
@@ -3230,12 +3822,15 @@ async function runSellerSearch(q){
   }
   resultsEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
   try{
-    var url = API_BASE + '/sellers' + (q ? '?q=' + encodeURIComponent(q) : '');
+    var params = [];
+    if(q) params.push('q=' + encodeURIComponent(q));
+    if(selectedSellerCategory) params.push('category=' + encodeURIComponent(selectedSellerCategory));
+    var url = API_BASE + '/sellers' + (params.length ? '?' + params.join('&') : '');
     var res = await fetch(url);
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not search sellers.'); }
     if(!data.sellers.length){
-      resultsEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">' + (q ? 'No sellers match that search.' : 'No sellers with live listings yet.') + '</p>';
+      resultsEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">' + (q || selectedSellerCategory ? 'No sellers match that search.' : 'No sellers with live listings yet.') + '</p>';
       return;
     }
     resultsEl.innerHTML = data.sellers.map(function(s){
@@ -3278,7 +3873,7 @@ async function viewSellerProfile(email){
             '</div>' +
             '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="event.stopPropagation(); toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
             '<div class="body">' +
-              '<span class="cond">' + categoryLabel(l.category) + ' · ' + conditionLabel(l.condition) + '</span>' +
+              '<span class="cond">' + (l.subcategory ? Amana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
               '<h3>' + escapeHtml(l.item_name) + '</h3>' +
               '<p class="desc">' + escapeHtml(l.description) + '</p>' +
               '<div class="price">' + formatNGN(l.price_ngn) + '</div>' +
@@ -3332,29 +3927,63 @@ function attributesTableHtml(attributes){
   '</div>';
 }
 
+// Fire-and-forget: logs this view for personalizing the marketplace "All"
+// tab (see backend routes/events.js + GET /listings). Never awaited and
+// never blocks rendering the listing — a failed/slow log call shouldn't
+// visibly affect browsing. Silently a no-op server-side if the buyer
+// isn't logged in (no bearer token to attach), same as anonymous browsing
+// always having been fine here.
+function logListingView(listingId){
+  if(!API_BASE || !listingId) return;
+  var headers = { 'Content-Type':'application/json' };
+  var token = buyerSession && buyerSession.email ? Amana.getSessionToken(buyerSession.email) : null;
+  if(token) headers.Authorization = 'Bearer ' + token;
+  fetch(API_BASE + '/events/view', { method:'POST', headers:headers, body: JSON.stringify({ listingId: listingId }) }).catch(function(){});
+}
+
 function openListingDetail(listingId){
   var l = marketListingCache[listingId];
+  logListingView(listingId);
   hideMarketSidePanels();
   var section = document.getElementById('listingDetailSection');
   var contentEl = document.getElementById('listingDetailContent');
+  var footerEl = document.getElementById('listingDetailFooter');
   section.style.display = 'block';
   if(!l){
     contentEl.innerHTML = '<p class="inline-error">Couldn\'t find that listing — it may have been removed.</p>';
+    footerEl.innerHTML = '';
     return;
   }
 
   var photos = (l.photo_urls && l.photo_urls.length) ? l.photo_urls : [];
+  var saved = isSavedLocally(l.id);
+
   var galleryHtml = photos.length
-    ? '<div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">' +
-        photos.map(function(url){
-          return '<div class="photo-wrap" style="flex:0 0 auto; width:220px; height:220px;">' +
-            '<img src="' + url + '" alt="" loading="lazy" style="width:100%; height:100%; object-fit:cover;" onerror="this.parentElement.innerHTML=\'' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "\\'") + '\'">' +
-          '</div>';
+    ? '<div class="gallery-hero" id="galleryHero">' +
+        '<div class="gallery-track" id="galleryTrack">' +
+          photos.map(function(url){
+            return '<div class="gallery-slide"><img src="' + url + '" alt="" loading="lazy" ' +
+              'onerror="this.closest(&#39;.gallery-slide&#39;).innerHTML=&#39;' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '&#39;"></div>';
+          }).join('') +
+        '</div>' +
+        (photos.length > 1 ? '<div class="gallery-counter" id="galleryCounter">1 / ' + photos.length + '</div>' : '') +
+        '<button type="button" class="gallery-heart' + (saved ? ' saved' : '') + '" id="galleryHeart" data-listing-id="' + l.id + '" onclick="toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
+        (photos.length > 1
+          ? '<div class="gallery-dots" id="galleryDots">' +
+              photos.map(function(_, i){ return '<span class="' + (i === 0 ? 'active' : '') + '"></span>'; }).join('') +
+            '</div>'
+          : '') +
+      '</div>'
+    : '<div class="gallery-hero"><div class="photo-wrap" style="width:100%; height:100%;">' + PHOTO_PLACEHOLDER_SVG + '</div></div>';
+
+  var thumbsHtml = photos.length > 1
+    ? '<div class="gallery-thumbs" id="galleryThumbs">' +
+        photos.map(function(url, i){
+          return '<button type="button" class="gallery-thumb' + (i === 0 ? ' active' : '') + '" data-thumb-index="' + i + '" onclick="jumpToGalleryPhoto(' + i + ')"><img src="' + url + '" alt=""></button>';
         }).join('') +
       '</div>'
-    : '<div class="photo-wrap" style="width:220px; height:220px;">' + PHOTO_PLACEHOLDER_SVG + '</div>';
+    : '';
 
-  var saved = isSavedLocally(l.id);
   var inCart = isInCart(l.id);
   var s = l.seller || {};
   var ratingLine = (s.avg_rating != null)
@@ -3362,28 +3991,121 @@ function openListingDetail(listingId){
     : 'No reviews yet';
 
   contentEl.innerHTML =
-    '<div style="margin-bottom:14px;">' + galleryHtml + '</div>' +
-    '<span class="cond">' + categoryLabel(l.category) + ' · ' + conditionLabel(l.condition) + '</span>' +
+    galleryHtml +
+    thumbsHtml +
+    '<span class="cond">' + (l.subcategory ? Amana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
     '<h3 style="margin:4px 0 6px;">' + escapeHtml(l.item_name) + '</h3>' +
     '<p class="desc" style="white-space:pre-wrap;">' + escapeHtml(l.description) + '</p>' +
     attributesTableHtml(l.attributes) +
     (!l.always_in_stock && l.stock_qty > 0 && l.stock_qty <= 3 ? '<div class="stock-hint">Only ' + l.stock_qty + ' left</div>' : '') +
-    '<div class="price" style="margin:8px 0;">' + formatNGN(l.price_ngn) + '</div>' +
+    '<div class="listing-detail-price">' + formatNGN(l.price_ngn) + '</div>' +
     (s.display_name
       ? '<div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">' +
           Amana.sellerChipHtml(s) +
           '<span style="font-family:var(--font-mono); font-size:13px; color:var(--ink-soft);">' + ratingLine + '</span>' +
         '</div>'
       : '') +
-    '<button class="btn btn-ink" style="width:100%; justify-content:center; margin-top:6px;" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
-    '<button class="btn btn-ghost" style="width:100%; justify-content:center; margin-top:6px;" onclick="openMakeOffer(\'' + l.id + '\')">Make an offer</button>' +
-    '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="width:100%; justify-content:center; margin-top:6px;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
-    '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '" style="position:static; margin-top:10px;">' + (saved ? '♥ Saved' : '♡ Save this item') + '</button>' +
-    (l.seller_email ? '<button type="button" class="small-link" style="margin-top:10px; display:block;" onclick="viewSellerProfile(\'' + l.seller_email + '\')">View seller →</button>' : '');
+    (l.seller_email ? '<button type="button" class="small-link" style="margin-top:4px; display:block;" onclick="viewSellerProfile(\'' + l.seller_email + '\')">View seller →</button>' : '');
+
+  if(photos.length > 1) initGallerySwipe(photos.length);
+
+  var cartCount = cartItemCount();
+  footerEl.innerHTML =
+    '<div class="footer-icon-row">' +
+      '<button type="button" class="footer-icon-btn" onclick="toggleBot()" aria-label="Chat with support">&#128172;</button>' +
+      '<button type="button" class="footer-icon-btn" onclick="toggleCart()" aria-label="View cart">&#128722;' +
+        (cartCount ? '<span class="footer-icon-badge">' + cartCount + '</span>' : '') +
+      '</button>' +
+      '<button class="btn btn-ink" style="flex:1; justify-content:center;" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
+    '</div>' +
+    '<div style="display:flex; gap:8px;">' +
+      '<button class="btn btn-ghost" style="flex:1; justify-content:center;" onclick="openMakeOffer(\'' + l.id + '\')">Make an offer</button>' +
+      '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
+    '</div>';
+}
+
+// Wires touch/mouse drag-to-swipe on the listing detail's gallery-hero,
+// same behavior as the main marketplace app.
+function initGallerySwipe(photoCount){
+  var hero = document.getElementById('galleryHero');
+  var track = document.getElementById('galleryTrack');
+  var counter = document.getElementById('galleryCounter');
+  var dotsWrap = document.getElementById('galleryDots');
+  if(!hero || !track) return;
+
+  var current = 0;
+  var startX = 0, startY = 0, deltaX = 0, dragging = false, lockedAxis = null;
+
+  function goTo(index){
+    current = Math.max(0, Math.min(photoCount - 1, index));
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+    if(counter) counter.textContent = (current + 1) + ' / ' + photoCount;
+    if(dotsWrap){
+      Array.prototype.forEach.call(dotsWrap.children, function(dot, i){
+        dot.classList.toggle('active', i === current);
+      });
+    }
+    var thumbsWrap = document.getElementById('galleryThumbs');
+    if(thumbsWrap){
+      Array.prototype.forEach.call(thumbsWrap.children, function(thumb, i){
+        thumb.classList.toggle('active', i === current);
+      });
+    }
+  }
+  window.__galleryGoTo = goTo;
+
+  function pointerX(e){ return (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX; }
+  function pointerY(e){ return (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY; }
+
+  function onStart(e){
+    dragging = true; lockedAxis = null;
+    startX = pointerX(e); startY = pointerY(e); deltaX = 0;
+    track.classList.add('dragging');
+  }
+  function onMove(e){
+    if(!dragging) return;
+    var x = pointerX(e), y = pointerY(e);
+    deltaX = x - startX;
+    var deltaY = y - startY;
+    if(lockedAxis === null && (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6)){
+      lockedAxis = Math.abs(deltaX) > Math.abs(deltaY) ? 'x' : 'y';
+    }
+    if(lockedAxis === 'y') return;
+    if(e.cancelable) e.preventDefault();
+    track.style.transform = 'translateX(calc(-' + (current * 100) + '% + ' + deltaX + 'px))';
+  }
+  function onEnd(){
+    if(!dragging) return;
+    dragging = false;
+    track.classList.remove('dragging');
+    if(lockedAxis === 'x'){
+      var threshold = hero.offsetWidth * 0.18;
+      if(deltaX <= -threshold) goTo(current + 1);
+      else if(deltaX >= threshold) goTo(current - 1);
+      else goTo(current);
+    }
+    deltaX = 0; lockedAxis = null;
+  }
+
+  hero.addEventListener('touchstart', onStart, { passive:true });
+  hero.addEventListener('touchmove', onMove, { passive:false });
+  hero.addEventListener('touchend', onEnd);
+  hero.addEventListener('mousedown', onStart);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onEnd);
+
+  goTo(0);
+}
+
+// Called by a gallery-thumb click — jumps the swipeable hero straight to
+// that photo.
+function jumpToGalleryPhoto(index){
+  if(window.__galleryGoTo) window.__galleryGoTo(index);
 }
 
 function closeListingDetail(){
   document.getElementById('listingDetailSection').style.display = 'none';
+  document.getElementById('listingDetailFooter').innerHTML = '';
 }
 
 /* ================= sell an item (seller posting) ================= */
@@ -3808,6 +4530,17 @@ function handleSellCategoryChange(){
     alwaysInStockEl.checked = true;
     handleAlwaysInStockToggle();
   }
+  populateSellSubcategoryOptions(category);
+}
+
+function populateSellSubcategoryOptions(category){
+  var field = document.getElementById('sellSubcategoryField');
+  var select = document.getElementById('sellSubcategory');
+  var subs = Amana.subcategoriesFor(category);
+  select.innerHTML = '<option value="">No specific subcategory</option>' +
+    subs.map(function(s){ return '<option value="' + s.value + '">' + escapeHtml(s.label) + '</option>'; }).join('');
+  field.style.display = subs.length ? '' : 'none';
+  select.value = '';
 }
 
 function handleAlwaysInStockToggle(){
@@ -3888,6 +4621,7 @@ async function handleSellSubmit(){
   var itemName = document.getElementById('sellItemName').value.trim();
   var description = document.getElementById('sellDescription').value.trim();
   var category = document.getElementById('sellCategory').value;
+  var subcategory = document.getElementById('sellSubcategory').value || null;
   var condition = document.getElementById('sellCondition').value;
   var priceNgn = Number(document.getElementById('sellPrice').value);
   var photoUrls = collectPhotoUrls();
@@ -3896,7 +4630,8 @@ async function handleSellSubmit(){
   var alwaysInStock = document.getElementById('sellAlwaysInStock').checked;
   var stockQty = alwaysInStock ? 0 : Number(document.getElementById('sellStockQty').value);
   var deliveryArea = document.getElementById('sellDeliveryArea').value;
-  var deliveryZone = document.getElementById('sellDeliveryZone').value;
+  // Delivery zone/fee is now based on the BUYER's saved LGA at checkout,
+  // not chosen by the seller here — the listing no longer carries a zone.
 
   if(!/\S+@\S+\.\S+/.test(email) || !itemName || !description){
     errEl.innerHTML = '<p class="inline-error">Fill in email, item name, and description.</p>';
@@ -3940,7 +4675,7 @@ async function handleSellSubmit(){
   }
   if(!API_BASE){
     sellSession.email = email; Amana.rememberLastEmail('seller', email);
-    renderSellVerifyStepDemo({ itemName:itemName, description:description, category:category, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
+    renderSellVerifyStepDemo({ itemName:itemName, description:description, category:category, subcategory:subcategory, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
     return;
   }
 
@@ -3952,7 +4687,7 @@ async function handleSellSubmit(){
   if(cachedToken){
     sellSession.sessionToken = cachedToken;
     errEl.innerHTML = '<p style="font-size:13px; color:var(--ink-soft);">Submitting…</p>';
-    await submitListing(cachedToken, { itemName:itemName, description:description, category:category, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone }, errEl);
+    await submitListing(cachedToken, { itemName:itemName, description:description, category:category, subcategory:subcategory, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone }, errEl);
     return;
   }
 
@@ -3966,7 +4701,7 @@ async function handleSellSubmit(){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not send code.'); }
 
-    renderSellVerifyStep({ itemName:itemName, description:description, category:category, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
+    renderSellVerifyStep({ itemName:itemName, description:description, category:category, subcategory:subcategory, condition:condition, priceNgn:priceNgn, photoUrls:photoUrls, variants:variants, attributes:attributes, stockQty:stockQty, alwaysInStock:alwaysInStock, deliveryArea:deliveryArea, deliveryZone:deliveryZone });
   }catch(err){
     errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
@@ -4008,6 +4743,7 @@ async function submitListing(token, pendingListing, errEl){
         itemName: pendingListing.itemName,
         description: pendingListing.description,
         category: pendingListing.category,
+        subcategory: pendingListing.subcategory || null,
         condition: pendingListing.condition,
         priceNgn: pendingListing.priceNgn,
         photoUrls: pendingListing.photoUrls,
@@ -4089,6 +4825,7 @@ async function handleSellVerifyDemo(pendingListing){
     item_name: pendingListing.itemName,
     description: pendingListing.description,
     category: pendingListing.category,
+    subcategory: pendingListing.subcategory || null,
     condition: pendingListing.condition,
     price_ngn: pendingListing.priceNgn,
     photo_urls: pendingListing.photoUrls,
