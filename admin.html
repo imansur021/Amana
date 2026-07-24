@@ -312,6 +312,10 @@
   <div id="listingsPanel" style="display:none;"><div id="listingsList"></div></div>
   <div id="sellersPanel" style="display:none;"><div id="sellersList"></div></div>
   <div id="ridersPanel" style="display:none;">
+    <div id="riderApplicationsWrap" style="margin-bottom:16px; display:none;">
+      <div class="item" style="margin-bottom:8px;">Pending rider applications</div>
+      <div id="riderApplicationsList"></div>
+    </div>
     <div class="listing" style="margin-bottom:16px;">
       <div class="info" style="width:100%;">
         <div class="item" style="margin-bottom:8px;">Add a rider</div>
@@ -372,6 +376,8 @@
     listingsPanel: document.getElementById('listingsPanel'),
     ridersPanel: document.getElementById('ridersPanel'),
     ridersList: document.getElementById('ridersList'),
+    riderApplicationsWrap: document.getElementById('riderApplicationsWrap'),
+    riderApplicationsList: document.getElementById('riderApplicationsList'),
     newRiderName: document.getElementById('newRiderName'),
     newRiderPhone: document.getElementById('newRiderPhone'),
     newRiderBankName: document.getElementById('newRiderBankName'),
@@ -489,7 +495,13 @@
       const card = document.createElement('div');
       card.className = 'order' + (isClaimedUnpaid ? ' claimed-paid' : '');
       const deliveryLine = order.delivery_zone
-        ? `<div class="meta">Delivery: ${escapeHtml(Amana.deliveryZoneLabel(order.delivery_zone))}${order.delivery_fee_ngn ? ' · ' + fmtNaira(order.delivery_fee_ngn) + ' rider fee' : ''}${order.rider_name ? ' · rider: ' + escapeHtml(order.rider_name) + (order.rider_phone ? ' (' + escapeHtml(order.rider_phone) + ')' : '') : ' · no rider assigned'}${order.handoff_verified_at ? ' · handoff code verified' : ''}</div>`
+        ? `<div class="meta">Delivery: ${escapeHtml(Amana.deliveryZoneLabel(order.delivery_zone))}${order.delivery_fee_ngn ? ' · ' + fmtNaira(order.delivery_fee_ngn) + ' rider fee' : ''}${order.rider_name ? ' · rider: ' + escapeHtml(order.rider_name) + (order.rider_phone ? ' (' + escapeHtml(order.rider_phone) + ')' : '') : ' · no rider assigned'}${order.handoff_verified_at ? ' · handoff code verified' : ''}${order.rider_pod_photo_url ? ' · <a href="' + escapeHtml(order.rider_pod_photo_url) + '" target="_blank" rel="noopener">delivery photo</a>' : ''}${order.rider_lat && order.rider_lng ? ' · <a href="https://www.google.com/maps?q=' + order.rider_lat + ',' + order.rider_lng + '" target="_blank" rel="noopener">live location</a>' : ''}</div>`
+        : '';
+      // Rider issue reports (see POST /orders/:id/rider-issue) — a rider
+      // flagging a problem from their no-login link. Purely a heads-up for
+      // admin to follow up manually; doesn't gate any other action here.
+      const riderIssueLine = order.rider_issue_note
+        ? `<div class="meta" style="color:#a3372e;">⚠ Rider reported: ${escapeHtml(order.rider_issue_note)}${order.rider_issue_reported_at ? ' (' + new Date(order.rider_issue_reported_at.replace(' ', 'T') + 'Z').toLocaleString() + ')' : ''}</div>`
         : '';
       // Delivery-contact snapshots taken at order creation (see
       // amana-backend routes/orders.js) — shown here so admin/rider
@@ -512,6 +524,7 @@
           <div class="meta">${order.email} · ${fmtDate(order.created_at)}${isMarketplace ? ' · seller ' + escapeHtml(order.seller_email || '—') : ''}</div>
           <div class="price">$${order.price_usd} → ${fmtNaira(order.total_ngn)}</div>
           ${deliveryLine}
+          ${riderIssueLine}
           ${contactLine}
           ${trackingLine}
         </div>
@@ -1204,9 +1217,56 @@
     });
   }
 
+  async function loadRiderApplications() {
+    try {
+      const { applications } = await api('/riders/applications');
+      if (!applications.length) {
+        el.riderApplicationsWrap.style.display = 'none';
+        return;
+      }
+      el.riderApplicationsWrap.style.display = 'block';
+      el.riderApplicationsList.innerHTML = '';
+      applications.forEach(app => {
+        const card = document.createElement('div');
+        card.className = 'listing';
+        card.style.marginBottom = '8px';
+        card.innerHTML = `
+          <div class="info" style="width:100%;">
+            <div class="item">${escapeHtml(app.name)} <span style="font-weight:400; color:var(--text-dim);">(${escapeHtml(app.phone)})</span></div>
+            ${app.bank_name ? `<div class="meta">${escapeHtml(app.bank_name)} · ${escapeHtml(app.account_number || '')} · ${escapeHtml(app.account_name || '')}</div>` : '<div class="meta">No bank details provided</div>'}
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="approveAppBtn">Approve</button>
+              <button class="rejectAppBtn">Reject</button>
+            </div>
+          </div>`;
+        card.querySelector('.approveAppBtn').onclick = (e) => respondToApplication(app.id, 'approved', e.target);
+        card.querySelector('.rejectAppBtn').onclick = (e) => respondToApplication(app.id, 'rejected', e.target);
+        el.riderApplicationsList.appendChild(card);
+      });
+    } catch (err) {
+      // silent — same nice-to-have treatment as checkPendingSellerCount
+    }
+  }
+
+  async function respondToApplication(id, decision, btnEl) {
+    btnEl.disabled = true;
+    try {
+      await api(`/riders/${id}/application`, {
+        method: 'PATCH',
+        body: JSON.stringify({ decision }),
+      });
+      loadRiderApplications();
+      loadRiders();
+    } catch (err) {
+      alert(err.message);
+      btnEl.disabled = false;
+    }
+  }
+
   async function loadRiders() {
     el.filters.innerHTML = '';
     el.countLabel.textContent = 'Loading…';
+    loadRiderApplications();
     try {
       const { riders } = await api('/riders');
       renderRiders(riders);

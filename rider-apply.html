@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amana — Become a delivery rider</title>
+<meta name="description" content="Apply to join the Amana rider network.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo-950:#141B33;
+    --parchment:#F1E9D8;
+    --cream:#F6F1E4;
+    --ink:#1B2033;
+    --ink-soft:#585C6E;
+    --ochre:#AB5B2E;
+    --ochre-dark:#8A481F;
+    --olive:#5C7A4E;
+    --red:#A3372E;
+    --font-display:'Zilla Slab', Georgia, serif;
+    --font-body:'Work Sans', -apple-system, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; font-family:var(--font-body); background:var(--parchment); color:var(--ink);
+    line-height:1.55; -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  h1,h2,h3{ font-family:var(--font-display); margin:0; }
+  p{ margin:0; }
+  button{ font-family:inherit; cursor:pointer; }
+  .wrap{ max-width:480px; margin:0 auto; padding:0 20px 60px; }
+  .site-header{
+    display:flex; align-items:center; justify-content:center;
+    padding:18px 20px; background:var(--indigo-950);
+  }
+  .logo{ font-family:var(--font-display); font-weight:700; font-size:20px; color:var(--cream); }
+  .logo em{ font-style:normal; color:#C97A45; }
+
+  .intro{ margin:24px 0 20px; }
+  .intro h2{ font-size:22px; margin-bottom:8px; }
+  .intro p{ font-size:14.5px; color:var(--ink-soft); }
+
+  .card{
+    background:var(--cream); border:1px solid #E1D6BA; border-radius:12px; padding:24px;
+  }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:13.5px; font-weight:600; margin-bottom:6px; }
+  .field .hint{ font-size:12.5px; color:var(--ink-soft); font-weight:400; margin-top:4px; }
+  .field input{
+    width:100%; padding:12px 14px; border-radius:8px; border:1.5px solid #C9BFA4;
+    font-family:inherit; font-size:15px; background:#fff;
+  }
+  .section-label{ font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); margin:20px 0 10px; }
+  .submit-btn{
+    width:100%; padding:14px; border-radius:8px; border:none; background:var(--ochre);
+    color:#fff; font-weight:600; font-size:15.5px; margin-top:8px;
+  }
+  .submit-btn:disabled{ opacity:.6; }
+  .error-box{
+    background:#F6E7E5; color:var(--red); border-radius:10px; padding:14px 16px;
+    margin-bottom:16px; font-size:14px; display:none;
+  }
+  .success-box{
+    text-align:center; padding:30px 10px;
+  }
+  .success-box .check{ font-size:40px; margin-bottom:12px; }
+  .success-box h3{ font-size:19px; margin-bottom:8px; }
+  .success-box p{ font-size:14.5px; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<div class="site-header"><div class="logo">Amana<em>.</em></div></div>
+
+<div class="wrap">
+  <div class="intro">
+    <h2>Join the Amana rider network</h2>
+    <p>Fill this in and Amana will review your application and reach out to get you started.</p>
+  </div>
+
+  <div class="card">
+    <div id="errorBox" class="error-box"></div>
+
+    <form id="applyForm">
+      <div class="field">
+        <label for="nameInput">Full name</label>
+        <input type="text" id="nameInput" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="phoneInput">Phone number</label>
+        <input type="tel" id="phoneInput" required autocomplete="tel" placeholder="0801 234 5678">
+        <div class="hint">This is what admin uses to send you delivery links — keep it correct.</div>
+      </div>
+
+      <div class="section-label">Bank details (optional, for payouts)</div>
+      <div class="field">
+        <label for="bankInput">Bank name</label>
+        <input type="text" id="bankInput" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="acctNumInput">Account number</label>
+        <input type="text" id="acctNumInput" autocomplete="off" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="acctNameInput">Account name</label>
+        <input type="text" id="acctNameInput" autocomplete="off">
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Submit application</button>
+    </form>
+
+    <div id="successBox" class="success-box" style="display:none;">
+      <div class="check">✓</div>
+      <h3>Application received</h3>
+      <p id="successMessage">Thanks — Amana will review your application and reach out.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = window.API_BASE || 'https://amana-backend-ln2p.onrender.com';
+
+  const form = document.getElementById('applyForm');
+  const errorBox = document.getElementById('errorBox');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.style.display = 'none';
+
+    const name = document.getElementById('nameInput').value.trim();
+    const phone = document.getElementById('phoneInput').value.trim();
+    const bankName = document.getElementById('bankInput').value.trim();
+    const accountNumber = document.getElementById('acctNumInput').value.trim();
+    const accountName = document.getElementById('acctNameInput').value.trim();
+
+    if (!name || !phone) {
+      errorBox.textContent = 'Please fill in your name and phone number.';
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch(`${API_BASE}/riders/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, bankName, accountNumber, accountName }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not submit your application.');
+
+      document.getElementById('successMessage').textContent = data.message || 'Thanks — Amana will review your application and reach out.';
+      form.style.display = 'none';
+      document.getElementById('successBox').style.display = 'block';
+    } catch (err) {
+      errorBox.textContent = err.message;
+      errorBox.style.display = 'block';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit application';
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -558,6 +558,94 @@
     writeLastEmailStore(store);
   }
 
+  // ---- web push helpers ----
+  //
+  // Shared by rider.html and status.html, both of which register the same
+  // root-scoped amana-sw.js (see that file) and call these to turn the
+  // "notify me" toggle on/off. Kept here rather than duplicated per-page
+  // since the flow (fetch VAPID key -> register SW -> subscribe -> POST to
+  // backend) is identical on both sides; only the subscribe endpoint and
+  // request body differ, which callers pass in.
+  function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var rawData = global.atob(base64);
+    var outputArray = new Uint8Array(rawData.length);
+    for (var i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  // Registers amana-sw.js (idempotent — re-registering an already-active
+  // worker is a no-op per the Service Worker spec). Returns null on any
+  // unsupported/failed path so callers can degrade to "no push available"
+  // instead of throwing.
+  function registerPushWorker() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve(null);
+    return navigator.serviceWorker.register('amana-sw.js')
+      .then(function (reg) { return reg; })
+      .catch(function () { return null; });
+  }
+
+  // apiBase: backend origin. subscribeUrl: full endpoint to POST the
+  // subscription to (push/subscribe/buyer or push/subscribe/rider).
+  // extraBody: fields beyond `subscription` the backend route needs
+  // (email, or orderId+phone). headers: optional extra headers (buyer
+  // path sends an Authorization bearer token; rider path sends none, same
+  // as every other rider self-report call). Resolves true on success,
+  // false if push isn't available/denied/failed — never rejects, since
+  // "couldn't turn push on" is a normal, silent-failure UI state.
+  function enablePush(apiBase, subscribeUrl, extraBody, headers) {
+    return registerPushWorker().then(function (reg) {
+      if (!reg) return false;
+      return fetch(apiBase + '/push/vapid-public-key')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data.publicKey) return false; // backend has no VAPID keys configured
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(data.publicKey)
+          }).then(function (subscription) {
+            var body = Object.assign({}, extraBody, { subscription: subscription.toJSON() });
+            return fetch(apiBase + subscribeUrl, {
+              method: 'POST',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}),
+              body: JSON.stringify(body)
+            }).then(function (r) { return r.ok; });
+          });
+        });
+    }).catch(function () { return false; });
+  }
+
+  // Unsubscribes the current browser's push subscription, both from the
+  // browser itself and from the backend's push_subscriptions table.
+  function disablePush(apiBase) {
+    return registerPushWorker().then(function (reg) {
+      if (!reg) return false;
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (!sub) return true;
+        var endpoint = sub.endpoint;
+        return sub.unsubscribe().then(function () {
+          return fetch(apiBase + '/push/unsubscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: endpoint })
+          }).then(function () { return true; }).catch(function () { return true; });
+        });
+      });
+    }).catch(function () { return false; });
+  }
+
+  // Whether this browser currently has an active push subscription — used
+  // to initialize the toggle UI to the right on/off state on page load.
+  function isPushSubscribed() {
+    return registerPushWorker().then(function (reg) {
+      if (!reg) return false;
+      return reg.pushManager.getSubscription().then(function (sub) { return !!sub; });
+    }).catch(function () { return false; });
+  }
+
   var Amana = {
     CATEGORIES: CATEGORIES,
     SUBCATEGORIES: SUBCATEGORIES,
@@ -596,7 +684,10 @@
     clearSessionToken: clearSessionToken,
     rememberLastEmail: rememberLastEmail,
     getLastEmail: getLastEmail,
-    clearLastEmail: clearLastEmail
+    clearLastEmail: clearLastEmail,
+    enablePush: enablePush,
+    disablePush: disablePush,
+    isPushSubscribed: isPushSubscribed
   };
 
   if (typeof module !== 'undefined' && module.exports) {

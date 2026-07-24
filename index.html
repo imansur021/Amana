@@ -279,12 +279,13 @@
      dividers between fields rather than each input carrying its own box,
      so the group reads as a single search/filter bar, not stacked pieces. */
   .market-filters input, .market-filters select{
-    font-family:var(--font-body); font-size:14px; padding:9px 12px;
-    border:1px solid #C9BFA4; background:#fff; color:var(--ink);
+    font-family:var(--font-body); font-size:16px; padding:9px 12px;
+    border:1px solid #E1D6BA; background:var(--cream); color:var(--ink);
     border-radius:0; margin-left:-1px; position:relative;
   }
+  .market-filters input::placeholder{ color:var(--ink-soft); opacity:0.75; }
   .market-filters input:focus, .market-filters select:focus{
-    border-color:var(--ochre); z-index:1; outline:none;
+    border-color:var(--ochre); background:#fff; z-index:1; outline:none;
   }
   .market-filters > :first-child{ border-radius:8px 0 0 8px; margin-left:0; }
   .market-filters > :last-child{ border-radius:0 8px 8px 0; }
@@ -496,10 +497,10 @@
 
   /* ============ SELL FORM ============ */
   .sell-panel{ background:var(--cream); border:1px solid #E1D6BA; border-radius:12px; padding:24px; max-width:520px; }
-  .sell-panel textarea{ width:100%; padding:11px 13px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:15px; font-family:inherit; resize:vertical; min-height:80px; }
-  .sell-panel select{ width:100%; padding:11px 13px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:15px; font-family:inherit; }
+  .sell-panel textarea{ width:100%; padding:11px 13px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:16px; font-family:inherit; resize:vertical; min-height:80px; }
+  .sell-panel select{ width:100%; padding:11px 13px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:16px; font-family:inherit; }
   .photo-url-row{ display:flex; gap:8px; margin-bottom:8px; }
-  .photo-url-row input{ flex:1; padding:10px 12px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:14px; }
+  .photo-url-row input{ flex:1; padding:10px 12px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:16px; }
   .photo-url-row button{ background:transparent; border:1px solid var(--ink-soft); color:var(--ink-soft); border-radius:8px; padding:0 12px; font-size:16px; }
   .photo-thumbs{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
   .photo-thumbs:empty{ margin-bottom:0; }
@@ -523,22 +524,30 @@
     #myProfileSection.mobile-overlay-panel,
     #savedItemsSection.mobile-overlay-panel,
     #sellerProfileSection.mobile-overlay-panel,
-    #listingDetailSection.mobile-overlay-panel,
     #buyerProfileSection.mobile-overlay-panel{
       position:fixed; inset:0; z-index:200; margin:0;
       background:var(--parchment); overflow-y:auto;
       padding:20px 20px 100px; /* bottom padding clears the fixed bottom-nav */
     }
-    /* Listing detail gets its own header/scroll/footer layout instead of
-       the generic padded-overlay treatment above — the header (back
-       button) and footer (buy/cart actions) stay pinned in place like a
-       normal product page, while only the middle scrolls. */
-    #listingDetailSection.mobile-overlay-panel{
-      display:flex !important; flex-direction:column; padding:0;
-    }
-    #listingDetailSection.mobile-overlay-panel .listing-detail-scroll{
-      flex:1 1 auto; overflow-y:auto; padding:16px 20px 24px;
-    }
+  }
+  /* Item detail is a product-page-style view, not a "narrow screens only"
+     affordance — unlike the other side panels (which stay inline on wide
+     screens where there's room for them alongside the grid), opening an
+     item needs to always cover the screen. Without this rule scoped
+     outside the mobile media query above, #listingDetailSection had NO
+     positioning at all on desktop: it just rendered as a plain in-flow
+     block sitting between the seller-profile section and the market
+     filters/grid, all still visible at once, instead of a clean full-
+     screen product view. This is deliberately unconditional (applies at
+     every width) rather than folded into the shared mobile-only overlay
+     list above. */
+  #listingDetailSection.mobile-overlay-panel{
+    position:fixed; inset:0; z-index:200; margin:0;
+    background:var(--parchment); overflow-y:auto;
+    display:flex !important; flex-direction:column; padding:0;
+  }
+  #listingDetailSection.mobile-overlay-panel .listing-detail-scroll{
+    flex:1 1 auto; overflow-y:auto; padding:16px 20px 24px;
   }
   .listing-detail-header{
     display:none; /* only shown once the panel is a mobile overlay */
@@ -651,7 +660,7 @@
   .sales-summary-item .value{ font-family:var(--font-mono); font-size:18px; font-weight:600; color:var(--ink); }
 
   .link-row{ display:flex; gap:10px; flex-wrap:wrap; }
-  .link-row input{ flex:1; min-width:220px; padding:12px 14px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:15px; }
+  .link-row input{ flex:1; min-width:220px; padding:12px 14px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:16px; }
 
   /* Seller-search pill bar — rounded search-engine-style input with an
      icon docked inside the left edge, closer to how a marketplace app's
@@ -698,7 +707,20 @@
     /* Keeps clear of the home-indicator/gesture bar on notched phones
        instead of sitting flush against the very edge of the screen. */
     padding-bottom:env(safe-area-inset-bottom, 0px);
+    /* This container spans near-full-width on small phones (see the
+       max-width:420px rule below) so the "Ask Amana" panel can go
+       nearly edge-to-edge when open — but most of that width is empty,
+       transparent space around two small round buttons. A plain <div>'s
+       box still captures touches across its whole rectangle even where
+       nothing is drawn, so without this, that empty space silently
+       blocked taps on whatever sat underneath/beside it (bottom-nav
+       buttons, the last row of listing cards, etc.) — exactly like an
+       invisible pane of glass over part of the screen. pointer-events:none
+       here lets touches pass straight through the empty area; each real
+       child re-enables its own hit target below. */
+    pointer-events:none;
   }
+  .float-stack > *{ pointer-events:auto; }
   @media (max-width:780px){
     /* On mobile the fixed .bottom-nav (~64px incl. its own safe-area
        padding) runs along the very bottom of the screen. float-stack
@@ -745,7 +767,7 @@
   .bot-msg-assistant{ align-self:flex-start; background:var(--parchment-dim); color:var(--ink); }
   .bot-msg-pending{ align-self:flex-start; background:var(--parchment-dim); color:var(--ink-soft); font-style:italic; }
   .bot-input-row{ display:flex; gap:6px; }
-  .bot-input-row input{ flex:1; border:1px solid #E1D6BA; border-radius:8px; padding:8px 10px; font-size:13px; }
+  .bot-input-row input{ flex:1; border:1px solid #E1D6BA; border-radius:8px; padding:8px 10px; font-size:16px; }
   .bot-input-row button{ background:var(--ochre); color:#fff; border:none; border-radius:8px; padding:0 12px; font-size:13px; }
 
   /* ============ MODAL ============ */
@@ -779,7 +801,7 @@
   .rate-note{ font-size:11.5px; color:var(--ink-soft); margin-top:8px; font-family:var(--font-mono); }
   .field{ margin-bottom:14px; }
   .field label{ display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
-  .field input{ width:100%; padding:11px 13px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:15px; }
+  .field input{ width:100%; padding:11px 13px; border-radius:8px; border:1px solid #C9BFA4; background:#fff; font-size:16px; }
   .demo-banner{ background:#E4EEDD; color:var(--olive); border-radius:8px; padding:10px 12px; font-size:12.5px; margin-bottom:16px; font-family:var(--font-mono); }
   .inline-error{ color:var(--red); font-size:13px; margin-top:6px; }
   .small-link{ background:none; border:none; font-size:12.5px; color:var(--ink-soft); text-decoration:underline; padding:8px 0; margin-top:4px; min-height:36px; display:inline-flex; align-items:center; }
@@ -1637,6 +1659,15 @@ function skeletonCardsHtml(count){
   return new Array(count).fill(card).join('');
 }
 
+// Bumped on every call so an in-flight request that's no longer the
+// latest one can tell it's stale once its response comes back. Without
+// this, two overlapping requests (e.g. clicking a category pill, then
+// typing a search term moments later, each past the 300ms debounce) can
+// resolve out of order on a slow/jittery connection — the OLDER request's
+// response can land after the newer one's, silently overwriting the
+// correct, up-to-date results with stale ones. That reads to a user as
+// "I picked a filter/category and it just shows the wrong things."
+var marketLoadToken = 0;
 async function loadMarketplace(){
   var grid = document.getElementById('marketGrid');
   if(!API_BASE){
@@ -1653,6 +1684,7 @@ async function loadMarketplace(){
     return;
   }
 
+  var thisLoad = ++marketLoadToken;
   grid.innerHTML = skeletonCardsHtml(6);
   try{
     var params = [];
@@ -1664,9 +1696,11 @@ async function loadMarketplace(){
     var url = API_BASE + '/listings' + (params.length ? '?' + params.join('&') : '');
     var res = await fetch(url);
     var data = await res.json();
+    if(thisLoad !== marketLoadToken) return; // a newer filter/search fired while this was in flight — discard
     if(!res.ok){ throw new Error(data.error || 'Could not load the marketplace.'); }
     renderMarketplace(data.listings);
   }catch(err){
+    if(thisLoad !== marketLoadToken) return;
     grid.innerHTML = '<p class="market-empty">' + friendlyError(err) + '</p>';
   }
 }
@@ -2449,6 +2483,16 @@ function hideMarketSidePanels(){
   // Cart's sticky Checkout footer (and the FAB-stack offset that clears
   // it) only applies while cartSection is actually visible.
   document.body.classList.remove('cart-footer-visible');
+  // A message thread's 8s poll (see startMessagesPolling) previously only
+  // stopped via the thread's own explicit back button (closeMessageThread).
+  // Every OTHER way of leaving it — switching tabs, opening a different
+  // panel — went through this function instead, which never touched the
+  // poll: it just kept hitting the server every 8s in the background for
+  // the rest of the session, wasting battery/data on a phone even while
+  // browsing something unrelated. Belongs here since this already runs on
+  // every path away from a side panel.
+  if(typeof stopMessagesPolling === 'function') stopMessagesPolling();
+  openThreadContext = null;
 }
 
 // Many existing code paths open a side panel with a plain
@@ -2461,8 +2505,12 @@ function hideMarketSidePanels(){
 // doesn't show through around/behind it.
 function syncOverlayClassForPanel(el){
   var isMobile = window.matchMedia('(max-width:780px)').matches;
+  // Item detail is always a full-screen overlay, at any width (see the
+  // unconditional #listingDetailSection.mobile-overlay-panel CSS) — every
+  // other panel here only gets the treatment on narrow/mobile widths.
+  var alwaysOverlay = el.id === 'listingDetailSection';
   var isVisible = el.style.display !== 'none' && el.style.display !== '';
-  el.classList.toggle('mobile-overlay-panel', isMobile && isVisible);
+  el.classList.toggle('mobile-overlay-panel', (isMobile || alwaysOverlay) && isVisible);
   var anyOpen = MARKET_SIDE_PANEL_IDS.some(function(id){
     var p = document.getElementById(id);
     return p && p.classList.contains('mobile-overlay-panel');
@@ -4448,8 +4496,26 @@ function initGallerySwipe(photoCount){
   hero.addEventListener('touchmove', onMove, { passive:false });
   hero.addEventListener('touchend', onEnd);
   hero.addEventListener('mousedown', onStart);
+  // mousemove/mouseup have to live on `window` (a drag can move the
+  // pointer outside `hero`'s bounds mid-swipe on desktop), but that also
+  // means they're NOT cleaned up automatically the way hero's own
+  // listeners are when this markup gets replaced on the next item open.
+  // Every open item with 2+ photos calls initGallerySwipe again, and
+  // without this cleanup each call piled another pair of window-level
+  // listeners on top of the last, forever — each one a closure still
+  // holding onto the *previous* item's now-detached track/hero elements.
+  // Over a single session of browsing many multi-photo items this grew
+  // unbounded, a memory/performance drain that matters most on the
+  // lower-powered devices/browsers this app is mostly used on. Removing
+  // whatever the last call attached before adding this call's own keeps
+  // exactly one pair alive at a time.
+  if(window.__galleryCleanup) window.__galleryCleanup();
   window.addEventListener('mousemove', onMove);
   window.addEventListener('mouseup', onEnd);
+  window.__galleryCleanup = function(){
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onEnd);
+  };
 
   goTo(0);
 }
@@ -4464,6 +4530,7 @@ function jumpToGalleryPhoto(index, btnEl){
 function closeListingDetail(){
   document.getElementById('listingDetailSection').style.display = 'none';
   document.getElementById('listingDetailFooter').innerHTML = '';
+  if(window.__galleryCleanup){ window.__galleryCleanup(); window.__galleryCleanup = null; }
 }
 
 /* ================= sell an item (seller posting) ================= */

@@ -151,6 +151,40 @@
     padding:8px 12px; margin-top:8px;
   }
   .rider-ping-time{ color:var(--ink-soft); }
+
+  /* Rider <-> buyer chat */
+  .rider-chat-toggle{
+    display:block; width:100%; text-align:center; margin-top:8px; padding:9px;
+    font-size:13px; font-weight:600; color:var(--ochre-dark,#8A481F); background:#fff;
+    border:1.5px solid var(--ochre,#AB5B2E); border-radius:8px;
+  }
+  .rider-chat-toggle .unread-dot{
+    display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--red,#A3372E);
+    margin-left:6px; vertical-align:middle;
+  }
+  .rider-chat-panel{ display:none; margin-top:10px; }
+  .rider-chat-panel.open{ display:block; }
+  .rider-chat-thread{
+    max-height:220px; overflow-y:auto; display:flex; flex-direction:column;
+    gap:8px; padding:10px; background:var(--sand,#F3EEE3); border-radius:8px;
+  }
+  .rider-chat-empty{ font-size:12.5px; color:var(--ink-soft); text-align:center; padding:12px 0; }
+  .rider-chat-bubble{
+    max-width:82%; padding:8px 12px; border-radius:12px; font-size:13.5px; line-height:1.4; word-wrap:break-word;
+  }
+  .rider-chat-bubble.mine{ align-self:flex-end; background:var(--ochre,#AB5B2E); color:#fff; border-bottom-right-radius:3px; }
+  .rider-chat-bubble.theirs{ align-self:flex-start; background:#fff; color:var(--ink,#1B2033); border-bottom-left-radius:3px; }
+  .rider-chat-bubble .rider-chat-time{ display:block; font-size:10px; margin-top:2px; opacity:.7; }
+  .rider-chat-input-row{ display:flex; gap:6px; margin-top:8px; }
+  .rider-chat-input{
+    flex:1; border:1.5px solid #E1D6BA; border-radius:8px; padding:8px 10px;
+    font-family:inherit; font-size:13.5px; resize:none; box-sizing:border-box;
+  }
+  .rider-chat-send-btn{
+    padding:8px 13px; border-radius:8px; border:none; background:var(--ochre,#AB5B2E);
+    color:#fff; font-weight:600; font-size:13px; flex-shrink:0;
+  }
+  .rider-chat-send-btn:disabled{ opacity:.55; }
   .confirm-arrival-btn{ width:100%; justify-content:center; margin-top:14px; }
   .dispute-link{ width:100%; text-align:center; margin-top:6px; }
   .dispute-form{ margin-top:14px; }
@@ -263,7 +297,7 @@
     Am<em>a</em>na
   </a>
   <div class="header-links">
-    <a class="header-link" href="app.html">Back to marketplace</a>
+    <a class="header-link" href="index.html">Back to marketplace</a>
   </div>
 </header>
 
@@ -332,6 +366,7 @@
   <div id="ordersPanel" style="display:none;">
     <div class="top-actions">
       <span class="email-label" id="emailLabel"></span>
+      <button class="small-link" id="notifyToggleBtn" style="margin:0 10px;" onclick="handleToggleNotify()">Turn on notifications</button>
       <button class="btn btn-ghost" style="padding:8px 14px; font-size:13px;" onclick="handleLogout()">Log out</button>
     </div>
     <div id="orderList"></div>
@@ -621,6 +656,39 @@ async function loadOrders(isDemo){
 
   await fetchAndRenderOrders();
   startOrdersPolling();
+  refreshNotifyToggleBtn();
+}
+
+/* ================= web push (buyer notify toggle) ================= */
+async function refreshNotifyToggleBtn(){
+  var btn = document.getElementById('notifyToggleBtn');
+  if(!btn) return;
+  try{
+    var subscribed = await Amana.isPushSubscribed();
+    btn.textContent = subscribed ? 'Notifications on' : 'Turn on notifications';
+  }catch(e){ /* leave default label */ }
+}
+
+async function handleToggleNotify(){
+  var btn = document.getElementById('notifyToggleBtn');
+  btn.disabled = true;
+  try{
+    var subscribed = await Amana.isPushSubscribed();
+    if(subscribed){
+      await Amana.disablePush(API_BASE);
+    }else{
+      var ok = await Amana.enablePush(
+        API_BASE,
+        '/push/subscribe/buyer',
+        { email: session.email },
+        { 'Authorization': 'Bearer ' + session.token }
+      );
+      if(!ok) alert("Couldn't turn on notifications — check your browser's notification permission.");
+    }
+  }finally{
+    btn.disabled = false;
+    refreshNotifyToggleBtn();
+  }
 }
 
 // Guards against out-of-order responses: with a poll firing every
@@ -1134,6 +1202,29 @@ function renderOrders(orders, isDemo){
           '<div class="rider-ping-note">' +
             (RIDER_STATUS_LABELS[o.rider_status] || o.rider_status) +
             (o.rider_status_updated_at ? '<span class="rider-ping-time"> · ' + fmtDate(o.rider_status_updated_at) + '</span>' : '') +
+            (o.rider_lat && o.rider_lng
+              ? ' · <a href="https://www.google.com/maps?q=' + o.rider_lat + ',' + o.rider_lng + '" target="_blank" rel="noopener">view rider location</a>'
+              : '') +
+          '</div>';
+      }
+
+      // Chat with the rider — only offered once one's actually assigned
+      // (no thread exists before then, same gate as the backend's
+      // POST /order-messages requiring order.rider_id). Collapsed by
+      // default behind a toggle so it doesn't push the confirm/dispute
+      // buttons further down the card for orders nobody's chatting on.
+      var chatBlock = '';
+      if(!isDemo && o.rider_name && o.status !== 'arrived'){
+        chatBlock =
+          '<button class="rider-chat-toggle" id="chatToggle-' + o.id + '" onclick="toggleRiderChat(\'' + o.id + '\')">' +
+            'Message ' + o.rider_name + '<span class="unread-dot" id="chatUnreadDot-' + o.id + '" style="display:none;"></span>' +
+          '</button>' +
+          '<div class="rider-chat-panel" id="chatPanel-' + o.id + '">' +
+            '<div class="rider-chat-thread" id="chatThread-' + o.id + '"></div>' +
+            '<div class="rider-chat-input-row">' +
+              '<textarea class="rider-chat-input" id="chatInput-' + o.id + '" maxlength="1000" rows="1" placeholder="Type a message…"></textarea>' +
+              '<button class="rider-chat-send-btn" id="chatSend-' + o.id + '" onclick="sendRiderChatMessage(\'' + o.id + '\')">Send</button>' +
+            '</div>' +
           '</div>';
       }
 
@@ -1143,6 +1234,7 @@ function renderOrders(orders, isDemo){
           riderLine +
         '</div>' +
         riderStatusLine +
+        chatBlock +
         codeLine;
     }
 
@@ -1168,6 +1260,104 @@ function renderOrders(orders, isDemo){
   }).join('');
 
   scrollToDeepLinkedOrder();
+  refreshAllChatUnreadDots();
+}
+
+/* ================= rider <-> buyer chat ================= */
+function escapeHtmlForChat(str){
+  return String(str || '').replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+
+function toggleRiderChat(orderId){
+  var panel = document.getElementById('chatPanel-' + orderId);
+  if(!panel) return;
+  var isOpen = panel.classList.contains('open');
+  if(isOpen){
+    panel.classList.remove('open');
+  }else{
+    panel.classList.add('open');
+    loadRiderChatThread(orderId);
+  }
+}
+
+function renderRiderChatThread(orderId, messages){
+  var threadEl = document.getElementById('chatThread-' + orderId);
+  if(!threadEl) return;
+  if(!messages.length){
+    threadEl.innerHTML = '<div class="rider-chat-empty">No messages yet — say hello.</div>';
+    return;
+  }
+  threadEl.innerHTML = messages.map(function(m){
+    var mine = m.sender_role === 'buyer';
+    var time = new Date(m.created_at.replace(' ', 'T') + 'Z').toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    return '<div class="rider-chat-bubble ' + (mine ? 'mine' : 'theirs') + '">' +
+      escapeHtmlForChat(m.body) + '<span class="rider-chat-time">' + time + '</span></div>';
+  }).join('');
+  threadEl.scrollTop = threadEl.scrollHeight;
+}
+
+async function loadRiderChatThread(orderId){
+  try{
+    var res = await fetch(API_BASE + '/order-messages/' + orderId, {
+      headers:{ 'Authorization':'Bearer ' + session.token }
+    });
+    var data = await res.json();
+    if(!res.ok) return;
+    renderRiderChatThread(orderId, data.messages);
+    var dot = document.getElementById('chatUnreadDot-' + orderId);
+    if(dot) dot.style.display = 'none';
+  }catch(e){ /* best-effort — chat not loading shouldn't block the rest of the page */ }
+}
+
+async function sendRiderChatMessage(orderId){
+  var input = document.getElementById('chatInput-' + orderId);
+  var sendBtn = document.getElementById('chatSend-' + orderId);
+  var body = input.value.trim();
+  if(!body) return;
+  sendBtn.disabled = true;
+  try{
+    var res = await fetch(API_BASE + '/order-messages/' + orderId, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + session.token },
+      body: JSON.stringify({ body: body })
+    });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Could not send message.');
+    input.value = '';
+    await loadRiderChatThread(orderId);
+  }catch(err){
+    alert(err.message);
+  }finally{
+    sendBtn.disabled = false;
+  }
+}
+
+// Badges every visible "Message rider" toggle with an unread dot if that
+// order's thread has anything the buyer hasn't opened yet. Called after
+// every render/poll cycle (see refreshAllChatUnreadDots below) rather than
+// only on demand, so a message that arrives while the buyer is looking at
+// a different order still surfaces without them having to guess which
+// thread to check.
+async function refreshAllChatUnreadDots(){
+  var toggles = document.querySelectorAll('.rider-chat-toggle');
+  for(var i = 0; i < toggles.length; i++){
+    var orderId = toggles[i].id.replace('chatToggle-', '');
+    var panel = document.getElementById('chatPanel-' + orderId);
+    // Skip polling an already-open thread's unread count — opening it via
+    // loadRiderChatThread already marks it read server-side, so a stale
+    // "unread" badge would never make sense while it's on screen.
+    if(panel && panel.classList.contains('open')) continue;
+    (function(orderId){
+      fetch(API_BASE + '/order-messages/' + orderId + '/unread-count', {
+        headers:{ 'Authorization':'Bearer ' + session.token }
+      }).then(function(res){ return res.json(); }).then(function(data){
+        var dot = document.getElementById('chatUnreadDot-' + orderId);
+        if(dot) dot.style.display = (data.count > 0) ? 'inline-block' : 'none';
+      }).catch(function(){});
+    })(orderId);
+  }
 }
 
 function handleLogout(){

@@ -85,6 +85,96 @@
   }
   .dash-badge.active{ background:#E4EEDD; color:var(--olive); }
   .dash-badge.delivered{ background:var(--parchment-dim); color:var(--ink-soft); }
+  .dash-badge.issue{ background:#F6E7E5; color:var(--red); }
+
+  /* Earnings summary — dashboard mode */
+  .earnings-card{
+    background:var(--indigo-950); border-radius:12px; padding:20px;
+    display:flex; justify-content:space-between; gap:8px; margin-top:20px;
+  }
+  .earnings-stat{ text-align:center; flex:1; }
+  .earnings-stat .num{ font-family:var(--font-mono); font-size:16px; font-weight:600; color:var(--cream); }
+  .earnings-stat .lbl{ font-size:11px; color:#A9AEC4; text-transform:uppercase; letter-spacing:.03em; margin-top:4px; }
+
+  /* Proof-of-delivery photo capture */
+  .pod-box{
+    margin-top:12px; border:1.5px dashed #C9BFA4; border-radius:10px; padding:16px;
+    text-align:center; background:#fff;
+  }
+  .pod-box img{ max-width:100%; border-radius:8px; display:block; margin:0 auto 10px; }
+  .pod-box input[type=file]{ display:none; }
+  .pod-pick-btn{
+    display:inline-block; padding:10px 16px; border-radius:8px; border:1.5px solid var(--ochre);
+    color:var(--ochre-dark); background:#fff; font-size:14px; font-weight:600;
+  }
+  .pod-hint{ font-size:13px; color:var(--ink-soft); margin-top:8px; }
+
+  /* Report a problem */
+  .issue-toggle{
+    display:block; width:100%; text-align:center; margin-top:18px; padding:10px;
+    font-size:13.5px; color:var(--red); background:none; border:none; text-decoration:underline;
+  }
+  .issue-box{ margin-top:12px; display:none; }
+  .issue-box textarea{
+    width:100%; border:1.5px solid #C9BFA4; border-radius:10px; padding:12px;
+    font-family:inherit; font-size:14.5px; resize:vertical; min-height:80px; box-sizing:border-box;
+  }
+  .issue-submit{
+    margin-top:10px; width:100%; padding:12px; border-radius:8px; border:none;
+    background:var(--red); color:#fff; font-weight:600; font-size:14.5px;
+  }
+  .issue-reported{
+    margin-top:14px; background:#F6E7E5; border-radius:10px; padding:14px 16px;
+    font-size:13.5px; color:var(--red);
+  }
+
+  /* Location sharing toggle */
+  .loc-row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-top:14px; padding:14px 16px; background:#fff; border:1.5px solid #C9BFA4; border-radius:10px;
+  }
+  .loc-row .loc-label{ font-size:14px; font-weight:600; }
+  .loc-row .loc-sub{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .loc-switch{
+    position:relative; width:42px; height:24px; border-radius:100px; background:#C9BFA4;
+    flex-shrink:0; border:none; padding:0;
+  }
+  .loc-switch.on{ background:var(--olive); }
+  .loc-switch .knob{
+    position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff;
+    transition:left .15s;
+  }
+  .loc-switch.on .knob{ left:20px; }
+
+  /* Rider <-> buyer chat */
+  .chat-thread{
+    max-height:260px; overflow-y:auto; display:flex; flex-direction:column;
+    gap:8px; margin-top:14px; padding-right:2px;
+  }
+  .chat-empty{ font-size:13.5px; color:var(--ink-soft); text-align:center; padding:16px 0; }
+  .chat-bubble{
+    max-width:82%; padding:9px 13px; border-radius:14px; font-size:14.5px; line-height:1.4;
+    word-wrap:break-word;
+  }
+  .chat-bubble.mine{
+    align-self:flex-end; background:var(--ochre); color:#fff; border-bottom-right-radius:4px;
+  }
+  .chat-bubble.theirs{
+    align-self:flex-start; background:var(--parchment-dim); color:var(--ink); border-bottom-left-radius:4px;
+  }
+  .chat-bubble .chat-time{
+    display:block; font-size:10.5px; margin-top:3px; opacity:.7;
+  }
+  .chat-input-row{ display:flex; gap:8px; margin-top:12px; align-items:flex-end; }
+  .chat-input{
+    flex:1; border:1.5px solid #C9BFA4; border-radius:10px; padding:10px 12px;
+    font-family:inherit; font-size:14.5px; resize:none; max-height:100px; box-sizing:border-box;
+  }
+  .chat-send-btn{
+    padding:10px 16px; border-radius:8px; border:none; background:var(--ochre);
+    color:#fff; font-weight:600; font-size:14px; flex-shrink:0;
+  }
+  .chat-send-btn:disabled{ opacity:.55; }
 </style>
 </head>
 <body>
@@ -103,9 +193,50 @@
     </div>
 
     <div class="steps" id="stepsWrap"></div>
+    <div id="podBox" class="pod-box" style="display:none;">
+      <img id="podPreview" style="display:none;">
+      <label class="pod-pick-btn">
+        <input type="file" id="podInput" accept="image/*" capture="environment">
+        <span id="podPickLabel">Take delivery photo</span>
+      </label>
+      <div class="pod-hint">Required before you can mark this delivered.</div>
+    </div>
     <div class="status-line" id="statusLine"></div>
+
+    <div class="loc-row" id="locRow" style="display:none;">
+      <div>
+        <div class="loc-label">Share my location</div>
+        <div class="loc-sub" id="locSub">Lets the buyer see roughly where you are.</div>
+      </div>
+      <button class="loc-switch" id="locSwitch"><span class="knob"></span></button>
+    </div>
+
+    <div class="loc-row" id="notifyRow">
+      <div>
+        <div class="loc-label">Notify me</div>
+        <div class="loc-sub" id="notifySub">Get a ping here for new messages, even with the tab closed.</div>
+      </div>
+      <button class="loc-switch" id="notifySwitch"><span class="knob"></span></button>
+    </div>
+
+    <div class="card" id="chatCard" style="margin-top:16px; display:none;">
+      <div class="item-name" id="chatTitle" style="font-size:16px;">Message the buyer</div>
+      <div id="chatThread" class="chat-thread"></div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" class="chat-input" maxlength="1000" placeholder="Type a message…" rows="1"></textarea>
+        <button id="chatSend" class="chat-send-btn">Send</button>
+      </div>
+    </div>
+
+    <button class="issue-toggle" id="issueToggle">Report a problem with this delivery</button>
+    <div class="issue-box" id="issueBox">
+      <textarea id="issueNote" maxlength="500" placeholder="What's going on? e.g. wrong address, can't reach the buyer, item damaged in transit…"></textarea>
+      <button class="issue-submit" id="issueSubmit">Send to Amana</button>
+    </div>
+    <div class="issue-reported" id="issueReported" style="display:none;"></div>
   </div>
   <div id="dashContent" style="display:none;">
+    <div class="earnings-card" id="earningsCard" style="display:none;"></div>
     <div class="dash-title">Your deliveries</div>
     <div class="dash-list" id="dashList"></div>
   </div>
@@ -139,7 +270,30 @@
     feeLine: document.getElementById('feeLine'),
     stepsWrap: document.getElementById('stepsWrap'),
     statusLine: document.getElementById('statusLine'),
+    podBox: document.getElementById('podBox'),
+    podPreview: document.getElementById('podPreview'),
+    podInput: document.getElementById('podInput'),
+    podPickLabel: document.getElementById('podPickLabel'),
+    issueToggle: document.getElementById('issueToggle'),
+    issueBox: document.getElementById('issueBox'),
+    issueNote: document.getElementById('issueNote'),
+    issueSubmit: document.getElementById('issueSubmit'),
+    issueReported: document.getElementById('issueReported'),
+    locRow: document.getElementById('locRow'),
+    locSwitch: document.getElementById('locSwitch'),
+    locSub: document.getElementById('locSub'),
+    notifySwitch: document.getElementById('notifySwitch'),
+    notifySub: document.getElementById('notifySub'),
+    chatCard: document.getElementById('chatCard'),
+    chatThread: document.getElementById('chatThread'),
+    chatInput: document.getElementById('chatInput'),
+    chatSend: document.getElementById('chatSend'),
   };
+
+  // Set once a photo has been uploaded via /rider-pod-photo, cleared on
+  // load and whenever the order isn't yet at the 'delivered' step. Passed
+  // as podPhotoUrl on the next PATCH /rider-status call.
+  let pendingPodPhotoUrl = null;
 
   function showError(message) {
     el.loading.style.display = 'none';
@@ -155,6 +309,7 @@
 
   function renderSteps(order) {
     const currentIdx = stepIndex(order.riderStatus);
+    const nextKey = STEPS[currentIdx + 1] ? STEPS[currentIdx + 1].key : null;
     el.stepsWrap.innerHTML = '';
 
     STEPS.forEach((step, idx) => {
@@ -167,8 +322,10 @@
 
       // Only the immediate next step is tappable — steps are meant to be
       // gone through in order on a basic phone, not jumped around, and a
-      // completed step re-tapped would be a confusing no-op anyway.
-      btn.disabled = !isNext;
+      // completed step re-tapped would be a confusing no-op anyway. The
+      // 'delivered' step additionally needs a proof-of-delivery photo
+      // uploaded first (see podBox below) before it's allowed to fire.
+      btn.disabled = !isNext || (step.key === 'delivered' && !pendingPodPhotoUrl && !order.riderPodPhotoUrl);
 
       const dot = document.createElement('span');
       dot.className = 'step-dot';
@@ -184,9 +341,229 @@
       el.stepsWrap.appendChild(btn);
     });
 
+    // Show the photo capture box only once 'delivered' is the actual next
+    // step — no point asking a rider for a drop-off photo while they're
+    // still marked 'picked up'.
+    if (nextKey === 'delivered') {
+      el.podBox.style.display = 'block';
+      if (order.riderPodPhotoUrl) {
+        el.podPreview.src = order.riderPodPhotoUrl;
+        el.podPreview.style.display = 'block';
+        el.podPickLabel.textContent = 'Retake photo';
+      }
+    } else {
+      el.podBox.style.display = 'none';
+    }
+
+    // Issue-report state: if this rider already sent one for this order,
+    // show it read-only instead of the form (one report per order — a
+    // second complaint means calling Amana directly, not resubmitting).
+    if (order.riderIssueNote) {
+      el.issueToggle.style.display = 'none';
+      el.issueBox.style.display = 'none';
+      el.issueReported.style.display = 'block';
+      el.issueReported.textContent = `You reported: "${order.riderIssueNote}"`;
+    } else {
+      el.issueToggle.style.display = 'block';
+      el.issueReported.style.display = 'none';
+    }
+
+    // Location-sharing toggle: available any time before 'delivered' —
+    // unlike the POD box, not gated to only the final step, since sharing
+    // location is useful throughout the run (picked up → on the way), not
+    // just at drop-off. Hidden and force-stopped once delivered.
+    if (order.riderStatus !== 'delivered') {
+      el.locRow.style.display = 'flex';
+    } else {
+      el.locRow.style.display = 'none';
+      if (typeof stopSharingLocation === 'function') stopSharingLocation();
+    }
+
     el.statusLine.textContent = order.riderStatusUpdatedAt
       ? `Last updated ${new Date(order.riderStatusUpdatedAt.replace(' ', 'T') + 'Z').toLocaleString()}`
       : 'Tap a step below as you go.';
+  }
+
+  async function uploadPodPhoto(file) {
+    el.podPickLabel.textContent = 'Uploading…';
+    try {
+      const form = new FormData();
+      form.append('phone', phone);
+      form.append('photo', file);
+      const res = await fetch(`${API_BASE}/orders/${orderId}/rider-pod-photo`, { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not upload photo.');
+      pendingPodPhotoUrl = data.url;
+      el.podPreview.src = data.url;
+      el.podPreview.style.display = 'block';
+      el.podPickLabel.textContent = 'Retake photo';
+      renderSteps(lastOrder);
+    } catch (err) {
+      alert(err.message);
+      el.podPickLabel.textContent = 'Take delivery photo';
+    }
+  }
+
+  el.podInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) uploadPodPhoto(file);
+  });
+
+  el.issueToggle.addEventListener('click', () => {
+    el.issueBox.style.display = el.issueBox.style.display === 'block' ? 'none' : 'block';
+  });
+
+  el.issueSubmit.addEventListener('click', async () => {
+    const note = el.issueNote.value.trim();
+    if (!note) { alert('Describe the problem first.'); return; }
+    el.issueSubmit.disabled = true;
+    el.issueSubmit.textContent = 'Sending…';
+    try {
+      const res = await fetch(`${API_BASE}/orders/${orderId}/rider-issue`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, note }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not send report.');
+      lastOrder.riderIssueNote = note;
+      renderSteps(lastOrder);
+    } catch (err) {
+      alert(err.message);
+      el.issueSubmit.disabled = false;
+      el.issueSubmit.textContent = 'Send to Amana';
+    }
+  });
+
+  // Live location sharing — opt-in per delivery, never automatic. Only
+  // ever runs while riderStatus hasn't reached 'delivered' (the row is
+  // hidden entirely once it has, see renderSteps). Uses watchPosition
+  // rather than a setInterval + getCurrentPosition loop so it only wakes
+  // up on an actual movement-driven update from the device, which is both
+  // cheaper on battery and rate-limits itself naturally.
+  let watchId = null;
+  let locationSharing = false;
+
+  function pingLocation(position) {
+    fetch(`${API_BASE}/orders/${orderId}/rider-location`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone,
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      }),
+    }).catch(() => { /* best-effort — a missed ping just means a stale pin for the buyer, not a broken delivery */ });
+  }
+
+  function startSharingLocation() {
+    if (!navigator.geolocation) {
+      el.locSub.textContent = "This device doesn't support location sharing.";
+      return;
+    }
+    watchId = navigator.geolocation.watchPosition(pingLocation, (err) => {
+      el.locSub.textContent = 'Could not get your location — check location permission.';
+      stopSharingLocation();
+    }, { enableHighAccuracy: true, maximumAge: 15000 });
+    locationSharing = true;
+    el.locSwitch.classList.add('on');
+    el.locSub.textContent = 'The buyer can see roughly where you are.';
+  }
+
+  function stopSharingLocation() {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    locationSharing = false;
+    el.locSwitch.classList.remove('on');
+    el.locSub.textContent = 'Lets the buyer see roughly where you are.';
+  }
+
+  el.locSwitch.addEventListener('click', () => {
+    if (locationSharing) stopSharingLocation();
+    else startSharingLocation();
+  });
+
+  // ---- notify-me (web push) toggle ----------------------------------
+  async function refreshNotifyToggle() {
+    const subscribed = await Amana.isPushSubscribed();
+    el.notifySwitch.classList.toggle('on', subscribed);
+    el.notifySub.textContent = subscribed
+      ? "You'll be notified here for new messages."
+      : 'Get a ping here for new messages, even with the tab closed.';
+  }
+
+  el.notifySwitch.addEventListener('click', async () => {
+    const currentlyOn = el.notifySwitch.classList.contains('on');
+    el.notifySwitch.disabled = true;
+    if (currentlyOn) {
+      await Amana.disablePush(API_BASE);
+    } else {
+      const ok = await Amana.enablePush(API_BASE, '/push/subscribe/rider', { orderId, phone });
+      if (!ok) el.notifySub.textContent = "Couldn't turn on notifications — check your browser's notification permission.";
+    }
+    el.notifySwitch.disabled = false;
+    refreshNotifyToggle();
+  });
+
+  // ---- rider <-> buyer chat -------------------------------------------
+  let chatPollTimer = null;
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function renderChatThread(messages) {
+    if (!messages.length) {
+      el.chatThread.innerHTML = '<div class="chat-empty">No messages yet — say hello.</div>';
+      return;
+    }
+    el.chatThread.innerHTML = messages.map(m => {
+      const mine = m.sender_role === 'rider';
+      const time = new Date(m.created_at.replace(' ', 'T') + 'Z').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `<div class="chat-bubble ${mine ? 'mine' : 'theirs'}">${escapeHtml(m.body)}<span class="chat-time">${time}</span></div>`;
+    }).join('');
+    el.chatThread.scrollTop = el.chatThread.scrollHeight;
+  }
+
+  async function loadChatThread() {
+    try {
+      const res = await fetch(`${API_BASE}/order-messages/${orderId}?phone=${encodeURIComponent(phone)}`);
+      const data = await res.json();
+      if (!res.ok) { el.chatCard.style.display = 'none'; return; }
+      el.chatCard.style.display = 'block';
+      renderChatThread(data.messages);
+    } catch (err) { /* best-effort — chat not loading shouldn't block the rest of the page */ }
+  }
+
+  async function sendChatMessage() {
+    const body = el.chatInput.value.trim();
+    if (!body) return;
+    el.chatSend.disabled = true;
+    try {
+      const res = await fetch(`${API_BASE}/order-messages/${orderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, body }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not send message.');
+      el.chatInput.value = '';
+      await loadChatThread();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      el.chatSend.disabled = false;
+    }
+  }
+
+  el.chatSend.addEventListener('click', sendChatMessage);
+  el.chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
+  });
+
+  function startChatPolling() {
+    if (chatPollTimer) return;
+    chatPollTimer = setInterval(loadChatThread, 15000);
   }
 
   async function submitStatus(riderStatus, btnEl) {
@@ -196,11 +573,17 @@
       const res = await fetch(`${API_BASE}/orders/${orderId}/rider-status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, riderStatus }),
+        body: JSON.stringify({ phone, riderStatus, podPhotoUrl: pendingPodPhotoUrl }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not update status.');
-      renderSteps({ riderStatus: data.order.riderStatus, riderStatusUpdatedAt: data.order.riderStatusUpdatedAt });
+      lastOrder = {
+        ...lastOrder,
+        riderStatus: data.order.riderStatus,
+        riderStatusUpdatedAt: data.order.riderStatusUpdatedAt,
+        riderPodPhotoUrl: data.order.riderPodPhotoUrl,
+      };
+      renderSteps(lastOrder);
     } catch (err) {
       alert(err.message);
       renderSteps(lastOrder);
@@ -212,7 +595,36 @@
   const el2 = {
     dashContent: document.getElementById('dashContent'),
     dashList: document.getElementById('dashList'),
+    earningsCard: document.getElementById('earningsCard'),
   };
+
+  function fmtNaira(n) {
+    return '₦' + Number(n || 0).toLocaleString();
+  }
+
+  function renderEarnings(earnings) {
+    if (!earnings) { el2.earningsCard.style.display = 'none'; return; }
+    el2.earningsCard.innerHTML = '';
+    const stats = [
+      { label: 'Paid out', value: earnings.releasedNgn },
+      { label: 'Pending', value: earnings.heldNgn },
+      { label: 'Refunded', value: earnings.refundedNgn },
+    ];
+    stats.forEach(s => {
+      const wrap = document.createElement('div');
+      wrap.className = 'earnings-stat';
+      const num = document.createElement('div');
+      num.className = 'num';
+      num.textContent = fmtNaira(s.value);
+      const lbl = document.createElement('div');
+      lbl.className = 'lbl';
+      lbl.textContent = s.label;
+      wrap.appendChild(num);
+      wrap.appendChild(lbl);
+      el2.earningsCard.appendChild(wrap);
+    });
+    el2.earningsCard.style.display = 'flex';
+  }
 
   function renderDashboard(orders) {
     el2.dashList.innerHTML = '';
@@ -243,6 +655,15 @@
       a.appendChild(zone);
       a.appendChild(idLine);
       a.appendChild(badge);
+
+      if (order.riderIssueNote) {
+        const issueBadge = document.createElement('span');
+        issueBadge.className = 'dash-badge issue';
+        issueBadge.style.marginLeft = '6px';
+        issueBadge.textContent = 'issue reported';
+        a.appendChild(issueBadge);
+      }
+
       el2.dashList.appendChild(a);
     });
   }
@@ -257,6 +678,7 @@
       if (!res.ok) throw new Error(data.error || 'Could not load your deliveries.');
 
       renderDashboard(data.orders);
+      renderEarnings(data.earnings);
 
       el.loading.style.display = 'none';
       el2.dashContent.style.display = 'block';
@@ -285,6 +707,10 @@
 
       el.loading.style.display = 'none';
       el.content.style.display = 'block';
+
+      loadChatThread();
+      startChatPolling();
+      refreshNotifyToggle();
     } catch (err) {
       showError(err.message);
     }
