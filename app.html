@@ -3489,32 +3489,6 @@ function renderSellerApplicationInto(sectionId, headingId, subId, bodyId, app){
     '<div class="field"><label for="sellerAppBankName">Bank name</label><input type="text" id="sellerAppBankName" placeholder="e.g. GTBank" value="' + escapeHtml(app.bankName || '') + '"></div>' +
     '<div class="field"><label for="sellerAppAccountNumber">Account number</label><input type="text" id="sellerAppAccountNumber" inputmode="numeric" value="' + escapeHtml(app.accountNumber || '') + '"></div>' +
     '<div class="field"><label for="sellerAppAccountName">Account name</label><input type="text" id="sellerAppAccountName" placeholder="Name on the account" value="' + escapeHtml(app.accountName || '') + '"></div>' +
-    // ID verification (KYC) — required so Amana can trace a real person,
-    // not just an email and a bank account, if a seller ever scams a
-    // buyer and disappears. Kept as its own labeled block rather than
-    // blending into the fields above, since it's asking for something
-    // more sensitive than a store name and buyers should understand why.
-    '<div class="field" style="margin-top:14px; padding:12px 14px; border:1px solid #C9BFA4; border-radius:8px; background:#F6F1E4;">' +
-      '<label style="font-weight:700; font-size:14px;">ID verification</label>' +
-      '<p class="section-sub" style="margin:0; max-width:none; font-size:12.5px;">Required so Amana can identify you if something goes wrong with a sale. This is never shown to buyers.</p>' +
-    '</div>' +
-    '<div class="field"><label for="sellerAppIdType">ID type</label>' +
-      '<select id="sellerAppIdType">' +
-        '<option value="">Select…</option>' +
-        '<option value="nin"' + (app.idType === 'nin' ? ' selected' : '') + '>NIN</option>' +
-        '<option value="bvn"' + (app.idType === 'bvn' ? ' selected' : '') + '>BVN</option>' +
-        '<option value="passport"' + (app.idType === 'passport' ? ' selected' : '') + '>International Passport</option>' +
-        '<option value="drivers_license"' + (app.idType === 'drivers_license' ? ' selected' : '') + '>Driver\'s License</option>' +
-      '</select>' +
-    '</div>' +
-    '<div class="field"><label for="sellerAppIdNumber">ID number</label><input type="text" id="sellerAppIdNumber" inputmode="numeric" value="' + escapeHtml(app.idNumber || '') + '"></div>' +
-    '<div class="field">' +
-      '<label for="sellerAppIdPhotoInput">Photo of your ID</label>' +
-      '<input type="file" id="sellerAppIdPhotoInput" accept="image/*" onchange="handleSellerIdPhotoSelected(this.files)">' +
-      '<div id="sellerAppIdPhotoPreview">' + (app.idPhotoUrl ? '<img src="' + escapeHtml(app.idPhotoUrl) + '" alt="ID uploaded" style="max-width:120px; border-radius:8px; margin-top:6px;">' : '') + '</div>' +
-      '<div class="inline-error" id="sellerAppIdPhotoError"></div>' +
-      '<input type="hidden" id="sellerAppIdPhotoUrl" value="' + escapeHtml(app.idPhotoUrl || '') + '">' +
-    '</div>' +
     '<div id="sellerAppError"></div>' +
     '<div class="field" style="margin-bottom:14px;">' +
       '<label style="display:flex; align-items:flex-start; gap:8px; font-weight:normal; font-size:12.5px; color:var(--ink-soft);">' +
@@ -3568,45 +3542,6 @@ async function handleSellerContactOnlySubmit(){
   }
 }
 
-async function handleSellerIdPhotoSelected(fileList){
-  var errEl = document.getElementById('sellerAppIdPhotoError');
-  errEl.innerHTML = '';
-  var fileInput = document.getElementById('sellerAppIdPhotoInput');
-  var file = fileList && fileList[0];
-  if(!file){ return; }
-
-  if(!sellSession.email || !sellSession.sessionToken){
-    errEl.innerHTML = '<p class="inline-error">Please verify your email first.</p>';
-    fileInput.value = '';
-    return;
-  }
-
-  var formData = new FormData();
-  formData.append('idPhoto', file);
-
-  try{
-    var res = await fetch(API_BASE + '/sellers/' + sellSession.email + '/id-photo', {
-      method:'POST',
-      headers:{ 'Authorization':'Bearer ' + sellSession.sessionToken },
-      body: formData
-    });
-    if(res.status === 401 || res.status === 403){
-      Amana.clearSessionToken(sellSession.email);
-      sellSession.sessionToken = null;
-      throw new Error('Your session expired — verify again to upload your ID.');
-    }
-    var data = await res.json();
-    if(!res.ok){ throw new Error(data.error || 'Could not upload your ID photo.'); }
-    document.getElementById('sellerAppIdPhotoUrl').value = data.url;
-    document.getElementById('sellerAppIdPhotoPreview').innerHTML =
-      '<img src="' + data.url + '" alt="ID uploaded" style="max-width:120px; border-radius:8px; margin-top:6px;">';
-  }catch(err){
-    errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
-  }finally{
-    fileInput.value = ''; // allow re-picking the same file later
-  }
-}
-
 async function handleSellerApplicationSubmit(){
   var errEl = document.getElementById('sellerAppError');
   errEl.innerHTML = '';
@@ -3617,9 +3552,6 @@ async function handleSellerApplicationSubmit(){
   var bankName = document.getElementById('sellerAppBankName').value.trim();
   var accountNumber = document.getElementById('sellerAppAccountNumber').value.trim();
   var accountName = document.getElementById('sellerAppAccountName').value.trim();
-  var idType = document.getElementById('sellerAppIdType').value;
-  var idNumber = document.getElementById('sellerAppIdNumber').value.trim();
-  var idPhotoUrl = document.getElementById('sellerAppIdPhotoUrl').value;
 
   if(displayName.length < 2 || displayName.length > 40){
     errEl.innerHTML = '<p class="inline-error">Store name must be 2–40 characters.</p>';
@@ -3631,22 +3563,6 @@ async function handleSellerApplicationSubmit(){
   }
   if(!bankName || !accountNumber || !accountName){
     errEl.innerHTML = '<p class="inline-error">Bank name, account number, and account name are all required — that\'s where payouts get sent.</p>';
-    return;
-  }
-  if(!idType){
-    errEl.innerHTML = '<p class="inline-error">Please select which type of ID you\'re providing.</p>';
-    return;
-  }
-  if((idType === 'nin' || idType === 'bvn') && !/^\d{11}$/.test(idNumber)){
-    errEl.innerHTML = '<p class="inline-error">' + idType.toUpperCase() + ' must be exactly 11 digits.</p>';
-    return;
-  }
-  if(!idNumber || idNumber.length < 4){
-    errEl.innerHTML = '<p class="inline-error">Please enter your ID number.</p>';
-    return;
-  }
-  if(!idPhotoUrl){
-    errEl.innerHTML = '<p class="inline-error">Please upload a photo of your ID before submitting.</p>';
     return;
   }
   var agreedTerms = document.getElementById('sellerAppAgreeTerms').checked;
@@ -3671,7 +3587,7 @@ async function handleSellerApplicationSubmit(){
     var res = await fetch(API_BASE + '/sellers/' + sellSession.email + '/application', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + sellSession.sessionToken },
-      body: JSON.stringify({ displayName:displayName, bankName:bankName, accountNumber:accountNumber, accountName:accountName, idType:idType, idNumber:idNumber, idPhotoUrl:idPhotoUrl })
+      body: JSON.stringify({ displayName:displayName, bankName:bankName, accountNumber:accountNumber, accountName:accountName })
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not submit your application.'); }
