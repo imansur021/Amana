@@ -168,6 +168,115 @@
     });
   });
 
+  // ---- item detail schema — guides the seller form's "Item details" +
+  // variant-axis section per category/subcategory, without changing what's
+  // actually stored: `attributes` stays a free-form [{label,value}] list and
+  // `variants` stays a single photo-carrying axis (backend field name is
+  // still "color" on the wire). This only changes what the seller form
+  // *suggests* — variantLabel renames the "Colors" section for categories
+  // where the meaningful photo-carrying axis isn't color (e.g. "Flavor" for
+  // food, "Size/Capacity" for storage), and suggestedAttributes pre-seeds
+  // the details list with the fields a buyer in that subcategory would
+  // actually ask about, instead of a blank label/value row. Sellers can
+  // still edit the value, remove a suggested row, or add their own —
+  // nothing here is enforced server-side (see amana-backend/routes/listings.js,
+  // which keeps `attributes` fully optional/free-form on purpose).
+  //
+  // Keyed by subcategory value for the specific cases; ITEM_DETAIL_DEFAULTS
+  // below covers the category-level fallback (used when a subcategory has
+  // no entry here, or the seller hasn't picked a subcategory yet).
+  var ITEM_DETAIL_SCHEMA = {
+    // fashion
+    mens_clothing:    { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. M, UK 8, 42' }, { label: 'Material', placeholder: 'e.g. Cotton, Ankara' } ] },
+    womens_clothing:  { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. M, UK 10, 40' }, { label: 'Material', placeholder: 'e.g. Cotton, Lace' } ] },
+    kids_clothing:    { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. 2-3 years, 4-5 years' }, { label: 'Material', placeholder: 'e.g. Cotton' } ] },
+    shoes:            { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. UK 9, EU 43' }, { label: 'Material', placeholder: 'e.g. Leather, Canvas' } ] },
+    bags_accessories: { variantLabel: 'Color', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Leather, Ankara' } ] },
+    jewelry_watches:  { variantLabel: 'Color', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Gold plated, Stainless steel' } ] },
+
+    // electronics
+    mobile_phones:       { variantLabel: 'Color', suggestedAttributes: [ { label: 'Storage', placeholder: 'e.g. 128GB' }, { label: 'RAM', placeholder: 'e.g. 6GB' }, { label: 'Battery health', placeholder: 'e.g. 92%' } ] },
+    phone_accessories:   { variantLabel: 'Color', suggestedAttributes: [ { label: 'Compatible with', placeholder: 'e.g. iPhone 13/14/15' } ] },
+    laptops_computers:   { variantLabel: 'Color', suggestedAttributes: [ { label: 'Storage', placeholder: 'e.g. 256GB SSD' }, { label: 'RAM', placeholder: 'e.g. 8GB' }, { label: 'Processor', placeholder: 'e.g. Intel Core i5' } ] },
+    audio_headphones:    { variantLabel: 'Color', suggestedAttributes: [ { label: 'Type', placeholder: 'e.g. Over-ear, Earbuds' } ] },
+    tv_home_electronics: { variantLabel: 'Color', suggestedAttributes: [ { label: 'Screen size', placeholder: 'e.g. 43 inch' } ] },
+    cameras:             { variantLabel: 'Color', suggestedAttributes: [ { label: 'Type', placeholder: 'e.g. DSLR, Mirrorless' } ] },
+    gaming:               { variantLabel: 'Color', suggestedAttributes: [ { label: 'Platform', placeholder: 'e.g. PS5, Xbox Series X' } ] },
+
+    // food — variant axis is flavor, not color
+    groceries:           { variantLabel: 'Flavor', suggestedAttributes: [ { label: 'Weight/Quantity', placeholder: 'e.g. 5kg bag' } ] },
+    snacks_drinks:       { variantLabel: 'Flavor', suggestedAttributes: [ { label: 'Pack size', placeholder: 'e.g. Pack of 6' } ] },
+    spices_condiments:   { variantLabel: 'Flavor', suggestedAttributes: [ { label: 'Weight', placeholder: 'e.g. 500g' } ] },
+    homemade_delicacies: { variantLabel: 'Flavor', suggestedAttributes: [ { label: 'Serves', placeholder: 'e.g. 2-3 people' }, { label: 'Allergens', placeholder: 'e.g. Contains nuts' } ] },
+
+    // home
+    kitchen_dining:       { variantLabel: 'Color', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Stainless steel' } ] },
+    furniture:            { variantLabel: 'Color', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Solid wood' }, { label: 'Dimensions', placeholder: 'e.g. 180cm x 90cm' } ] },
+    home_decor:           { variantLabel: 'Color', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Ceramic' } ] },
+    bedding:              { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. Queen, King' }, { label: 'Material', placeholder: 'e.g. Cotton' } ] },
+    storage_organization: { variantLabel: 'Size/Capacity', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Plastic' }, { label: 'Dimensions', placeholder: 'e.g. 40cm x 30cm x 25cm' } ] },
+
+    // beauty — variant axis is shade, not color
+    skincare:             { variantLabel: 'Variant', suggestedAttributes: [ { label: 'Skin type', placeholder: 'e.g. Oily, Dry, All skin types' } ] },
+    makeup:               { variantLabel: 'Shade', suggestedAttributes: [ { label: 'Skin type', placeholder: 'e.g. Oily, Dry, All skin types' } ] },
+    hair_care:            { variantLabel: 'Variant', suggestedAttributes: [ { label: 'Hair type', placeholder: 'e.g. Natural, Relaxed, Braids' } ] },
+    perfumes:             { variantLabel: 'Scent', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. 100ml' } ] },
+    personal_care_tools:  { variantLabel: 'Color', suggestedAttributes: [] },
+
+    // baby & kids
+    baby_gear:           { variantLabel: 'Color', suggestedAttributes: [ { label: 'Age range', placeholder: 'e.g. 0-6 months' } ] },
+    toys_games:          { variantLabel: 'Color', suggestedAttributes: [ { label: 'Age range', placeholder: 'e.g. 3+ years' } ] },
+    kids_clothing_shoes: { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. 2-3 years, UK 10' } ] },
+    feeding_nursing:     { variantLabel: 'Color', suggestedAttributes: [] },
+
+    // sports & outdoors
+    fitness_exercise: { variantLabel: 'Color', suggestedAttributes: [] },
+    outdoor_camping:  { variantLabel: 'Color', suggestedAttributes: [] },
+    sportswear:       { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. M, L, XL' } ] },
+    bicycles:         { variantLabel: 'Color', suggestedAttributes: [ { label: 'Frame size', placeholder: 'e.g. 26 inch' } ] }
+  };
+
+  // Category-level fallback, used when no subcategory is picked yet, or the
+  // picked subcategory has no specific entry above.
+  var ITEM_DETAIL_DEFAULTS = {
+    fashion:         { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. M, UK 8' } ] },
+    electronics:     { variantLabel: 'Color', suggestedAttributes: [ { label: 'Storage', placeholder: 'e.g. 128GB' } ] },
+    food:            { variantLabel: 'Flavor', suggestedAttributes: [ { label: 'Serves', placeholder: 'e.g. 2-3 people' } ] },
+    home:            { variantLabel: 'Color', suggestedAttributes: [ { label: 'Material', placeholder: 'e.g. Wood, Plastic' } ] },
+    beauty:          { variantLabel: 'Shade', suggestedAttributes: [ { label: 'Skin type', placeholder: 'e.g. All skin types' } ] },
+    baby_kids:       { variantLabel: 'Color', suggestedAttributes: [ { label: 'Age range', placeholder: 'e.g. 0-6 months' } ] },
+    sports_outdoors: { variantLabel: 'Color', suggestedAttributes: [ { label: 'Size', placeholder: 'e.g. M, L, XL' } ] },
+    other:           { variantLabel: 'Color', suggestedAttributes: [] }
+  };
+
+  var ITEM_DETAIL_GENERIC = { variantLabel: 'Color', suggestedAttributes: [] };
+
+  // Example placeholder text for the variant-axis input itself (not an
+  // attribute), keyed by variantLabel so it matches whatever axis is in
+  // play — "e.g. Red, Black, Navy blue" doesn't make sense once the axis
+  // is Flavor or Size/Capacity. Falls back to the Color examples for any
+  // label not listed here.
+  var VARIANT_LABEL_PLACEHOLDERS = {
+    Color:            'e.g. Red, Black, Navy blue',
+    Flavor:           'e.g. Vanilla, Chocolate, Strawberry',
+    Shade:            'e.g. Fair, Medium, Deep',
+    Scent:            'e.g. Citrus, Vanilla, Ocean breeze',
+    Variant:          'e.g. Original, Sensitive, Aloe vera',
+    'Size/Capacity':  'e.g. Small (20L), Large (50L)'
+  };
+  function variantPlaceholderFor(variantLabel) {
+    return VARIANT_LABEL_PLACEHOLDERS[variantLabel] || VARIANT_LABEL_PLACEHOLDERS.Color;
+  }
+
+  // Looks up subcategory first, falls back to category, falls back to a
+  // generic "Color, no suggestions" shape — always returns a usable object
+  // so callers never need a null check.
+  function itemDetailSchemaFor(category, subcategory) {
+    if (subcategory && ITEM_DETAIL_SCHEMA[subcategory]) return ITEM_DETAIL_SCHEMA[subcategory];
+    if (category && ITEM_DETAIL_DEFAULTS[category]) return ITEM_DETAIL_DEFAULTS[category];
+    return ITEM_DETAIL_GENERIC;
+  }
+
   var CONDITION_LABELS = {
     new: 'New',
     like_new: 'Like new',
@@ -646,8 +755,199 @@
     }).catch(function () { return false; });
   }
 
+  // ---- shared order/rider status vocabulary ----
+  // Single source of truth for how an order's lifecycle is described,
+  // so the buyer's tracking page (status.html), the seller's dashboard
+  // (app.html) and the rider's own screen (rider.html) always say the
+  // same thing about the same order — a rider tapping "Picked up item"
+  // should read as the exact same event everywhere it shows up, not a
+  // friendly sentence to the buyer and a raw db value ("picked_up") to
+  // the seller. Previously these were typed out separately per page and
+  // drifted; now every page pulls from here.
+  var ORDER_STAGES = [
+    { key: 'pending',  label: 'Placed',   mono: '1' },
+    { key: 'ordered',  label: 'Ordered',  mono: '2' },
+    { key: 'shipped',  label: 'Shipped',  mono: '3' },
+    { key: 'arrived',  label: 'Arrived',  mono: '4' }
+  ];
+
+  // Short badge-style label — used anywhere space is tight (seller order
+  // card, compact status lines).
+  var RIDER_STATUS_LABELS = {
+    picked_up: 'Rider has picked up the item',
+    en_route:  'Rider is on the way',
+    delivered: 'Rider marked this as delivered'
+  };
+
+  // Longer title/description pair — used in the buyer's expandable
+  // timeline, but the same copy underlies the short labels above so the
+  // story a buyer, seller, and rider each see about a single rider ping
+  // never contradicts itself.
+  var RIDER_STATUS_TIMELINE_LABELS = {
+    picked_up: { title: 'Rider picked up the item', desc: 'Your rider has collected the item from the seller and is preparing to head your way.' },
+    en_route:  { title: 'Rider is on the way', desc: 'Your order is out for delivery. Keep your phone nearby in case the rider needs to reach you.' },
+    delivered: { title: 'Rider marked as delivered', desc: 'The rider has marked this as delivered. Confirm arrival once you\'ve checked the item to release payment.' }
+  };
+
+  function riderStatusLabel(riderStatus) {
+    return RIDER_STATUS_LABELS[riderStatus] || (riderStatus ? riderStatus.replace(/_/g, ' ') : '');
+  }
+
+  // Plain-English label for the order's own status field — same fix as
+  // riderStatusLabel above, but for 'pending'/'ordered'/'shipped'/
+  // 'arrived'/'cancelled' showing up unlabeled (e.g. "order pending") on
+  // the seller dashboard while the buyer's tracker calls the exact same
+  // stage "Placed". Built from ORDER_STAGES so the two can't drift.
+  var ORDER_STATUS_LABELS = (function () {
+    var map = { cancelled: 'Cancelled' };
+    ORDER_STAGES.forEach(function (s) { map[s.key] = s.label; });
+    return map;
+  })();
+
+  function orderStatusLabel(status) {
+    return ORDER_STATUS_LABELS[status] || status;
+  }
+
+  // Compact horizontal stage strip (Placed → Ordered → Shipped →
+  // Arrived) — a smaller sibling of status.html's stamp tracker, for
+  // surfaces like the rider screen that want an at-a-glance "where is
+  // this order overall" without the full stamp styling. Deliberately
+  // namespaced (ostrip-*) rather than reusing status.html's .stamp
+  // classes, since app.html/index.html already have an unrelated
+  // .stamp/.tracker-wrap pair for their own "how it works" landing
+  // section — reusing those names would silently pick up the wrong CSS.
+  function orderStageStripHTML(status) {
+    if (status === 'cancelled') {
+      return '<div class="ostrip-wrap ostrip-cancelled">' +
+        '<div class="ostrip">' +
+        ORDER_STAGES.map(function (s) { return '<div class="ostrip-item"><span class="ostrip-dot"></span><span class="ostrip-label">' + s.label + '</span></div>'; }).join('') +
+        '</div><div class="ostrip-note">Cancelled</div></div>';
+    }
+    var currentIdx = ORDER_STAGES.findIndex(function (s) { return s.key === status; });
+    return '<div class="ostrip-wrap"><div class="ostrip">' +
+      ORDER_STAGES.map(function (s, i) {
+        var cls = 'ostrip-item' + (i < currentIdx ? ' done' : (i === currentIdx ? ' current' : ''));
+        return '<div class="' + cls + '"><span class="ostrip-dot"></span><span class="ostrip-label">' + s.label + '</span></div>';
+      }).join('') +
+      '</div></div>';
+  }
+
+  // Builds the expandable, timestamped event log for one order — moved
+  // here from status.html so the seller dashboard can show the exact
+  // same step-by-step history a buyer sees, instead of a single raw
+  // status word. fmtFn lets a page use its own date formatting (e.g.
+  // status.html's terser no-year format for a compact list); defaults
+  // to this module's own fmtDate.
+  function timelineHTML(order, fmtFn, audience) {
+    var fmt = fmtFn || fmtDate;
+    var asBuyer = audience === 'buyer'; // status.html passes this; seller/rider views don't
+    if (order.status === 'cancelled') {
+      return '<ul class="timeline" id="timeline-' + order.id + '">' +
+        '<li class="timeline-item cancelled-note-item">' +
+          '<div class="timeline-head"><span class="timeline-title">Order cancelled</span></div>' +
+          '<div class="timeline-desc">This order was cancelled. Message Amana on WhatsApp if you have questions.</div>' +
+        '</li>' +
+        '<li class="timeline-item done">' +
+          '<div class="timeline-head"><span class="timeline-title">Order placed</span>' +
+            (order.created_at ? '<span class="timeline-time">' + fmt(order.created_at) + '</span>' : '') + '</div>' +
+          '<div class="timeline-desc">Order confirmed, seller was notified to prepare it.</div>' +
+        '</li>' +
+      '</ul>';
+    }
+
+    var events = [];
+
+    if (order.status === 'arrived') {
+      events.push({
+        done: true,
+        title: 'Delivered',
+        time: order.arrived_at,
+        desc: (asBuyer ? 'You confirmed' : 'The buyer confirmed') + ' this order arrived. Payment has been released to the seller.'
+      });
+    }
+
+    if (order.rider_status && RIDER_STATUS_TIMELINE_LABELS[order.rider_status]) {
+      var rl = RIDER_STATUS_TIMELINE_LABELS[order.rider_status];
+      events.push({
+        done: true,
+        title: rl.title,
+        time: order.rider_status_updated_at,
+        desc: (asBuyer ? rl.desc : rl.desc.replace('Your order', 'This order').replace('the rider needs to reach you', 'the rider needs to reach the buyer')) + (order.rider_name ? ' Rider: ' + order.rider_name + (order.rider_phone ? ' · ' + order.rider_phone : '') + '.' : '')
+      });
+    }
+
+    if (order.shipped_at || order.status === 'shipped' || order.status === 'arrived') {
+      events.push({
+        done: true,
+        title: 'Shipped',
+        time: order.shipped_at,
+        desc: order.delivery_zone
+          ? (asBuyer ? 'The seller handed this order to a rider for delivery to ' : 'Handed to a rider for delivery to ') + deliveryZoneLabel(order.delivery_zone) + '.'
+          : (asBuyer ? 'The seller handed this order off for delivery.' : 'Handed off for delivery.')
+      });
+    }
+
+    if (order.status === 'ordered' || order.status === 'shipped' || order.status === 'arrived') {
+      events.push({
+        done: true,
+        title: 'Order confirmed',
+        time: null,
+        desc: 'The seller confirmed ' + (asBuyer ? 'your' : 'this') + ' order and is preparing the item.'
+      });
+    }
+
+    events.push({
+      done: true,
+      title: 'Order placed',
+      time: order.created_at,
+      desc: (asBuyer ? 'You placed this order and it was' : 'The order was placed and') + ' sent to the seller.'
+    });
+
+    var currentTitleByStatus = { pending: 'Order placed', ordered: 'Order confirmed', shipped: 'Shipped', arrived: 'Delivered' };
+    var currentTitle = currentTitleByStatus[order.status];
+    var markedCurrent = false;
+    events.forEach(function (e) {
+      if (!markedCurrent && e.title === currentTitle) { e.current = true; e.done = false; markedCurrent = true; }
+    });
+
+    return '<ul class="timeline" id="timeline-' + order.id + '">' +
+      events.map(function (e) {
+        var cls = 'timeline-item' + (e.current ? ' current' : (e.done ? ' done' : ''));
+        return '<li class="' + cls + '">' +
+          '<div class="timeline-head"><span class="timeline-title">' + e.title + '</span>' +
+            (e.time ? '<span class="timeline-time">' + fmt(e.time) + '</span>' : '') + '</div>' +
+          '<div class="timeline-desc">' + e.desc + '</div>' +
+        '</li>';
+      }).join('') +
+    '</ul>';
+  }
+
+  // Short, imperative labels — this is the rider's own vocabulary for
+  // these three states (what they tap, and what a compact pill badge on
+  // their own delivery list says). Deliberately terser and more direct
+  // than RIDER_STATUS_LABELS above, which is the narrative version shown
+  // to buyers/sellers ("Rider has picked up the item") — a rider talking
+  // to themselves on their own screen doesn't need the full sentence,
+  // but every rider.html surface should still agree with every other
+  // rider.html surface, hence pulling both off the same array here
+  // rather than typing "Picked up item" in two different places.
+  var RIDER_STEPS = [
+    { key: 'picked_up', label: 'Picked up item' },
+    { key: 'en_route',  label: 'On the way' },
+    { key: 'delivered', label: 'Delivered' }
+  ];
+
   var Amana = {
     CATEGORIES: CATEGORIES,
+    ORDER_STAGES: ORDER_STAGES,
+    ORDER_STATUS_LABELS: ORDER_STATUS_LABELS,
+    orderStatusLabel: orderStatusLabel,
+    orderStageStripHTML: orderStageStripHTML,
+    timelineHTML: timelineHTML,
+    RIDER_STATUS_LABELS: RIDER_STATUS_LABELS,
+    RIDER_STATUS_TIMELINE_LABELS: RIDER_STATUS_TIMELINE_LABELS,
+    RIDER_STEPS: RIDER_STEPS,
+    riderStatusLabel: riderStatusLabel,
     SUBCATEGORIES: SUBCATEGORIES,
     PAYOUT_ACCOUNT: PAYOUT_ACCOUNT,
     bankDetailsHTML: bankDetailsHTML,
@@ -660,6 +960,8 @@
     categoryLabel: categoryLabel,
     subcategoryLabel: subcategoryLabel,
     subcategoriesFor: subcategoriesFor,
+    itemDetailSchemaFor: itemDetailSchemaFor,
+    variantPlaceholderFor: variantPlaceholderFor,
     conditionLabel: conditionLabel,
     deliveryAreaLabel: deliveryAreaLabel,
     deliveryZoneLabel: deliveryZoneLabel,

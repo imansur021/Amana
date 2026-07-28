@@ -180,6 +180,41 @@
   .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
   @media (max-width:800px){ .steps{ grid-template-columns:repeat(2,1fr); } }
   @media (max-width:480px){ .steps{ grid-template-columns:1fr; } }
+
+  /* ---- seller order timeline (matches status.html's buyer-facing
+     tracking timeline exactly — same markup from Amana.timelineHTML,
+     same classes, same look — kept identical to app.html's copy) ---- */
+  .tracking-toggle{
+    background:none; border:none; color:var(--ochre-dark); font-size:13px; font-weight:600;
+    padding:8px 0 0; cursor:pointer; display:flex; align-items:center; gap:5px;
+  }
+  .tracking-toggle:hover{ color:var(--ochre); }
+  .tracking-toggle .chev{ transition:transform .15s ease; font-size:11px; }
+  .tracking-toggle.open .chev{ transform:rotate(90deg); }
+  .timeline{ list-style:none; margin:12px 0 0; padding:0 0 0 4px; display:none; }
+  .timeline.open{ display:block; }
+  .timeline-item{ position:relative; padding:0 0 18px 26px; }
+  .timeline-item:last-child{ padding-bottom:2px; }
+  .timeline-item::before{
+    content:''; position:absolute; left:0; top:3px; width:11px; height:11px; border-radius:50%;
+    background:var(--cream); border:2px solid #C9BFA4; box-sizing:border-box;
+  }
+  .timeline-item::after{
+    content:''; position:absolute; left:5px; top:14px; bottom:0; width:1px; background:#D9CBA5;
+  }
+  .timeline-item:last-child::after{ display:none; }
+  .timeline-item.done::before{ background:var(--ochre); border-color:var(--ochre); }
+  .timeline-item.current::before{
+    background:var(--cream); border-color:var(--ochre); box-shadow:0 0 0 3px rgba(171,91,46,.18);
+  }
+  .timeline-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:3px; }
+  .timeline-title{ font-size:13.5px; font-weight:600; color:var(--ink-soft); }
+  .timeline-item.done .timeline-title, .timeline-item.current .timeline-title{ color:var(--ink); }
+  .timeline-time{ font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); }
+  .timeline-desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+  .timeline-item.cancelled-note-item::before{ background:var(--red); border-color:var(--red); }
+  .timeline-item.cancelled-note-item .timeline-title{ color:var(--red); }
+
   .step{
     background:var(--cream); border:1px solid #E1D6BA; border-radius:12px; padding:22px 20px;
     transition:box-shadow .15s ease, transform .15s ease;
@@ -524,7 +559,9 @@
     #myProfileSection.mobile-overlay-panel,
     #savedItemsSection.mobile-overlay-panel,
     #sellerProfileSection.mobile-overlay-panel,
-    #buyerProfileSection.mobile-overlay-panel{
+    #buyerProfileSection.mobile-overlay-panel,
+    #myMessagesSection.mobile-overlay-panel,
+    #messageThreadSection.mobile-overlay-panel{
       position:fixed; inset:0; z-index:200; margin:0;
       background:var(--parchment); overflow-y:auto;
       padding:20px 20px 100px; /* bottom padding clears the fixed bottom-nav */
@@ -933,7 +970,7 @@
     <span class="header-divider" aria-hidden="true"></span>
     <a class="btn btn-ochre" id="headerWhatsapp" href="#" target="_blank" rel="noopener">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.01 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.36 5.07L2 22l5.06-1.33A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.53 2 12.01 2zm0 18.15c-1.63 0-3.14-.44-4.44-1.2l-.32-.19-3.3.87.88-3.22-.21-.33A8.14 8.14 0 013.85 12c0-4.5 3.66-8.15 8.16-8.15S20.16 7.5 20.16 12s-3.65 8.15-8.15 8.15zm4.47-6.1c-.24-.12-1.44-.71-1.66-.79-.22-.08-.38-.12-.55.12-.16.24-.63.79-.77.95-.14.16-.28.18-.53.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.13 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28z"/></svg>
-      Message on WhatsApp
+      Chat with us on WhatsApp
     </a>
   </div>
 </header>
@@ -1271,7 +1308,7 @@
     </div>
   </div>
   <button class="fab fab-bot" onclick="toggleBot()" aria-label="Open quick answers">?</button>
-  <a class="fab fab-whatsapp" id="floatWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Message on WhatsApp">&#9993;</a>
+  <a class="fab fab-whatsapp" id="floatWhatsapp" href="#" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">&#9993;</a>
 </div>
 
 <!-- ============ ORDER MODAL ============ -->
@@ -1785,12 +1822,12 @@ function escapeHtml(str){
   return d.innerHTML;
 }
 
-function openMarketOrder(listingId){
+function openMarketOrder(listingId, variantColor){
   if(!API_BASE){
     alert('Marketplace purchases need the real backend connected.');
     return;
   }
-  currentOrder = { marketplace:true, listingId:listingId, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
+  currentOrder = { marketplace:true, listingId:listingId, variantColor: variantColor || null, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
   document.getElementById('orderOverlay').classList.add('open');
   document.getElementById('modalBody').innerHTML =
     '<h3>Buy this item</h3>' +
@@ -2129,7 +2166,7 @@ async function finalizeMarketOrder(){
     var orderRes = await fetch(API_BASE + '/orders/marketplace', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-      body: JSON.stringify({ email: currentOrder.email, listingId: currentOrder.listingId })
+      body: JSON.stringify({ email: currentOrder.email, listingId: currentOrder.listingId, variantColor: currentOrder.variantColor || null })
     });
     var orderData = await orderRes.json();
     if(!orderRes.ok){ throw new Error(orderData.error || 'Could not complete the purchase.'); }
@@ -2179,7 +2216,7 @@ async function finalizeCartOrder(){
   var orderRes = await fetch(API_BASE + '/orders/marketplace/cart', {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-    body: JSON.stringify({ email: currentOrder.email, listingIds: currentOrder.listingIds })
+    body: JSON.stringify({ email: currentOrder.email, listingIds: currentOrder.listingIds, variantColors: currentOrder.variantColors || {} })
   });
   var orderData = await orderRes.json();
   if(!orderRes.ok){ throw new Error(orderData.error || 'Could not complete the purchase.'); }
@@ -2545,6 +2582,8 @@ window.addEventListener('resize', function(){
    checkout re-validates every listing server-side regardless, same as any other
    purchase, so a stale cache entry can never actually mis-charge anyone. */
 var CART_STORAGE_KEY = 'amana_cart';
+var CART_COLORS_STORAGE_KEY = 'amana_cart_colors';
+var selectedVariantColor = null;
 var marketListingCache = {};
 // Which cart items are checked for checkout right now. Not persisted —
 // resets to "everything selected" each time the cart is opened, same as
@@ -2565,6 +2604,27 @@ function writeCart(ids){
 }
 function isInCart(listingId){ return readCart().indexOf(listingId) !== -1; }
 
+// This cart is a flat array of ids (no per-item quantity/color object like
+// app.html's cart), so any color picked for an item is kept in a separate
+// id -> color side-map rather than reshaping the existing array storage
+// (which would risk breaking anything else already relying on that shape).
+function readCartColors(){
+  try{
+    var raw = window.localStorage.getItem(CART_COLORS_STORAGE_KEY);
+    var map = raw ? JSON.parse(raw) : {};
+    return (map && typeof map === 'object') ? map : {};
+  }catch(e){ return {}; }
+}
+function writeCartColors(map){
+  window.localStorage.setItem(CART_COLORS_STORAGE_KEY, JSON.stringify(map));
+}
+function setCartItemColor(listingId, color){
+  var map = readCartColors();
+  if(color){ map[listingId] = color; } else { delete map[listingId]; }
+  writeCartColors(map);
+  renderCart();
+}
+
 function updateCartBadge(){
   var count = readCart().length;
   var badge = document.getElementById('cartBadgeCount');
@@ -2579,13 +2639,21 @@ function updateCartBadge(){
   }
 }
 
-function toggleCartItem(listingId, btnEl){
+function toggleCartItem(listingId, btnEl, variantColor){
   var ids = readCart();
   var idx = ids.indexOf(listingId);
   if(idx === -1){
     ids.push(listingId);
+    if(variantColor){
+      var colors = readCartColors();
+      colors[listingId] = variantColor;
+      writeCartColors(colors);
+    }
   }else{
     ids.splice(idx, 1);
+    var colors2 = readCartColors();
+    delete colors2[listingId];
+    writeCartColors(colors2);
   }
   writeCart(ids);
   if(btnEl){
@@ -2623,6 +2691,9 @@ function toggleCart(){
 function removeFromCartAndRender(listingId){
   var ids = readCart().filter(function(id){ return id !== listingId; });
   writeCart(ids);
+  var colors = readCartColors();
+  delete colors[listingId];
+  writeCartColors(colors);
   delete cartSelection[listingId];
   var btn = document.getElementById('cartBtn-' + listingId);
   if(btn){ btn.textContent = 'Add to cart'; btn.classList.remove('btn-ink'); }
@@ -2661,6 +2732,8 @@ function renderCart(){
   var grandTotal = 0;
   var selectedCount = 0;
   var anyMissingFromCache = false;
+  var anyMissingColor = false;
+  var cartColors = readCartColors();
 
   ids.forEach(function(id){
     var l = marketListingCache[id];
@@ -2692,6 +2765,27 @@ function renderCart(){
       var thumb = photo
         ? '<img class="cart-product-thumb" src="' + escapeHtml(photo) + '" alt="">'
         : '<div class="cart-product-thumb-fallback">&#128230;</div>';
+
+      var variants = Array.isArray(l.variants) ? l.variants : [];
+      var itemColor = cartColors[l.id] || null;
+      var colorMissing = checked && variants.length && !itemColor;
+      if(colorMissing) anyMissingColor = true;
+      // Plain <select> rather than swatches here — the cart is a dense
+      // list of possibly-many items, not a single item's focused detail
+      // view, so a compact dropdown fits the row better than 44px tap
+      // targets per color.
+      var colorPickerHtml = variants.length
+        ? '<div style="margin-top:6px;">' +
+            '<select onchange="setCartItemColor(\'' + l.id + '\', this.value)" style="font-size:12.5px; padding:4px 6px; border-radius:6px; border:1px solid ' + (colorMissing ? 'var(--red,#a23b3b)' : '#D8D2C2') + ';">' +
+              '<option value="">Choose a color…</option>' +
+              variants.map(function(v){
+                return '<option value="' + escapeHtml(v.color) + '" ' + (itemColor === v.color ? 'selected' : '') + '>' + escapeHtml(v.color) + '</option>';
+              }).join('') +
+            '</select>' +
+            (colorMissing ? '<div style="font-size:11px; color:var(--red,#a23b3b); margin-top:2px;">Pick a color to include this item.</div>' : '') +
+          '</div>'
+        : '';
+
       return '<div class="cart-product-card">' +
         '<button type="button" class="cart-product-check' + (checked ? ' checked' : '') + '" ' +
           'aria-pressed="' + checked + '" aria-label="Select item for checkout" ' +
@@ -2702,6 +2796,7 @@ function renderCart(){
           '<div class="cart-product-name">' + escapeHtml(l.item_name) + '</div>' +
           '<div class="cart-product-seller">' + escapeHtml(sellerName) + '</div>' +
           '<div class="cart-product-price-row"><span class="cart-product-price">' + formatNGN(l.price_ngn) + '</span></div>' +
+          colorPickerHtml +
           '<button type="button" class="cart-product-remove" onclick="removeFromCartAndRender(\'' + l.id + '\')">Remove</button>' +
         '</div>' +
       '</div>';
@@ -2747,7 +2842,7 @@ function renderCart(){
         '<span class="amount">' + formatNGN(grandTotal) + '</span>' +
         '<span class="label">' + selectedCount + ' item' + (selectedCount === 1 ? '' : 's') + ' selected' + '</span>' +
       '</div>' +
-      '<button class="btn btn-ochre" onclick="startCartCheckout()" id="cartCheckoutBtn"' + (selectedCount ? '' : ' disabled') + '>Checkout</button>' +
+      '<button class="btn btn-ochre" onclick="startCartCheckout()" id="cartCheckoutBtn"' + ((selectedCount && !anyMissingColor) ? '' : ' disabled') + '>Checkout</button>' +
     '</div>' +
   '</div>';
 
@@ -2770,11 +2865,28 @@ function startCartCheckout(){
     alert('Checkout needs the real backend connected.');
     return;
   }
-  if(ids.length === 1){
-    openMarketOrder(ids[0]);
+  var cartColors = readCartColors();
+
+  // Defense in depth — renderCart already disables the Checkout button
+  // while any selected item with color variants is missing a chosen
+  // color, but this re-checks directly in case startCartCheckout is ever
+  // reached another way.
+  var missing = ids
+    .map(function(id){ return marketListingCache[id]; })
+    .find(function(l){ return l && Array.isArray(l.variants) && l.variants.length && !cartColors[l.id]; });
+  if(missing){
+    alert('Please choose a color for "' + missing.item_name + '" before checking out.');
     return;
   }
-  currentOrder = { marketplace:true, cart:true, listingIds:ids, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
+
+  var variantColors = {};
+  ids.forEach(function(id){ if(cartColors[id]) variantColors[id] = cartColors[id]; });
+
+  if(ids.length === 1){
+    openMarketOrder(ids[0], variantColors[ids[0]]);
+    return;
+  }
+  currentOrder = { marketplace:true, cart:true, listingIds:ids, variantColors:variantColors, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
   document.getElementById('orderOverlay').classList.add('open');
   document.getElementById('modalBody').innerHTML =
     '<h3>Buy these ' + ids.length + ' items</h3>' +
@@ -2789,6 +2901,7 @@ function startCartCheckout(){
 
 function clearCart(){
   writeCart([]);
+  writeCartColors({});
   var section = document.getElementById('cartSection');
   if(section && section.style.display !== 'none') renderCart();
 }
@@ -3786,8 +3899,11 @@ async function loadSavedItems(){
         '<div class="price">' + categoryLabel(l.category) + ' · ' + formatNGN(l.price_ngn) + priceDropBadge + '</div>' +
         (l.seller_email ? '<button type="button" class="small-link" style="margin-top:4px; display:inline-block;" onclick="viewSellerProfile(\'' + l.seller_email + '\')">View seller →</button>' : '') +
         '</div>' +
-        '<button class="btn btn-ink" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
-        '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="margin-left:6px;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
+        // Routed through the listing detail view (not a direct
+        // openMarketOrder/toggleCartItem call) — this card has no color
+        // swatches of its own, and a listing with variants needs one
+        // picked before either action can proceed.
+        '<button class="btn btn-ink" onclick="openListingDetail(\'' + l.id + '\')">View to buy</button>' +
         '</div>';
     }).join('');
   }catch(err){
@@ -4329,6 +4445,7 @@ function attributesTableHtml(attributes){
 
 function openListingDetail(listingId){
   var l = marketListingCache[listingId];
+  selectedVariantColor = null;
   hideMarketSidePanels();
   var section = document.getElementById('listingDetailSection');
   var contentEl = document.getElementById('listingDetailContent');
@@ -4374,6 +4491,31 @@ function openListingDetail(listingId){
     ? '★' + s.avg_rating.toFixed(1) + (s.rating_count ? ' (' + s.rating_count + ' review' + (s.rating_count === 1 ? '' : 's') + ')' : '')
     : 'No reviews yet';
 
+  // Color variants: each is { color, photos: [{url}, ...] }. Same price
+  // across colors, so this is purely "which color" — no price math here.
+  // First variant's first photo is used as the swatch thumbnail; falls
+  // back to the base listing's first photo so a swatch never renders
+  // empty.
+  var variants = Array.isArray(l.variants) ? l.variants : [];
+  var swatchesHtml = variants.length
+    ? '<div class="variant-swatch-row" style="margin:2px 0 14px;">' +
+        '<div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:8px;">Color' + (selectedVariantColor ? ': ' + escapeHtml(selectedVariantColor) : '') + '</div>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          variants.map(function(v){
+            var thumb = (v.photos && v.photos[0] && v.photos[0].url) || photos[0] || '';
+            var isSelected = selectedVariantColor === v.color;
+            return '<button type="button" class="variant-swatch-btn" data-color="' + escapeHtml(v.color) + '" ' +
+              'onclick="selectVariantColor(\'' + l.id + '\', this.dataset.color)" ' +
+              'aria-label="' + escapeHtml(v.color) + '" title="' + escapeHtml(v.color) + '" ' +
+              'style="width:44px; height:44px; border-radius:10px; padding:0; overflow:hidden; cursor:pointer; ' +
+              'border:2px solid ' + (isSelected ? 'var(--ink)' : 'transparent') + '; background:var(--sand,#F3EEE3);">' +
+              (thumb ? '<img src="' + thumb + '" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">' : '') +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
   contentEl.innerHTML =
     galleryHtml +
     thumbsHtml +
@@ -4384,6 +4526,7 @@ function openListingDetail(listingId){
     attributesTableHtml(l.attributes) +
     (!l.always_in_stock && l.stock_qty > 0 && l.stock_qty <= 3 ? '<div class="stock-hint">Only ' + l.stock_qty + ' left</div>' : '') +
     '<div class="listing-detail-price">' + formatNGN(l.price_ngn) + '</div>' +
+    swatchesHtml +
     (s.display_name
       ? '<div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">' +
           Amana.sellerChipHtml(s) +
@@ -4413,12 +4556,76 @@ function openListingDetail(listingId){
       '<button type="button" class="footer-icon-btn" onclick="toggleCart()" aria-label="View cart">&#128722;' +
         (cartCount ? '<span class="footer-icon-badge">' + cartCount + '</span>' : '') +
       '</button>' +
-      '<button class="btn btn-ink" style="flex:1; justify-content:center;" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
+      '<button class="btn btn-ink" style="flex:1; justify-content:center;" onclick="handleBuyThisClick(\'' + l.id + '\')">Buy this</button>' +
     '</div>' +
     '<div style="display:flex; gap:8px;">' +
       '<button class="btn btn-ghost" style="flex:1; justify-content:center;" onclick="openMakeOffer(\'' + l.id + '\')">Make an offer</button>' +
-      '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
+      '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="handleAddToCartClick(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
     '</div>';
+}
+
+// Updates the in-memory selection and re-renders just the swatch row +
+// swaps the gallery to that color's photos, if it has any.
+function selectVariantColor(listingId, color){
+  selectedVariantColor = color;
+  var l = marketListingCache[listingId];
+  if(!l) return;
+  var variants = Array.isArray(l.variants) ? l.variants : [];
+  var v = variants.find(function(x){ return x.color === color; });
+
+  var track = document.getElementById('galleryTrack');
+  if(track && v && v.photos && v.photos.length){
+    var urls = v.photos.map(function(p){ return p.url; });
+    track.innerHTML = urls.map(function(url){
+      return '<div class="gallery-slide"><img src="' + url + '" alt="" loading="lazy" ' +
+        'onerror="this.closest(&#39;.gallery-slide&#39;).innerHTML=&#39;' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '&#39;"></div>';
+    }).join('');
+    var hero = document.getElementById('galleryHero');
+    if(hero) hero.scrollLeft = 0;
+    var counter = document.getElementById('galleryCounter');
+    if(counter) counter.textContent = '1 / ' + urls.length;
+    initGallerySwipe(urls.length);
+  }
+
+  document.querySelectorAll('.variant-swatch-btn').forEach(function(btn){
+    btn.style.borderColor = (btn.dataset.color === color) ? 'var(--ink)' : 'transparent';
+  });
+  var label = document.querySelector('.variant-swatch-row > div');
+  if(label) label.textContent = 'Color: ' + color;
+}
+
+// Gate in front of openMarketOrder/toggleCartItem: a listing with color
+// variants requires a selection before either action proceeds — this is
+// the client-side half of the "required if variants exist" rule; the
+// server enforces the same thing independently.
+function requireVariantColorIfNeeded(listingId){
+  var l = marketListingCache[listingId];
+  var variants = (l && Array.isArray(l.variants)) ? l.variants : [];
+  if(!variants.length) return true;
+  if(selectedVariantColor) return true;
+  var row = document.querySelector('.variant-swatch-row');
+  if(row){
+    row.style.animation = 'none';
+    row.offsetHeight; // force reflow so the shake can restart on repeated taps
+    row.style.animation = 'shake .3s';
+    row.style.outline = '2px solid var(--red, #a23b3b)';
+    row.style.outlineOffset = '4px';
+    row.style.borderRadius = '8px';
+  }
+  return false;
+}
+
+function handleBuyThisClick(listingId){
+  if(!requireVariantColorIfNeeded(listingId)) return;
+  openMarketOrder(listingId, selectedVariantColor);
+}
+
+function handleAddToCartClick(listingId, btnEl){
+  // Removing from cart never needs a color, only adding does.
+  if(!isInCart(listingId)){
+    if(!requireVariantColorIfNeeded(listingId)) return;
+  }
+  toggleCartItem(listingId, btnEl, selectedVariantColor);
 }
 
 // Wires touch/mouse drag-to-swipe on the listing detail's gallery-hero.
@@ -5478,11 +5685,17 @@ async function loadMyListings(email, token){
         '<div class="price">' + categoryLabel(l.category) + ' · ' + formatNGN(l.price_ngn) + '</div>' +
         stockPillHtml(l, false) +
         priceEditPillHtml(l, false) +
-        '<div class="price" style="margin-top:2px;"><a href="#" onclick="event.preventDefault(); viewListingOffers(\'' + l.id + '\', ' + JSON.stringify(l.item_name) + ');" class="small-link" style="display:inline;">View offers →</a></div>' +
+        '<div class="price" style="margin-top:2px;"><a href="#" class="small-link view-offers-link" data-listing-id="' + escapeHtml(l.id) + '" data-item-name="' + escapeHtml(l.item_name) + '" style="display:inline;">View offers →</a></div>' +
         '</div>' +
         '<span class="review-pill ' + l.review_status + '">' + l.review_status.replace('_',' ') + '</span>' +
         '</div>';
     }).join('');
+    list.querySelectorAll('.view-offers-link').forEach(function(a){
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        viewListingOffers(a.dataset.listingId, a.dataset.itemName);
+      });
+    });
   }catch(err){
     list.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
@@ -5882,6 +6095,17 @@ async function handleRateBuyer(orderId, btnEl){
   }
 }
 
+// Same toggle behavior as status.html's tracking-details expander —
+// kept as a tiny page-local function since it only touches this page's
+// DOM, but driving markup built by the shared Amana.timelineHTML.
+// Identical copy of app.html's version of this function.
+function toggleTrackingTimeline(orderId, btnEl){
+  var panel = document.getElementById('timeline-' + orderId);
+  var open = panel.classList.toggle('open');
+  btnEl.classList.toggle('open', open);
+  btnEl.querySelector('.toggle-label').textContent = open ? 'Hide tracking details' : 'View tracking details';
+}
+
 async function loadMySales(email, token){
   var section = document.getElementById('mySalesSection');
   var summaryEl = document.getElementById('mySalesSummary');
@@ -5945,7 +6169,11 @@ async function loadMySales(email, token){
             '</div>' +
             '<div class="inline-error" id="riderPickupError-' + o.id + '"></div>';
         }else{
-          riderPickupBlock = '<div class="price" style="margin-top:2px;">Rider status: ' + escapeHtml(o.rider_status.replace('_', ' ')) + '</div>';
+          // Same wording the buyer sees on their tracking timeline (Amana.
+          // riderStatusLabel, shared via amana-shared.js) rather than a raw
+          // db value like "picked_up" — kept identical to app.html's copy
+          // of this same seller order card.
+          riderPickupBlock = '<div class="price" style="margin-top:2px;">' + escapeHtml(Amana.riderStatusLabel(o.rider_status)) + '</div>';
         }
       }
       var riderInfo = o.delivery_zone
@@ -5985,12 +6213,16 @@ async function loadMySales(email, token){
         : '';
       return '<div class="my-listing-card">' +
         '<div style="flex:1;"><div class="name">' + escapeHtml(o.item_name) + '</div>' +
-        '<div class="price">Your payout: ' + formatNGN(o.payout_amount_ngn || o.total_ngn) + ' · order ' + o.status + '</div>' +
+        '<div class="price">Your payout: ' + formatNGN(o.payout_amount_ngn || o.total_ngn) + ' · ' + Amana.orderStatusLabel(o.status) + '</div>' +
         riderInfo +
         buyerLine +
         riderPickupBlock +
         shipBlock +
         rateBuyerBlock +
+        '<button type="button" class="tracking-toggle" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
+          '<span class="chev">▸</span><span class="toggle-label">View tracking details</span>' +
+        '</button>' +
+        Amana.timelineHTML(o) +
         '</div>' +
         '<span class="payout-pill ' + o.payout_status + '">' + payoutLabel(o.payout_status) + '</span>' +
         '</div>';
@@ -6241,11 +6473,12 @@ function handleSignOut(){
 
 // Wires the fixed bottom nav to the panels/tabs that already exist —
 // Home and Sell reuse switchTab (the same tab system the page already
-// had), Saved and Profile reuse the account-menu panels that already
-// existed inside the market tab, and Messages opens WhatsApp since
-// Amana doesn't have in-app messaging. This function doesn't introduce
-// any new page state, just gives existing features a persistent entry
-// point instead of only being reachable from inside the account dropdown.
+// had), Saved, Profile, and Messages all reuse the account-menu panels
+// that already existed inside the market tab (myMessagesSection is the
+// same in-app conversation list the "Messages" row inside Profile opens).
+// This function doesn't introduce any new page state, just gives existing
+// features a persistent entry point instead of only being reachable from
+// inside the account dropdown.
 function handleBottomNavClick(which){
   ['home','sellersearch','cart','sell','messages','profile'].forEach(function(name){
     var btn = document.getElementById('nav' + name.charAt(0).toUpperCase() + name.slice(1) + 'Btn');
@@ -6267,13 +6500,8 @@ function handleBottomNavClick(which){
     switchTab('market');
     toggleAccountHub();
   } else if(which === 'messages'){
-    window.open(document.getElementById('headerWhatsapp').href, '_blank', 'noopener');
-    // Messages doesn't correspond to a page state, so restore whichever
-    // tab was actually active instead of leaving the nav showing
-    // "Messages" as selected.
-    var wasSell = document.getElementById('panelSell').classList.contains('active');
-    document.getElementById(wasSell ? 'navSellBtn' : 'navHomeBtn').classList.add('active');
-    document.getElementById('navMessagesBtn').classList.remove('active');
+    switchTab('market');
+    toggleMyMessages();
   }
 }
 

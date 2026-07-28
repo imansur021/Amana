@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Leaflet: only mapping library on the buyer-facing side; free OSM tiles, no API key. Used solely for the live rider-tracking pin on 'shipped' orders. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
   /* ============ DESIGN TOKENS (matches main site) ============ */
   :root{
@@ -151,6 +153,15 @@
     padding:8px 12px; margin-top:8px;
   }
   .rider-ping-time{ color:var(--ink-soft); }
+
+  .rider-map{
+    height:180px; border-radius:8px; margin-top:8px; overflow:hidden;
+    border:1px solid var(--sand,#F3EEE3);
+  }
+  .rider-map-bike-icon{
+    font-size:22px; line-height:1; text-align:center;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
+  }
 
   /* Rider <-> buyer chat */
   .rider-chat-toggle{
@@ -375,6 +386,7 @@
 
 
 <script src="amana-shared.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* ================= config — match index.html ================= */
 var WHATSAPP_NUMBER = '2348060001731';
@@ -382,12 +394,11 @@ var WHATSAPP_NUMBER = '2348060001731';
 // Leave as '' to run the demo fallback (no real backend calls).
 var API_BASE = 'https://amana-backend-ln2p.onrender.com';
 
-var STAGES = [
-  { key:'pending',  label:'Placed',   mono:'1' },
-  { key:'ordered',  label:'Ordered',  mono:'2' },
-  { key:'shipped',  label:'Shipped',  mono:'3' },
-  { key:'arrived',  label:'Arrived',  mono:'4' }
-];
+// Order stages and rider-status copy now live in amana-shared.js (Amana.
+// ORDER_STAGES / RIDER_STATUS_LABELS / RIDER_STATUS_TIMELINE_LABELS) so
+// the seller dashboard and rider screen describe the exact same events
+// the same way — see that file for why.
+var STAGES = Amana.ORDER_STAGES;
 
 var session = { email:null, token:null };
 
@@ -775,111 +786,12 @@ function stampsHTML(status){
   return '<div class="tracker-wrap"><div class="tracker-line"></div><div class="tracker">' + stampsMarkup + '</div></div>';
 }
 
-var RIDER_STATUS_TIMELINE_LABELS = {
-  picked_up: { title:'Rider picked up the item', desc:'Your rider has collected the item from the seller and is preparing to head your way.' },
-  en_route:  { title:'Rider is on the way', desc:'Your order is out for delivery. Keep your phone nearby in case the rider needs to reach you.' },
-  delivered: { title:'Rider marked as delivered', desc:'The rider has marked this as delivered. Confirm arrival once you\'ve checked the item to release payment.' }
-};
-
-// Builds the expandable, timestamped event log for one order — same
-// underlying status/timestamp fields as stampsHTML above, just laid out
-// as a vertical history with a description per step instead of a
-// compact horizontal summary. Events are listed most-recent-first, like
-// a courier tracking page, and only include steps that have actually
-// happened (no "Arrived" row until arrived_at is actually set).
+// timelineHTML now lives in amana-shared.js (Amana.timelineHTML) so the
+// seller dashboard can build the exact same history — this page keeps
+// its own terser fmtDate for a compact list, so it's passed in rather
+// than letting the shared version use its default long-form date.
 function timelineHTML(order){
-  if(order.status === 'cancelled'){
-    return '<ul class="timeline" id="timeline-' + order.id + '">' +
-      '<li class="timeline-item cancelled-note-item">' +
-        '<div class="timeline-head"><span class="timeline-title">Order cancelled</span></div>' +
-        '<div class="timeline-desc">This order was cancelled. Message Amana on WhatsApp if you have questions.</div>' +
-      '</li>' +
-      '<li class="timeline-item done">' +
-        '<div class="timeline-head"><span class="timeline-title">Order placed</span>' +
-          (order.created_at ? '<span class="timeline-time">' + fmtDate(order.created_at) + '</span>' : '') + '</div>' +
-        '<div class="timeline-desc">Order confirmed, seller was notified to prepare it.</div>' +
-      '</li>' +
-    '</ul>';
-  }
-
-  var events = [];
-
-  // Delivered / arrived — the buyer's own confirmation, the most final step.
-  if(order.status === 'arrived'){
-    events.push({
-      done:true,
-      title:'Delivered',
-      time:order.arrived_at,
-      desc:'You confirmed this order arrived. Payment has been released to the seller.'
-    });
-  }
-
-  // Rider self-reported pings — finer-grained than the order status itself,
-  // so they slot in between "Shipped" and "Delivered" when present.
-  if(order.rider_status && RIDER_STATUS_TIMELINE_LABELS[order.rider_status]){
-    var rl = RIDER_STATUS_TIMELINE_LABELS[order.rider_status];
-    events.push({
-      done:true,
-      title:rl.title,
-      time:order.rider_status_updated_at,
-      desc:rl.desc + (order.rider_name ? ' Rider: ' + order.rider_name + (order.rider_phone ? ' · ' + order.rider_phone : '') + '.' : '')
-    });
-  }
-
-  // Shipped — seller handed the item to a rider.
-  if(order.shipped_at || order.status === 'shipped' || order.status === 'arrived'){
-    events.push({
-      done:true,
-      title:'Shipped',
-      time:order.shipped_at,
-      desc: order.delivery_zone
-        ? 'The seller handed this order to a rider for delivery to ' + Amana.deliveryZoneLabel(order.delivery_zone) + '.'
-        : 'The seller handed this order off for delivery.'
-    });
-  }
-
-  // Ordered / packed — seller confirmed and is preparing the item. Shown
-  // once the order has moved past pending, since that's the real signal
-  // the seller has acted on it.
-  if(order.status === 'ordered' || order.status === 'shipped' || order.status === 'arrived'){
-    events.push({
-      done:true,
-      title:'Order confirmed',
-      time:null,
-      desc:'The seller confirmed your order and is preparing the item.'
-    });
-  }
-
-  // Placed — always present, the one event every order has.
-  events.push({
-    done:true,
-    title:'Order placed',
-    time:order.created_at,
-    desc:'You placed this order and it was sent to the seller.'
-  });
-
-  // Mark whichever event corresponds to the order's current status as
-  // "current" rather than "done", so the log visually distinguishes
-  // "this already happened" from "this is where things stand right now".
-  var currentTitleByStatus = {
-    pending:'Order placed', ordered:'Order confirmed', shipped:'Shipped', arrived:'Delivered'
-  };
-  var currentTitle = currentTitleByStatus[order.status];
-  var markedCurrent = false;
-  events.forEach(function(e){
-    if(!markedCurrent && e.title === currentTitle){ e.current = true; e.done = false; markedCurrent = true; }
-  });
-
-  return '<ul class="timeline" id="timeline-' + order.id + '">' +
-    events.map(function(e){
-      var cls = 'timeline-item' + (e.current ? ' current' : (e.done ? ' done' : ''));
-      return '<li class="' + cls + '">' +
-        '<div class="timeline-head"><span class="timeline-title">' + e.title + '</span>' +
-          (e.time ? '<span class="timeline-time">' + fmtDate(e.time) + '</span>' : '') + '</div>' +
-        '<div class="timeline-desc">' + e.desc + '</div>' +
-      '</li>';
-    }).join('') +
-  '</ul>';
+  return Amana.timelineHTML(order, fmtDate, 'buyer');
 }
 
 function toggleTrackingTimeline(orderId, btnEl){
@@ -1075,6 +987,17 @@ async function handleSubmitReview(orderId, btnEl){
 
 function renderOrders(orders, isDemo){
   var listEl = document.getElementById('orderList');
+  // Every renderOrders() pass wipes and rebuilds orderList's innerHTML, which
+  // detaches any existing rider-map containers from the DOM — the Leaflet
+  // instances in riderMaps still reference those now-orphaned nodes, so
+  // drop them here rather than leaking a map per poll tick. Poll timers
+  // (riderMapPollTimers) are keyed by order id, not DOM node, so they're
+  // untouched and just lazily re-create the map on their next tick via
+  // refreshRiderMaps()/updateRiderMap() below.
+  Object.keys(riderMaps).forEach(function(orderId){
+    try{ riderMaps[orderId].map.remove(); }catch(e){}
+  });
+  riderMaps = {};
   listEl.innerHTML = '';
 
   if(isDemo){
@@ -1092,9 +1015,20 @@ function renderOrders(orders, isDemo){
       ? formatNGN(o.total_ngn)
       : '$' + o.price_usd + ' → ' + formatNGN(o.total_ngn);
     var sourceTag = isMarketplace ? '<span class="source-tag">Marketplace</span>' : '';
-    var confirmBtn = (!isDemo && o.status === 'shipped')
-      ? '<button class="btn btn-ochre confirm-arrival-btn" onclick="handleConfirmArrival(\'' + o.id + '\', this)">Confirm it arrived</button>'
-      : '';
+    // Once the buyer has confirmed arrival, if the rider hasn't tapped
+    // "delivered" yet on their own link, status is still 'shipped' — so
+    // the button-visibility check alone can't tell "not confirmed yet"
+    // apart from "confirmed, waiting on rider." buyer_arrival_confirmed_at
+    // (returned on every order row from GET /orders/mine/:email) is what
+    // distinguishes the two; without it the button would just reappear
+    // and let the buyer tap it again (blocked server-side with a 400, but
+    // confusing — looks like the first tap silently failed).
+    var confirmBtn = '';
+    if(!isDemo && o.status === 'shipped'){
+      confirmBtn = o.buyer_arrival_confirmed_at
+        ? '<div class="price" style="margin-top:2px;">Confirmed on your end — waiting for the rider to mark it delivered.</div>'
+        : '<button class="btn btn-ochre confirm-arrival-btn" onclick="handleConfirmArrival(\'' + o.id + '\', this)">Confirm it arrived</button>';
+    }
 
     // Dispute + review only apply to marketplace orders that have reached
     // 'arrived' — same trust checkpoint the backend gates both on. Once
@@ -1197,7 +1131,7 @@ function renderOrders(orders, isDemo){
       // buyer's confirmed arrival there's nothing left for this to add.
       var riderStatusLine = '';
       if(o.rider_status && o.status !== 'arrived'){
-        var RIDER_STATUS_LABELS = { picked_up: 'Rider has picked up the item', en_route: 'Rider is on the way', delivered: 'Rider marked this as delivered' };
+        var RIDER_STATUS_LABELS = Amana.RIDER_STATUS_LABELS;
         riderStatusLine =
           '<div class="rider-ping-note">' +
             (RIDER_STATUS_LABELS[o.rider_status] || o.rider_status) +
@@ -1207,6 +1141,10 @@ function renderOrders(orders, isDemo){
               : '') +
           '</div>';
       }
+
+      var riderMapBlock = (o.status === 'shipped')
+        ? '<div class="rider-map" id="riderMap-' + o.id + '" style="display:none;"></div>'
+        : '';
 
       // Chat with the rider — only offered once one's actually assigned
       // (no thread exists before then, same gate as the backend's
@@ -1234,6 +1172,7 @@ function renderOrders(orders, isDemo){
           riderLine +
         '</div>' +
         riderStatusLine +
+        riderMapBlock +
         chatBlock +
         codeLine;
     }
@@ -1261,6 +1200,122 @@ function renderOrders(orders, isDemo){
 
   scrollToDeepLinkedOrder();
   refreshAllChatUnreadDots();
+  if(!isDemo) refreshRiderMaps(orders);
+}
+
+/* ================= live rider-location map (buyer-facing) ================= */
+// A pin left over after the rider stops sharing (or the ping is just old)
+// is more confusing than no map at all, since rider_lat/rider_lng only get
+// cleared server-side on delivery — not if the rider closes rider.html or
+// loses signal mid-route. Anything older than this is treated as "not
+// currently sharing" and the map is hidden rather than shown stale.
+var RIDER_MAP_STALE_MINUTES = 5;
+// Faster than the ~20s full-order-list poll (POLL_INTERVAL_MS above) —
+// this hits the lightweight GET /:id/rider-location endpoint instead of
+// re-fetching every order, so only orders with a map on screen pay for
+// the faster cadence.
+var RIDER_MAP_POLL_MS = 9000;
+
+var riderMaps = {};            // orderId -> { map, marker }
+var riderMapPollTimers = {};   // orderId -> setInterval id
+
+function riderLocationIsFresh(updatedAt){
+  if(!updatedAt) return false;
+  var ageMs = Date.now() - new Date(updatedAt + 'Z').getTime();
+  return ageMs <= RIDER_MAP_STALE_MINUTES * 60000;
+}
+
+function updateRiderMap(orderId, lat, lng){
+  var container = document.getElementById('riderMap-' + orderId);
+  if(!container) return; // card no longer on screen (e.g. filtered/scrolled out on next render)
+  container.style.display = 'block';
+  var entry = riderMaps[orderId];
+  if(!entry){
+    var map = L.map(container, { attributionControl: true, zoomControl: false }).setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    var bikeIcon = L.divIcon({
+      className: 'rider-map-bike-icon',
+      html: '🏍️',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+    var marker = L.marker([lat, lng], { icon: bikeIcon }).addTo(map);
+    riderMaps[orderId] = { map: map, marker: marker };
+  }else{
+    entry.marker.setLatLng([lat, lng]);
+    entry.map.panTo([lat, lng]);
+  }
+}
+
+function hideRiderMap(orderId){
+  var container = document.getElementById('riderMap-' + orderId);
+  if(container) container.style.display = 'none';
+  var entry = riderMaps[orderId];
+  if(entry){
+    try{ entry.map.remove(); }catch(e){}
+    delete riderMaps[orderId];
+  }
+}
+
+function stopRiderMapPoll(orderId){
+  if(riderMapPollTimers[orderId]){
+    clearInterval(riderMapPollTimers[orderId]);
+    delete riderMapPollTimers[orderId];
+  }
+}
+
+async function pollRiderLocation(orderId){
+  if(!session.email || !session.token) return;
+  try{
+    var res = await fetch(API_BASE + '/orders/' + orderId + '/rider-location?email=' + encodeURIComponent(session.email), {
+      headers:{ 'Authorization':'Bearer ' + session.token }
+    });
+    if(!res.ok) return; // order no longer found/authorized — next refreshRiderMaps() pass will stop this poller
+    var data = await res.json();
+    if(data.riderLat && data.riderLng && riderLocationIsFresh(data.riderLocationUpdatedAt)){
+      updateRiderMap(orderId, data.riderLat, data.riderLng);
+    }else{
+      hideRiderMap(orderId);
+    }
+  }catch(err){
+    // silent — a missed ping just leaves the pin where it was until the next tick
+  }
+}
+
+// Called after every renderOrders() pass. Starts/stops the faster
+// per-order rider-location poll so only currently-'shipped' orders with a
+// map on screen pay the RIDER_MAP_POLL_MS cadence — everything else rides
+// the existing slower whole-list poll like before.
+function refreshRiderMaps(orders){
+  var shippedIds = {};
+  (orders || []).forEach(function(o){
+    if(o.status !== 'shipped') return;
+    shippedIds[o.id] = true;
+    if(o.rider_lat && o.rider_lng && riderLocationIsFresh(o.rider_location_updated_at)){
+      updateRiderMap(o.id, o.rider_lat, o.rider_lng);
+    }else{
+      hideRiderMap(o.id);
+    }
+    if(!riderMapPollTimers[o.id]){
+      riderMapPollTimers[o.id] = setInterval((function(orderId){
+        return function(){ pollRiderLocation(orderId); };
+      })(o.id), RIDER_MAP_POLL_MS);
+    }
+  });
+  // Stop/clean up anything no longer 'shipped' (delivered, cancelled, or
+  // just no longer present) since the last render.
+  Object.keys(riderMapPollTimers).forEach(function(orderId){
+    if(!shippedIds[orderId]) stopRiderMapPoll(orderId);
+  });
+  Object.keys(riderMaps).forEach(function(orderId){
+    if(!shippedIds[orderId]){
+      try{ riderMaps[orderId].map.remove(); }catch(e){}
+      delete riderMaps[orderId];
+    }
+  });
 }
 
 /* ================= rider <-> buyer chat ================= */

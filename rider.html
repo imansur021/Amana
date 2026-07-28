@@ -38,11 +38,17 @@
   button{ font-family:inherit; cursor:pointer; }
   .wrap{ max-width:480px; margin:0 auto; padding:0 20px 60px; }
   .site-header{
-    display:flex; align-items:center; justify-content:center;
-    padding:18px 20px; background:var(--indigo-950);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 20px; background:var(--indigo-950); gap:12px; flex-wrap:wrap;
   }
   .logo{ font-family:var(--font-display); font-weight:700; font-size:20px; color:var(--cream); }
   .logo em{ font-style:normal; color:#C97A45; }
+  .help-link{
+    display:inline-flex; align-items:center; gap:6px; color:#C9CEE0; text-decoration:none;
+    font-size:13px; font-weight:600; padding:8px 10px; border-radius:6px;
+    transition:color .12s ease, background .12s ease;
+  }
+  .help-link:hover{ color:var(--cream); background:rgba(255,255,255,.06); }
 
   .card{
     background:var(--cream); border:1px solid #E1D6BA; border-radius:12px;
@@ -51,6 +57,28 @@
   .item-name{ font-size:19px; font-weight:600; margin-bottom:6px; }
   .meta-row{ font-size:14px; color:var(--ink-soft); margin-bottom:4px; }
   .fee{ font-family:var(--font-mono); font-size:15px; margin-top:10px; color:var(--ochre-dark); font-weight:600; }
+
+  /* ---- compact order-stage strip (Placed → Ordered → Shipped →
+     Arrived) — built by Amana.orderStageStripHTML, same four stages the
+     buyer's tracking page shows, so the rider can see where the overall
+     order stands, not just their own pickup/en-route/delivered pings. ---- */
+  #orderStageStrip{ margin-top:14px; padding-top:14px; border-top:1px solid #E1D6BA; }
+  .ostrip-wrap{ position:relative; }
+  .ostrip{ display:flex; justify-content:space-between; position:relative; }
+  .ostrip::before{
+    content:''; position:absolute; left:6px; right:6px; top:5px; height:2px;
+    background-image:repeating-linear-gradient(to right, #C9BFA4 0 6px, transparent 6px 12px);
+  }
+  .ostrip-cancelled .ostrip::before{ background-image:repeating-linear-gradient(to right, var(--red) 0 6px, transparent 6px 12px); opacity:.6; }
+  .ostrip-item{ display:flex; flex-direction:column; align-items:center; gap:5px; position:relative; flex:1; }
+  .ostrip-dot{
+    width:12px; height:12px; border-radius:50%; background:var(--cream); border:2px solid #C9BFA4; flex-shrink:0;
+  }
+  .ostrip-item.done .ostrip-dot{ background:var(--ochre); border-color:var(--ochre); }
+  .ostrip-item.current .ostrip-dot{ border-color:var(--ochre); box-shadow:0 0 0 3px rgba(171,91,46,.18); }
+  .ostrip-label{ font-size:10.5px; color:var(--ink-soft); text-align:center; }
+  .ostrip-item.done .ostrip-label, .ostrip-item.current .ostrip-label{ color:var(--ink); font-weight:600; }
+  .ostrip-note{ font-size:12px; color:var(--red); margin-top:8px; text-align:center; font-weight:600; }
 
   .steps{ margin-top:28px; display:flex; flex-direction:column; gap:10px; }
   .step-btn{
@@ -68,6 +96,7 @@
     background:#F6E7E5; color:var(--red); border-radius:10px; padding:16px 18px;
     margin-top:24px; font-size:14.5px;
   }
+  .error-box a{ color:var(--red); font-weight:700; text-decoration:underline; }
   .loading{ text-align:center; padding:60px 0; color:var(--ink-soft); }
 
   /* Dashboard (list of all deliveries for this rider phone) */
@@ -79,6 +108,10 @@
   }
   .dash-card .item-name{ font-size:16px; margin-bottom:4px; }
   .dash-card .meta-row{ margin-bottom:2px; }
+  .dash-card .unread-dot{
+    display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red);
+    margin-left:7px; vertical-align:middle;
+  }
   .dash-badge{
     display:inline-block; font-size:11px; font-weight:600; text-transform:uppercase;
     letter-spacing:.03em; padding:3px 9px; border-radius:100px; margin-top:8px;
@@ -179,7 +212,10 @@
 </head>
 <body>
 
-<div class="site-header"><div class="logo">Amana<em>.</em></div></div>
+<div class="site-header">
+  <div class="logo">Amana<em>.</em></div>
+  <a class="help-link" id="headerHelpLink" href="#" target="_blank" rel="noopener">Need help? WhatsApp Amana</a>
+</div>
 
 <div class="wrap">
   <div id="loadingState" class="loading">Loading delivery…</div>
@@ -190,6 +226,7 @@
       <div class="meta-row" id="zoneLine"></div>
       <div class="meta-row" id="orderIdLine"></div>
       <div class="fee" id="feeLine"></div>
+      <div id="orderStageStrip"></div>
     </div>
 
     <div class="steps" id="stepsWrap"></div>
@@ -246,6 +283,16 @@
 <script>
   const API_BASE = window.API_BASE || 'https://amana-backend-ln2p.onrender.com';
 
+  // Same number and wa.me pattern app.html/index.html use for their own
+  // "contact Amana" links (their WHATSAPP_NUMBER/waLink) — this page just
+  // didn't have one before, even though a rider is just as likely to get
+  // stuck (bad link, wrong phone, a delivery question) as a buyer or
+  // seller and had no way to reach anyone from here.
+  const WHATSAPP_NUMBER = '2348060001731';
+  function waLink(text) {
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+  }
+
   // The link a rider gets looks like /rider.html?order=ord_xxx&phone=0801...
   // Both params are required — phone is checked against orders.rider_phone
   // server-side on every request, so this link only ever does anything for
@@ -254,11 +301,13 @@
   const orderId = params.get('order');
   const phone = params.get('phone');
 
-  const STEPS = [
-    { key: 'picked_up', label: 'Picked up item' },
-    { key: 'en_route', label: 'On the way' },
-    { key: 'delivered', label: 'Delivered' },
-  ];
+  document.getElementById('headerHelpLink').href = waLink(
+    'Hi Amana, I\'m a rider' + (orderId ? ' with a question about order ' + orderId : '') + '.'
+  );
+
+  // Now the shared source of truth (Amana.RIDER_STEPS in amana-shared.js)
+  // so the dashboard badge below and these step buttons can't drift apart.
+  const STEPS = Amana.RIDER_STEPS;
 
   const el = {
     loading: document.getElementById('loadingState'),
@@ -268,6 +317,7 @@
     zoneLine: document.getElementById('zoneLine'),
     orderIdLine: document.getElementById('orderIdLine'),
     feeLine: document.getElementById('feeLine'),
+    orderStageStrip: document.getElementById('orderStageStrip'),
     stepsWrap: document.getElementById('stepsWrap'),
     statusLine: document.getElementById('statusLine'),
     podBox: document.getElementById('podBox'),
@@ -299,7 +349,32 @@
     el.loading.style.display = 'none';
     el.content.style.display = 'none';
     el.error.style.display = 'block';
-    el.error.textContent = message;
+    // A dead-end error message ("link doesn't match", network hiccup,
+    // etc.) used to just leave the rider stuck with no next step — now
+    // it always offers a retry (network hiccups are common on the kind
+    // of connection a rider is on mid-delivery) and the same WhatsApp
+    // escape hatch the header link does, for anything a retry can't fix.
+    el.error.innerHTML =
+      '<div>' + escapeHtmlLite(message) + '</div>' +
+      '<div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap;">' +
+        '<a href="#" id="errorRetryLink">Try again</a>' +
+        '<a href="' + waLink('Hi Amana, my delivery link isn\'t working — ' + message) + '" target="_blank" rel="noopener">Message Amana on WhatsApp</a>' +
+      '</div>';
+    var retryLink = document.getElementById('errorRetryLink');
+    if (retryLink) {
+      retryLink.onclick = function (e) {
+        e.preventDefault();
+        el.error.style.display = 'none';
+        el.loading.style.display = 'block';
+        load();
+      };
+    }
+  }
+
+  function escapeHtmlLite(s) {
+    var d = document.createElement('div');
+    d.textContent = String(s == null ? '' : s);
+    return d.innerHTML;
   }
 
   function stepIndex(riderStatus) {
@@ -379,9 +454,21 @@
       if (typeof stopSharingLocation === 'function') stopSharingLocation();
     }
 
-    el.statusLine.textContent = order.riderStatusUpdatedAt
-      ? `Last updated ${new Date(order.riderStatusUpdatedAt.replace(' ', 'T') + 'Z').toLocaleString()}`
-      : 'Tap a step below as you go.';
+    // waitingOnSeller/waitingOnBuyer come back from PATCH /rider-status —
+    // set when this rider's tap landed but the other half of the joint
+    // gate (seller's handoff confirm, or buyer's arrival confirm) hasn't
+    // happened yet, so the order hasn't actually moved to shipped/arrived.
+    // Without this the rider sees "Last updated ..." and no signal that
+    // anything is still pending on the other side.
+    if (order.waitingOnSeller) {
+      el.statusLine.textContent = "Marked picked up — waiting for the seller to confirm the handoff too.";
+    } else if (order.waitingOnBuyer) {
+      el.statusLine.textContent = "Marked delivered — waiting for the buyer to confirm it arrived.";
+    } else {
+      el.statusLine.textContent = order.riderStatusUpdatedAt
+        ? `Last updated ${new Date(order.riderStatusUpdatedAt.replace(' ', 'T') + 'Z').toLocaleString()}`
+        : 'Tap a step below as you go.';
+    }
   }
 
   async function uploadPodPhoto(file) {
@@ -582,6 +669,8 @@
         riderStatus: data.order.riderStatus,
         riderStatusUpdatedAt: data.order.riderStatusUpdatedAt,
         riderPodPhotoUrl: data.order.riderPodPhotoUrl,
+        waitingOnSeller: data.order.waitingOnSeller,
+        waitingOnBuyer: data.order.waitingOnBuyer,
       };
       renderSteps(lastOrder);
     } catch (err) {
@@ -636,6 +725,11 @@
       const name = document.createElement('div');
       name.className = 'item-name';
       name.textContent = order.itemName;
+      const dot = document.createElement('span');
+      dot.className = 'unread-dot';
+      dot.id = 'dashUnreadDot-' + order.id;
+      dot.style.display = 'none';
+      name.appendChild(dot);
 
       const zone = document.createElement('div');
       zone.className = 'meta-row';
@@ -647,9 +741,11 @@
 
       const badge = document.createElement('span');
       badge.className = 'dash-badge ' + (order.active ? 'active' : 'delivered');
-      badge.textContent = order.riderStatus
-        ? order.riderStatus.replace('_', ' ')
-        : 'not started';
+      // Same short vocabulary as the step buttons on this rider's own
+      // single-order screen (Amana.RIDER_STEPS) — a small uppercase pill
+      // badge isn't the place for the buyer-facing full sentence.
+      var stepDef = Amana.RIDER_STEPS.find(function(s){ return s.key === order.riderStatus; });
+      badge.textContent = stepDef ? stepDef.label : 'not started';
 
       a.appendChild(name);
       a.appendChild(zone);
@@ -671,7 +767,24 @@
   // Dashboard mode: only ?phone=... given (no specific order) — show every
   // delivery assigned to this phone number, most recent first, each
   // linking through to the existing single-order ping page below.
-  async function loadDashboard() {
+  // Mirrors status.html's refreshAllChatUnreadDots — same per-order GET
+  // /order-messages/:orderId/unread-count endpoint, just phone-authed
+  // instead of session-authed. A rider juggling several deliveries had no
+  // way to tell which one had a new buyer message without opening each
+  // in turn; this lights up a dot on whichever one does.
+  function refreshDashboardChatDots(orders) {
+    orders.forEach(order => {
+      fetch(`${API_BASE}/order-messages/${order.id}/unread-count?phone=${encodeURIComponent(phone)}`)
+        .then(res => res.json())
+        .then(data => {
+          const dot = document.getElementById('dashUnreadDot-' + order.id);
+          if (dot) dot.style.display = (data.count > 0) ? 'inline-block' : 'none';
+        })
+        .catch(() => {});
+    });
+  }
+
+  async function loadDashboard(silent) {
     try {
       const res = await fetch(`${API_BASE}/orders/rider-deliveries?phone=${encodeURIComponent(phone)}`);
       const data = await res.json();
@@ -679,13 +792,40 @@
 
       renderDashboard(data.orders);
       renderEarnings(data.earnings);
+      refreshDashboardChatDots(data.orders);
 
       el.loading.style.display = 'none';
       el2.dashContent.style.display = 'block';
     } catch (err) {
-      showError(err.message);
+      // A background poll failing shouldn't blank out an already-loaded
+      // dashboard with an error screen — just skip this cycle and try
+      // again next tick. Only the initial load surfaces the error.
+      if (!silent) showError(err.message);
     }
   }
+
+  // Keep the rider's dashboard in sync the same way status.html keeps a
+  // buyer's order list in sync: a new order can get assigned to this
+  // rider, or a seller can mark something handed over, without the rider
+  // having done anything on this screen — so it polls rather than only
+  // ever showing what was true at page load. Paused while the tab is in
+  // the background, same reasoning as status.html's version.
+  let dashPollTimer = null;
+  const DASH_POLL_INTERVAL_MS = 20000;
+
+  function startDashPolling() {
+    stopDashPolling();
+    dashPollTimer = setInterval(() => loadDashboard(true), DASH_POLL_INTERVAL_MS);
+  }
+  function stopDashPolling() {
+    if (dashPollTimer) { clearInterval(dashPollTimer); dashPollTimer = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!orderId) { // only the dashboard view polls this way
+      if (document.hidden) stopDashPolling();
+      else { loadDashboard(true); startDashPolling(); }
+    }
+  });
 
   // Single-order mode: ?order=...&phone=... — the original per-delivery
   // ping page, unchanged.
@@ -702,6 +842,7 @@
       el.zoneLine.textContent = order.deliveryZone ? Amana.deliveryZoneLabel(order.deliveryZone) : 'Delivery';
       el.orderIdLine.textContent = 'Order ' + order.id;
       el.feeLine.textContent = order.deliveryFeeNgn ? 'Delivery fee: ₦' + Number(order.deliveryFeeNgn).toLocaleString() : '';
+      el.orderStageStrip.innerHTML = Amana.orderStageStripHTML(order.status);
 
       renderSteps(order);
 
@@ -724,7 +865,7 @@
     if (orderId) {
       loadOrder();
     } else {
-      loadDashboard();
+      loadDashboard().then(startDashPolling);
     }
   }
 

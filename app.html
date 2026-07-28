@@ -164,6 +164,43 @@
   .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
   @media (max-width:800px){ .steps{ grid-template-columns:repeat(2,1fr); } }
   @media (max-width:480px){ .steps{ grid-template-columns:1fr; } }
+
+  /* ---- seller order timeline (matches status.html's buyer-facing
+     tracking timeline exactly — same markup from Amana.timelineHTML,
+     same classes, same look — so a seller expanding "view tracking
+     details" here sees the identical history the buyer sees on their
+     own tracking page for the same order) ---- */
+  .tracking-toggle{
+    background:none; border:none; color:var(--ochre-dark); font-size:13px; font-weight:600;
+    padding:8px 0 0; cursor:pointer; display:flex; align-items:center; gap:5px;
+  }
+  .tracking-toggle:hover{ color:var(--ochre); }
+  .tracking-toggle .chev{ transition:transform .15s ease; font-size:11px; }
+  .tracking-toggle.open .chev{ transform:rotate(90deg); }
+  .timeline{ list-style:none; margin:12px 0 0; padding:0 0 0 4px; display:none; }
+  .timeline.open{ display:block; }
+  .timeline-item{ position:relative; padding:0 0 18px 26px; }
+  .timeline-item:last-child{ padding-bottom:2px; }
+  .timeline-item::before{
+    content:''; position:absolute; left:0; top:3px; width:11px; height:11px; border-radius:50%;
+    background:var(--cream); border:2px solid #C9BFA4; box-sizing:border-box;
+  }
+  .timeline-item::after{
+    content:''; position:absolute; left:5px; top:14px; bottom:0; width:1px; background:#D9CBA5;
+  }
+  .timeline-item:last-child::after{ display:none; }
+  .timeline-item.done::before{ background:var(--ochre); border-color:var(--ochre); }
+  .timeline-item.current::before{
+    background:var(--cream); border-color:var(--ochre); box-shadow:0 0 0 3px rgba(171,91,46,.18);
+  }
+  .timeline-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:3px; }
+  .timeline-title{ font-size:13.5px; font-weight:600; color:var(--ink-soft); }
+  .timeline-item.done .timeline-title, .timeline-item.current .timeline-title{ color:var(--ink); }
+  .timeline-time{ font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); }
+  .timeline-desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+  .timeline-item.cancelled-note-item::before{ background:var(--red); border-color:var(--red); }
+  .timeline-item.cancelled-note-item .timeline-title{ color:var(--red); }
+
   .step{
     background:var(--cream); border:1px solid #E1D6BA; border-radius:12px; padding:22px 20px;
     transition:box-shadow .15s ease, transform .15s ease;
@@ -743,7 +780,7 @@
           <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line);">
             <h3 style="font-size:14px; margin-bottom:4px;">Ask Amana</h3>
             <p class="section-sub" style="margin:0 0 12px; max-width:none; font-size:13px;">Questions about an order, delivery, or anything else — message us directly.</p>
-            <a class="btn btn-ochre" id="profileWhatsapp" href="#" target="_blank" rel="noopener" style="display:inline-flex;">Message on WhatsApp</a>
+            <a class="btn btn-ochre" id="profileWhatsapp" href="#" target="_blank" rel="noopener" style="display:inline-flex;">Chat with us on WhatsApp</a>
           </div>
         </div>
         <div class="my-listings" id="buyerProfileSection" style="display:none;">
@@ -809,7 +846,7 @@
               </select>
             </div>
             <div class="field" id="sellSubcategoryField" style="display:none;"><label for="sellSubcategory">Subcategory <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></label>
-              <select id="sellSubcategory">
+              <select id="sellSubcategory" onchange="applyItemDetailSchema()">
                 <option value="">No specific subcategory</option>
               </select>
             </div>
@@ -829,16 +866,17 @@
               <p style="font-size:12px; color:var(--ink-soft); margin-top:6px;">Take or choose photos of the actual item — up to 8MB each. The first photo is what buyers see on the marketplace grid.</p>
             </div>
             <div class="field">
-              <label>Colors <span style="font-weight:normal; color:var(--ink-soft);">(optional)</span></label>
-              <p style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">If this item comes in more than one color, add each one with its own photo so buyers know exactly what they're getting before they buy.</p>
+              <label><span id="sellVariantsLabel">Colors</span> <span style="font-weight:normal; color:var(--ink-soft);">(optional)</span></label>
+              <p id="sellVariantsHint" style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">If this item comes in more than one color, add each one with its own photo so buyers know exactly what they're getting before they buy.</p>
               <div id="sellVariantsList"></div>
-              <button type="button" class="add-photo-link" onclick="addSellVariant()">+ Add a color</button>
+              <button type="button" class="add-photo-link" onclick="addSellVariant()" id="sellVariantsAddBtn">+ Add a color</button>
             </div>
             <div class="field">
               <label>Item details <span style="font-weight:normal; color:var(--ink-soft);">(optional)</span></label>
               <p style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">Add whatever a buyer would ask about this specific item — flavor and serving size for a cake, storage and battery health for a phone, fabric for clothing, whatever's relevant. These show right on your listing.</p>
               <div id="sellAttributesList"></div>
               <button type="button" class="add-photo-link" onclick="addSellAttribute()">+ Add a detail</button>
+              <button type="button" class="add-photo-link" id="sellAddSuggestedBtn" style="display:none; margin-left:12px;" onclick="addMissingSuggestedAttributes()">+ Add suggested fields for this category</button>
             </div>
             <div id="sellStep1Error"></div>
             <button type="button" class="btn btn-ochre" style="width:100%; justify-content:center; margin-top:6px;" onclick="goToSellStep(2)">Continue →</button>
@@ -1076,9 +1114,12 @@ async function refreshSellTabGate(){
     gateHeading.textContent = 'Become a seller';
     gateSub.textContent = 'Enter your email to start your seller application, or continue where you left off.';
     gateBody.innerHTML =
+      '<div id="sellGateGoogleDiv" style="display:flex; justify-content:center;"></div>' +
+      GOOGLE_DIVIDER_HTML +
       '<div class="field"><label for="sellGateEmail">Your email address</label><input type="email" id="sellGateEmail" placeholder="you@example.com"></div>' +
       '<div id="sellGateEmailError"></div>' +
       '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="handleSellGateEmailContinue()">Continue</button>';
+    renderGoogleSignInButton('sellGateGoogleDiv', handleGoogleCredentialForSellGate);
     return;
   }
 
@@ -1175,6 +1216,31 @@ async function handleSellGateVerify(){
     refreshSellTabGate();
   }catch(err){
     errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+  }
+}
+
+// Lets a seller skip the OTP round-trip entirely by signing in with the
+// same Google account flow buyers already use at checkout. Same backend
+// endpoint (/auth/google), same session-token shape as verify-otp, so
+// refreshSellTabGate() below can't tell the difference between "verified
+// by code" and "signed in with Google" — it just needs sellSession.email
+// + sellSession.sessionToken populated.
+async function handleGoogleCredentialForSellGate(response){
+  var gateBody = document.getElementById('sellGateBody');
+  gateBody.insertAdjacentHTML('beforeend', '<p style="font-size:13px; color:var(--ink-soft); margin-top:10px;">Signing you in with Google…</p>');
+  try{
+    var res = await fetch(API_BASE + '/auth/google', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ credential: response.credential })
+    });
+    var data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Could not sign in with Google.'); }
+    sellSession.email = data.email; Amana.rememberLastEmail('seller', data.email);
+    sellSession.sessionToken = data.token;
+    Amana.saveSessionToken(data.email, data.token);
+    refreshSellTabGate();
+  }catch(err){
+    gateBody.insertAdjacentHTML('beforeend', '<p class="inline-error">' + friendlyError(err) + '</p>');
   }
 }
 
@@ -1425,12 +1491,12 @@ function escapeHtml(str){
   return d.innerHTML;
 }
 
-function openMarketOrder(listingId){
+function openMarketOrder(listingId, variantColor){
   if(!API_BASE){
     alert('Marketplace purchases need the real backend connected.');
     return;
   }
-  currentOrder = { marketplace:true, listingId:listingId, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
+  currentOrder = { marketplace:true, listingId:listingId, variantColor: variantColor || null, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
   document.getElementById('orderOverlay').classList.add('open');
 
   // If this browser already has a live buyer session (from browsing,
@@ -1808,7 +1874,7 @@ async function finalizeMarketOrder(){
     var orderRes = await fetch(API_BASE + '/orders/marketplace', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-      body: JSON.stringify({ email: currentOrder.email, listingId: currentOrder.listingId })
+      body: JSON.stringify({ email: currentOrder.email, listingId: currentOrder.listingId, variantColor: currentOrder.variantColor || null })
     });
     if(orderRes.status === 401 || orderRes.status === 403){
       Amana.clearSessionToken(currentOrder.email);
@@ -1864,7 +1930,7 @@ async function finalizeCartOrder(){
   var orderRes = await fetch(API_BASE + '/orders/marketplace/cart', {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-    body: JSON.stringify({ email: currentOrder.email, listingIds: currentOrder.listingIds })
+    body: JSON.stringify({ email: currentOrder.email, listingIds: currentOrder.listingIds, variantColors: currentOrder.variantColors || {} })
   });
   var orderData = await orderRes.json();
   if(!orderRes.ok){ throw new Error(orderData.error || 'Could not complete the purchase.'); }
@@ -2260,29 +2326,48 @@ var CART_STORAGE_KEY = 'amana_cart';
 var CART_SELECTED_KEY = 'amana_cart_selected';
 var marketListingCache = {};
 
-// Cart is stored as { listingId: qty }. Older versions of this page stored
-// a flat array of ids (qty always 1, no duplicates) — readCart() migrates
-// that shape transparently the first time it's read so nobody's existing
-// cart appears to empty out after this update.
+// Cart is stored as { listingId: { qty, color } }. Two older shapes get
+// migrated transparently the first time they're read, so nobody's
+// existing cart appears to empty out after either update:
+//   - a flat array of ids (oldest — qty always 1, no duplicates, no color)
+//   - { listingId: qty } (pre-variants — a bare number, no color)
+// color is null for any entry that predates this migration or whose
+// listing has no variants; checkout re-validates against the listing
+// server-side regardless (see resolveVariantColor), so a stale/missing
+// color here can never cause a mis-ship, only a "please pick a color"
+// prompt.
 function readCart(){
   try{
     var raw = window.localStorage.getItem(CART_STORAGE_KEY);
     var parsed = raw ? JSON.parse(raw) : {};
     if(Array.isArray(parsed)){
-      var migrated = {};
-      parsed.forEach(function(id){ migrated[id] = (migrated[id] || 0) + 1; });
-      return migrated;
+      var migratedFromArray = {};
+      parsed.forEach(function(id){
+        if(!migratedFromArray[id]) migratedFromArray[id] = { qty: 0, color: null };
+        migratedFromArray[id].qty += 1;
+      });
+      return migratedFromArray;
     }
-    return (parsed && typeof parsed === 'object') ? parsed : {};
+    if(parsed && typeof parsed === 'object'){
+      var normalized = {};
+      Object.keys(parsed).forEach(function(id){
+        var entry = parsed[id];
+        normalized[id] = (typeof entry === 'number')
+          ? { qty: entry, color: null }
+          : { qty: (entry && entry.qty) || 1, color: (entry && entry.color) || null };
+      });
+      return normalized;
+    }
+    return {};
   }catch(e){ return {}; }
 }
-function writeCart(qtyMap){
-  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(qtyMap));
+function writeCart(cartMap){
+  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartMap));
   updateCartBadge();
 }
 function cartItemCount(){
   var map = readCart();
-  return Object.keys(map).reduce(function(sum, id){ return sum + map[id]; }, 0);
+  return Object.keys(map).reduce(function(sum, id){ return sum + map[id].qty; }, 0);
 }
 function isInCart(listingId){ return !!readCart()[listingId]; }
 
@@ -2311,12 +2396,12 @@ function updateCartBadge(){
   }
 }
 
-function toggleCartItem(listingId, btnEl){
+function toggleCartItem(listingId, btnEl, variantColor){
   var map = readCart();
   if(map[listingId]){
     delete map[listingId];
   }else{
-    map[listingId] = 1;
+    map[listingId] = { qty: 1, color: variantColor || null };
   }
   writeCart(map);
   if(btnEl){
@@ -2367,9 +2452,9 @@ function removeFromCartAndRender(listingId){
 function changeCartQty(listingId, delta){
   var map = readCart();
   if(!map[listingId]) return;
-  var next = map[listingId] + delta;
+  var next = map[listingId].qty + delta;
   if(next < 1) return;
-  map[listingId] = next;
+  map[listingId].qty = next;
   writeCart(map);
   renderCart();
 }
@@ -2393,8 +2478,8 @@ function toggleCartSelectAll(){
 }
 
 function renderCart(){
-  var qtyMap = readCart();
-  var ids = Object.keys(qtyMap);
+  var cartMap = readCart();
+  var ids = Object.keys(cartMap);
   var listEl = document.getElementById('cartList');
   if(!ids.length){
     writeCartSelection([]);
@@ -2419,6 +2504,7 @@ function renderCart(){
   var grandTotal = 0;
   var selectedCount = 0;
   var anyMissingFromCache = false;
+  var anyMissingColor = false;
 
   ids.forEach(function(id){
     var l = marketListingCache[id];
@@ -2443,10 +2529,34 @@ function renderCart(){
     var groupSelectedSubtotal = 0;
 
     var rows = group.items.map(function(l){
-      var qty = qtyMap[l.id] || 1;
+      var entry = cartMap[l.id] || { qty: 1, color: null };
+      var qty = entry.qty;
       var isSelected = sel.indexOf(l.id) !== -1;
       var lineTotal = l.price_ngn * qty;
       if(isSelected){ groupSelectedSubtotal += lineTotal; selectedCount += qty; }
+
+      var variants = Array.isArray(l.variants) ? l.variants : [];
+      var colorMissing = isSelected && variants.length && !entry.color;
+      if(colorMissing) anyMissingColor = true;
+      // Plain <select> rather than swatches here — the cart is a dense
+      // list of possibly-many items, not a single item's focused detail
+      // view, so a compact dropdown fits the row better than 44px tap
+      // targets per color. Selecting always re-renders the whole cart
+      // (via onchange, not a lighter partial update) since a color change
+      // can flip colorMissing/anyMissingColor and the checkout button's
+      // disabled state needs to reflect that immediately.
+      var colorPickerHtml = variants.length
+        ? '<div style="margin-top:6px;">' +
+            '<select onchange="setCartItemColor(\'' + l.id + '\', this.value)" style="font-size:12.5px; padding:4px 6px; border-radius:6px; border:1px solid ' + (colorMissing ? 'var(--red,#a23b3b)' : '#D8D2C2') + ';">' +
+              '<option value="">Choose a color…</option>' +
+              variants.map(function(v){
+                return '<option value="' + escapeHtml(v.color) + '" ' + (entry.color === v.color ? 'selected' : '') + '>' + escapeHtml(v.color) + '</option>';
+              }).join('') +
+            '</select>' +
+            (colorMissing ? '<div style="font-size:11px; color:var(--red,#a23b3b); margin-top:2px;">Pick a color to include this item.</div>' : '') +
+          '</div>'
+        : '';
+
       return '<div class="cart-item-row">' +
         '<input type="checkbox" class="cart-checkbox" ' + (isSelected ? 'checked' : '') + ' onchange="toggleCartSelected(\'' + l.id + '\')">' +
         '<div class="cart-item-main">' +
@@ -2454,6 +2564,7 @@ function renderCart(){
             '<span class="cart-item-name">' + escapeHtml(l.item_name) + '</span>' +
             '<span class="cart-item-price">' + formatNGN(lineTotal) + '</span>' +
           '</div>' +
+          colorPickerHtml +
           '<div class="cart-item-bottom">' +
             '<button type="button" class="cart-item-remove" onclick="removeFromCartAndRender(\'' + l.id + '\')">Remove</button>' +
             '<span class="qty-stepper">' +
@@ -2481,7 +2592,7 @@ function renderCart(){
 
   html += '<div class="cart-checkout-bar">';
   html += '<div class="cart-total-row"><span>Total</span><span>' + formatNGN(grandTotal) + '</span></div>';
-  html += '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="startCartCheckout()" id="cartCheckoutBtn" ' + (selectedCount ? '' : 'disabled') + '>Checkout (' + selectedCount + ')</button>';
+  html += '<button class="btn btn-ochre" style="width:100%; justify-content:center;" onclick="startCartCheckout()" id="cartCheckoutBtn" ' + ((selectedCount && !anyMissingColor) ? '' : 'disabled') + '>Checkout (' + selectedCount + ')</button>';
   html += '</div>';
 
   if(anyMissingFromCache){
@@ -2489,6 +2600,18 @@ function renderCart(){
   }
 
   listEl.innerHTML = html;
+}
+
+// Called from the cart row's color <select>. Stores the choice on that
+// cart entry and re-renders, same as any other cart mutation here — see
+// renderCart's colorMissing/anyMissingColor logic for how this feeds back
+// into the checkout button's enabled state.
+function setCartItemColor(listingId, color){
+  var map = readCart();
+  if(!map[listingId]) return;
+  map[listingId].color = color || null;
+  writeCart(map);
+  renderCart();
 }
 
 // Reuses the exact same email → OTP/password → profile flow as "Buy this"
@@ -2502,13 +2625,30 @@ function renderCart(){
 // with no separate quantity field — repeating the id has the same effect
 // as the buyer checking out that item twice in one cart.
 function startCartCheckout(){
-  var qtyMap = readCart();
+  var cartMap = readCart();
   var sel = readCartSelection();
-  var selectedIds = (sel || Object.keys(qtyMap)).filter(function(id){ return qtyMap[id]; });
+  var selectedIds = (sel || Object.keys(cartMap)).filter(function(id){ return cartMap[id]; });
   if(!selectedIds.length) return;
+
+  // Defense in depth — renderCart already disables the Checkout button
+  // while any selected item with variants has no color chosen, but this
+  // re-checks directly in case startCartCheckout is ever reached another
+  // way. Same rule as requireVariantColorIfNeeded on the detail page,
+  // just applied across every selected cart line instead of one item.
+  var missingColorItem = selectedIds
+    .map(function(id){ return marketListingCache[id]; })
+    .find(function(l){ return l && Array.isArray(l.variants) && l.variants.length && !cartMap[l.id].color; });
+  if(missingColorItem){
+    alert('Please choose a color for "' + missingColorItem.item_name + '" before checking out.');
+    return;
+  }
+
   var expandedIds = [];
+  var variantColors = {};
   selectedIds.forEach(function(id){
-    var qty = qtyMap[id] || 1;
+    var entry = cartMap[id];
+    var qty = entry.qty || 1;
+    if(entry.color) variantColors[id] = entry.color;
     for(var i = 0; i < qty; i++){ expandedIds.push(id); }
   });
   if(!API_BASE){
@@ -2516,10 +2656,10 @@ function startCartCheckout(){
     return;
   }
   if(expandedIds.length === 1){
-    openMarketOrder(expandedIds[0]);
+    openMarketOrder(expandedIds[0], variantColors[expandedIds[0]]);
     return;
   }
-  currentOrder = { marketplace:true, cart:true, listingIds:expandedIds, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
+  currentOrder = { marketplace:true, cart:true, listingIds:expandedIds, variantColors:variantColors, email:null, customer:null, tempCode:null, sessionToken:null, otpPurpose:'signup' };
   document.getElementById('orderOverlay').classList.add('open');
   document.getElementById('modalBody').innerHTML =
     '<h3>Buy these ' + expandedIds.length + ' items</h3>' +
@@ -3231,8 +3371,14 @@ async function loadSavedItems(){
         '<div class="price">' + categoryLabel(l.category) + ' · ' + formatNGN(l.price_ngn) + priceDropBadge + '</div>' +
         (l.seller_email ? '<button type="button" class="small-link" style="margin-top:4px; display:inline-block;" onclick="viewSellerProfile(\'' + l.seller_email + '\')">View seller →</button>' : '') +
         '</div>' +
-        '<button class="btn btn-ink" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
-        '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="margin-left:6px;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
+        // Routed through the listing detail view (not a direct
+        // openMarketOrder/toggleCartItem call) — this card has no color
+        // swatches of its own, and a listing with variants needs one
+        // picked before either action can proceed (see
+        // requireVariantColorIfNeeded). The detail view is the one place
+        // that flow lives, so send the buyer there instead of duplicating
+        // swatch UI onto every card that can trigger a purchase.
+        '<button class="btn btn-ink" onclick="openListingDetail(\'' + l.id + '\')">View to buy</button>' +
         '</div>';
     }).join('');
   }catch(err){
@@ -3803,6 +3949,12 @@ function logListingView(listingId){
   fetch(API_BASE + '/events/view', { method:'POST', headers:headers, body: JSON.stringify({ listingId: listingId }) }).catch(function(){});
 }
 
+// Per-listing selected color for whatever's currently open in the detail
+// view. Reset every time openListingDetail runs (including re-opening the
+// same listing) so a stale selection from a previous item can never leak
+// into "Buy this"/"Add to cart" for a different one.
+var selectedVariantColor = null;
+
 function openListingDetail(listingId){
   var l = marketListingCache[listingId];
   logListingView(listingId);
@@ -3811,6 +3963,7 @@ function openListingDetail(listingId){
   var contentEl = document.getElementById('listingDetailContent');
   var footerEl = document.getElementById('listingDetailFooter');
   section.style.display = 'block';
+  selectedVariantColor = null;
   if(!l){
     contentEl.innerHTML = '<p class="inline-error">Couldn\'t find that listing — it may have been removed.</p>';
     footerEl.innerHTML = '';
@@ -3852,6 +4005,32 @@ function openListingDetail(listingId){
     ? '★' + s.avg_rating.toFixed(1) + (s.rating_count ? ' (' + s.rating_count + ' review' + (s.rating_count === 1 ? '' : 's') + ')' : '')
     : 'No reviews yet';
 
+  // Color variants: each is { color, photos: [{url}, ...] }. Same price
+  // across colors (see resolveVariantColor server-side), so this is purely
+  // "which color" — no price math here. First variant's first photo is
+  // used as the swatch thumbnail; a variant with no photo (shouldn't
+  // happen — sellers can't submit one, see collectVariants) falls back to
+  // the base listing's first photo so a swatch never renders empty.
+  var variants = Array.isArray(l.variants) ? l.variants : [];
+  var swatchesHtml = variants.length
+    ? '<div class="variant-swatch-row" style="margin:2px 0 14px;">' +
+        '<div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:8px;">Color' + (selectedVariantColor ? ': ' + escapeHtml(selectedVariantColor) : '') + '</div>' +
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          variants.map(function(v){
+            var thumb = (v.photos && v.photos[0] && v.photos[0].url) || photos[0] || '';
+            var isSelected = selectedVariantColor === v.color;
+            return '<button type="button" class="variant-swatch-btn" data-color="' + escapeHtml(v.color) + '" ' +
+              'onclick="selectVariantColor(\'' + l.id + '\', this.dataset.color)" ' +
+              'aria-label="' + escapeHtml(v.color) + '" title="' + escapeHtml(v.color) + '" ' +
+              'style="width:44px; height:44px; border-radius:10px; padding:0; overflow:hidden; cursor:pointer; ' +
+              'border:2px solid ' + (isSelected ? 'var(--ink)' : 'transparent') + '; background:var(--sand,#F3EEE3);">' +
+              (thumb ? '<img src="' + thumb + '" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">' : '') +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
   contentEl.innerHTML =
     galleryHtml +
     thumbsHtml +
@@ -3861,6 +4040,7 @@ function openListingDetail(listingId){
     attributesTableHtml(l.attributes) +
     (!l.always_in_stock && l.stock_qty > 0 && l.stock_qty <= 3 ? '<div class="stock-hint">Only ' + l.stock_qty + ' left</div>' : '') +
     '<div class="listing-detail-price">' + formatNGN(l.price_ngn) + '</div>' +
+    swatchesHtml +
     (s.display_name
       ? '<div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">' +
           Amana.sellerChipHtml(s) +
@@ -3877,12 +4057,85 @@ function openListingDetail(listingId){
       '<button type="button" class="footer-icon-btn" onclick="toggleCart()" aria-label="View cart">&#128722;' +
         (cartCount ? '<span class="footer-icon-badge">' + cartCount + '</span>' : '') +
       '</button>' +
-      '<button class="btn btn-ink" style="flex:1; justify-content:center;" onclick="openMarketOrder(\'' + l.id + '\')">Buy this</button>' +
+      '<button class="btn btn-ink" style="flex:1; justify-content:center;" onclick="handleBuyThisClick(\'' + l.id + '\')">Buy this</button>' +
     '</div>' +
     '<div style="display:flex; gap:8px;">' +
       '<button class="btn btn-ghost" style="flex:1; justify-content:center;" onclick="openMakeOffer(\'' + l.id + '\')">Make an offer</button>' +
-      '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="toggleCartItem(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
+      '<button class="btn' + (inCart ? ' btn-ink' : '') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="handleAddToCartClick(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
     '</div>';
+}
+
+// Updates the in-memory selection and re-renders just the swatch row +
+// swaps the gallery to that color's photos, if it has any — cheaper than
+// re-running openListingDetail (which would also reset scroll position
+// and re-log a listing view for what's still the same view).
+function selectVariantColor(listingId, color){
+  selectedVariantColor = color;
+  var l = marketListingCache[listingId];
+  if(!l) return;
+  var variants = Array.isArray(l.variants) ? l.variants : [];
+  var v = variants.find(function(x){ return x.color === color; });
+
+  // Swap gallery to this variant's photos if it has any — falls back to
+  // leaving the base gallery alone (rather than clearing it) if this
+  // variant somehow has no photos, since collectVariants on the seller
+  // side already guarantees at least one, but defends against odd older
+  // data regardless.
+  var track = document.getElementById('galleryTrack');
+  if(track && v && v.photos && v.photos.length){
+    var urls = v.photos.map(function(p){ return p.url; });
+    track.innerHTML = urls.map(function(url){
+      return '<div class="gallery-slide"><img src="' + url + '" alt="" loading="lazy" ' +
+        'onerror="this.closest(&#39;.gallery-slide&#39;).innerHTML=&#39;' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '&#39;"></div>';
+    }).join('');
+    var hero = document.getElementById('galleryHero');
+    if(hero) hero.scrollLeft = 0;
+    var counter = document.getElementById('galleryCounter');
+    if(counter) counter.textContent = '1 / ' + urls.length;
+    initGallerySwipe(urls.length);
+  }
+
+  document.querySelectorAll('.variant-swatch-btn').forEach(function(btn){
+    btn.style.borderColor = (btn.dataset.color === color) ? 'var(--ink)' : 'transparent';
+  });
+  var label = document.querySelector('.variant-swatch-row > div');
+  if(label) label.textContent = 'Color: ' + color;
+}
+
+// Gate in front of openMarketOrder/toggleCartItem: a listing with color
+// variants requires a selection before either action proceeds — this is
+// the client-side half of the "required if variants exist" rule; the
+// server enforces the same thing independently (see resolveVariantColor
+// in routes/orders.js), so this is purely a friendlier failure than a
+// 400 coming back after tapping "Buy this".
+function requireVariantColorIfNeeded(listingId){
+  var l = marketListingCache[listingId];
+  var variants = (l && Array.isArray(l.variants)) ? l.variants : [];
+  if(!variants.length) return true;
+  if(selectedVariantColor) return true;
+  var row = document.querySelector('.variant-swatch-row');
+  if(row){
+    row.style.animation = 'none';
+    row.offsetHeight; // force reflow so the shake can restart on repeated taps
+    row.style.animation = 'shake .3s';
+    row.style.outline = '2px solid var(--red, #a23b3b)';
+    row.style.outlineOffset = '4px';
+    row.style.borderRadius = '8px';
+  }
+  return false;
+}
+
+function handleBuyThisClick(listingId){
+  if(!requireVariantColorIfNeeded(listingId)) return;
+  openMarketOrder(listingId, selectedVariantColor);
+}
+
+function handleAddToCartClick(listingId, btnEl){
+  // Removing from cart never needs a color, only adding does.
+  if(!isInCart(listingId)){
+    if(!requireVariantColorIfNeeded(listingId)) return;
+  }
+  toggleCartItem(listingId, btnEl, selectedVariantColor);
 }
 
 // Wires touch/mouse drag-to-swipe on the listing detail's gallery-hero,
@@ -4022,25 +4275,46 @@ var variantPhotoSeq = 0;
 var sellAttributes = [];
 var sellAttributeSeq = 0;
 var MAX_SELL_ATTRIBUTES = 15;
+// Set once the seller adds, edits, or removes a detail row by hand — after
+// that, changing category/subcategory stops re-seeding the list (see
+// applyItemDetailSchema above), so we never overwrite something they
+// already filled in.
+var sellAttributesUserEdited = false;
+// Current variant-axis label ("Color", "Flavor", "Shade", ...), set by
+// applyItemDetailSchema() and read by renderSellVariants().
+var sellVariantLabel = 'Color';
 
 function addSellAttribute(){
   if(sellAttributes.length >= MAX_SELL_ATTRIBUTES) return;
+  sellAttributesUserEdited = true;
   sellAttributeSeq++;
-  sellAttributes.push({ localId: sellAttributeSeq, label: '', value: '' });
+  sellAttributes.push({ localId: sellAttributeSeq, label: '', value: '', placeholder: '', suggested: false });
   renderSellAttributes();
 }
 
 function removeSellAttribute(localId){
+  sellAttributesUserEdited = true;
   sellAttributes = sellAttributes.filter(function(a){ return a.localId !== localId; });
   renderSellAttributes();
 }
 
 function updateSellAttributeLabel(localId, value){
+  sellAttributesUserEdited = true;
   var a = sellAttributes.find(function(x){ return x.localId === localId; });
-  if(a) a.label = value;
+  if(!a) return;
+  a.label = value;
+  // Renaming a suggested field ("Storage" -> "Internal Storage") means the
+  // seller has taken ownership of it — drop the "Suggested" chip and the
+  // schema placeholder so it renders like any other custom row from here on.
+  if(a.suggested){
+    a.suggested = false;
+    a.placeholder = '';
+    renderSellAttributes();
+  }
 }
 
 function updateSellAttributeValue(localId, value){
+  sellAttributesUserEdited = true;
   var a = sellAttributes.find(function(x){ return x.localId === localId; });
   if(a) a.value = value;
 }
@@ -4056,16 +4330,41 @@ function collectAttributes(){
 function renderSellAttributes(){
   var wrap = document.getElementById('sellAttributesList');
   wrap.innerHTML = sellAttributes.map(function(a){
+    // Suggested rows come from the category schema, pre-filled with the
+    // right label and a relevant value placeholder. The label stays fully
+    // editable (a seller can rename "Storage" to "Internal Storage")
+    // rather than locked — renaming demotes it to a custom field (see
+    // updateSellAttributeLabel), and a small chip marks it as suggested
+    // until then so it's still recognizable at a glance. The × button
+    // removes the row entirely either way.
+    var chip = a.suggested
+      ? '<span title="Suggested for this category — edit or remove it if it doesn\'t apply" style="font-size:10px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--ochre, #b5651d); background:rgba(181,101,29,0.1); border-radius:4px; padding:2px 6px; white-space:nowrap;">Suggested</span>'
+      : '';
+    var valuePlaceholder = a.suggested && a.placeholder ? a.placeholder : 'e.g. Red velvet';
     return '<div class="my-listing-card" style="display:block; margin-bottom:10px;" data-attribute-id="' + a.localId + '">' +
+      (chip ? '<div style="margin-bottom:6px;">' + chip + '</div>' : '') +
       '<div style="display:flex; gap:8px; align-items:center;">' +
         '<input type="text" placeholder="e.g. Flavor" maxlength="40" value="' + escapeHtml(a.label) + '" oninput="updateSellAttributeLabel(' + a.localId + ', this.value)" style="flex:1;">' +
-        '<input type="text" placeholder="e.g. Red velvet" maxlength="200" value="' + escapeHtml(a.value) + '" oninput="updateSellAttributeValue(' + a.localId + ', this.value)" style="flex:1;">' +
+        '<input type="text" placeholder="' + escapeHtml(valuePlaceholder) + '" maxlength="200" value="' + escapeHtml(a.value) + '" oninput="updateSellAttributeValue(' + a.localId + ', this.value)" style="flex:1;">' +
         '<button type="button" class="thumb-remove" style="position:static;" onclick="removeSellAttribute(' + a.localId + ')" aria-label="Remove this detail">&times;</button>' +
       '</div>' +
     '</div>';
   }).join('');
   var addBtn = wrap.nextElementSibling;
   if(addBtn) addBtn.style.display = sellAttributes.length >= MAX_SELL_ATTRIBUTES ? 'none' : '';
+
+  // Only surface "+ Add suggested fields" once there's something it would
+  // actually add — no point offering it when every suggestion is already
+  // present, or when the category has no suggestions to begin with.
+  var suggestBtn = document.getElementById('sellAddSuggestedBtn');
+  if(suggestBtn){
+    var existingLabels = sellAttributes.map(function(a){ return a.label.trim().toLowerCase(); });
+    var hasMissing = currentSuggestedAttributes.some(function(sa){
+      return existingLabels.indexOf(sa.label.trim().toLowerCase()) === -1;
+    });
+    var roomLeft = sellAttributes.length < MAX_SELL_ATTRIBUTES;
+    suggestBtn.style.display = (sellAttributesUserEdited && hasMissing && roomLeft) ? '' : 'none';
+  }
 }
 
 function addSellVariant(){
@@ -4111,6 +4410,7 @@ function sellVariantsStillUploading(){
 
 function renderSellVariants(){
   var wrap = document.getElementById('sellVariantsList');
+  var labelLower = (sellVariantLabel || 'Color').toLowerCase();
   wrap.innerHTML = sellVariants.map(function(v){
     var thumbsHtml = v.photos.map(function(p){
       var statusHtml = '';
@@ -4124,12 +4424,12 @@ function renderSellVariants(){
     }).join('');
     return '<div class="my-listing-card" style="display:block; margin-bottom:10px;" data-variant-id="' + v.localId + '">' +
       '<div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">' +
-        '<input type="text" placeholder="e.g. Red, Black, Navy blue" value="' + escapeHtml(v.color) + '" oninput="updateSellVariantColor(' + v.localId + ', this.value)" style="flex:1;">' +
-        '<button type="button" class="thumb-remove" style="position:static;" onclick="removeSellVariant(' + v.localId + ')" aria-label="Remove this color">&times;</button>' +
+        '<input type="text" placeholder="' + escapeHtml(Amana.variantPlaceholderFor(sellVariantLabel)) + '" value="' + escapeHtml(v.color) + '" oninput="updateSellVariantColor(' + v.localId + ', this.value)" style="flex:1;">' +
+        '<button type="button" class="thumb-remove" style="position:static;" onclick="removeSellVariant(' + v.localId + ')" aria-label="Remove this ' + labelLower + '">&times;</button>' +
       '</div>' +
       '<div class="photo-thumbs">' + thumbsHtml + '</div>' +
       '<input type="file" id="variantPhotoInput-' + v.localId + '" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple style="display:none;" onchange="handleVariantPhotoFilesSelected(' + v.localId + ', this.files)">' +
-      '<button type="button" class="add-photo-link" onclick="document.getElementById(\'variantPhotoInput-' + v.localId + '\').click()">+ Add photo for this color</button>' +
+      '<button type="button" class="add-photo-link" onclick="document.getElementById(\'variantPhotoInput-' + v.localId + '\').click()">+ Add photo for this ' + labelLower + '</button>' +
     '</div>';
   }).join('');
 }
@@ -4392,6 +4692,7 @@ function handleSellCategoryChange(){
     handleAlwaysInStockToggle();
   }
   populateSellSubcategoryOptions(category);
+  applyItemDetailSchema();
 }
 
 function populateSellSubcategoryOptions(category){
@@ -4402,6 +4703,58 @@ function populateSellSubcategoryOptions(category){
     subs.map(function(s){ return '<option value="' + s.value + '">' + escapeHtml(s.label) + '</option>'; }).join('');
   field.style.display = subs.length ? '' : 'none';
   select.value = '';
+}
+
+// Re-labels the variant section ("Colors" -> "Flavor"/"Shade"/etc per
+// category/subcategory) and re-seeds the "Item details" list with the
+// suggested prompts for whatever's currently selected. Runs on every
+// category/subcategory change. While the seller hasn't touched the
+// attributes list yet (sellAttributesUserEdited === false) this fully
+// replaces the suggested rows to match the new category — once they've
+// added/edited/removed anything, we stop clobbering their work and only
+// keep the variant-axis label in sync.
+function applyItemDetailSchema(){
+  var category = document.getElementById('sellCategory').value;
+  var subcategory = document.getElementById('sellSubcategory').value;
+  var schema = Amana.itemDetailSchemaFor(category, subcategory);
+
+  sellVariantLabel = schema.variantLabel || 'Color';
+  var labelLower = sellVariantLabel.toLowerCase();
+  document.getElementById('sellVariantsLabel').textContent = sellVariantLabel + 's';
+  document.getElementById('sellVariantsHint').textContent =
+    'If this item comes in more than one ' + labelLower + ', add each one with its own photo so buyers know exactly what they\'re getting before they buy.';
+  document.getElementById('sellVariantsAddBtn').textContent = '+ Add a ' + labelLower;
+  renderSellVariants();
+
+  currentSuggestedAttributes = schema.suggestedAttributes || [];
+  if(!sellAttributesUserEdited){
+    sellAttributes = currentSuggestedAttributes.map(function(sa){
+      sellAttributeSeq++;
+      return { localId: sellAttributeSeq, label: sa.label, value: '', placeholder: sa.placeholder || '', suggested: true };
+    });
+  }
+  renderSellAttributes();
+}
+
+// Once a seller has edited the attributes list by hand, applyItemDetailSchema
+// stops auto-reseeding it (so their work is never clobbered) — but that also
+// means picking a different category afterward would otherwise silently
+// strand them without that category's suggestions. This lets them pull in
+// whatever's still missing on demand, without touching what they've already
+// typed. Matches by label so anything they've already added (suggested or
+// renamed) is never duplicated.
+var currentSuggestedAttributes = [];
+function addMissingSuggestedAttributes(){
+  var existingLabels = sellAttributes.map(function(a){ return a.label.trim().toLowerCase(); });
+  var missing = currentSuggestedAttributes.filter(function(sa){
+    return existingLabels.indexOf(sa.label.trim().toLowerCase()) === -1;
+  });
+  missing.forEach(function(sa){
+    if(sellAttributes.length >= MAX_SELL_ATTRIBUTES) return;
+    sellAttributeSeq++;
+    sellAttributes.push({ localId: sellAttributeSeq, label: sa.label, value: '', placeholder: sa.placeholder || '', suggested: true });
+  });
+  renderSellAttributes();
 }
 
 function handleAlwaysInStockToggle(){
@@ -4910,11 +5263,17 @@ async function loadMyListings(email, token){
         '<div class="price">' + categoryLabel(l.category) + ' · ' + formatNGN(l.price_ngn) + '</div>' +
         stockPillHtml(l, false) +
         priceEditPillHtml(l, false) +
-        '<div class="price" style="margin-top:2px;"><a href="#" onclick="event.preventDefault(); viewListingOffers(\'' + l.id + '\', ' + JSON.stringify(l.item_name) + ');" class="small-link" style="display:inline;">View offers →</a></div>' +
+        '<div class="price" style="margin-top:2px;"><a href="#" class="small-link view-offers-link" data-listing-id="' + escapeHtml(l.id) + '" data-item-name="' + escapeHtml(l.item_name) + '" style="display:inline;">View offers →</a></div>' +
         '</div>' +
         '<span class="review-pill ' + l.review_status + '">' + l.review_status.replace('_',' ') + '</span>' +
         '</div>';
     }).join('');
+    list.querySelectorAll('.view-offers-link').forEach(function(a){
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        viewListingOffers(a.dataset.listingId, a.dataset.itemName);
+      });
+    });
   }catch(err){
     list.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
@@ -5314,6 +5673,16 @@ async function handleRateBuyer(orderId, btnEl){
   }
 }
 
+// Same toggle behavior as status.html's tracking-details expander —
+// kept as a tiny page-local function since it only touches this page's
+// DOM, but driving markup built by the shared Amana.timelineHTML.
+function toggleTrackingTimeline(orderId, btnEl){
+  var panel = document.getElementById('timeline-' + orderId);
+  var open = panel.classList.toggle('open');
+  btnEl.classList.toggle('open', open);
+  btnEl.querySelector('.toggle-label').textContent = open ? 'Hide tracking details' : 'View tracking details';
+}
+
 async function loadMySales(email, token){
   var section = document.getElementById('mySalesSection');
   var summaryEl = document.getElementById('mySalesSummary');
@@ -5370,14 +5739,27 @@ async function loadMySales(email, token){
       // the card doesn't offer a stale action.
       var riderPickupBlock = '';
       if(o.delivery_zone && o.rider_id){
-        if(!o.rider_status){
+        if(o.seller_handoff_confirmed_at && !o.rider_status){
+          // Seller's half of the pickup gate already landed, but the
+          // rider's own tap (PATCH /rider-status) hasn't — the order is
+          // still 'ordered' until that happens. Without this branch the
+          // button would just reappear here since o.rider_status is still
+          // null, letting the seller tap it again (blocked server-side,
+          // but confusing) instead of seeing that their tap was recorded.
+          riderPickupBlock = '<div class="price" style="margin-top:2px;">Marked picked up — waiting for the rider to confirm too.</div>';
+        }else if(!o.rider_status){
           riderPickupBlock =
             '<div style="margin-top:8px; display:flex; align-items:center; gap:8px;">' +
               '<button class="small-link" id="riderPickupBtn-' + o.id + '" onclick="handleMarkRiderPickup(\'' + o.id + '\', this)">Mark picked up by rider</button>' +
             '</div>' +
             '<div class="inline-error" id="riderPickupError-' + o.id + '"></div>';
         }else{
-          riderPickupBlock = '<div class="price" style="margin-top:2px;">Rider status: ' + escapeHtml(o.rider_status.replace('_', ' ')) + '</div>';
+          // Same wording the buyer sees on their tracking timeline (Amana.
+          // riderStatusLabel, shared via amana-shared.js) rather than a raw
+          // db value like "picked_up" — so a seller checking on an order
+          // and a buyer refreshing status.html read the same sentence
+          // about the same rider ping.
+          riderPickupBlock = '<div class="price" style="margin-top:2px;">' + escapeHtml(Amana.riderStatusLabel(o.rider_status)) + '</div>';
         }
       }
       var riderInfo = o.delivery_zone
@@ -5417,12 +5799,16 @@ async function loadMySales(email, token){
         : '';
       return '<div class="my-listing-card">' +
         '<div style="flex:1;"><div class="name">' + escapeHtml(o.item_name) + '</div>' +
-        '<div class="price">Your payout: ' + formatNGN(o.payout_amount_ngn || o.total_ngn) + ' · order ' + o.status + '</div>' +
+        '<div class="price">Your payout: ' + formatNGN(o.payout_amount_ngn || o.total_ngn) + ' · ' + Amana.orderStatusLabel(o.status) + '</div>' +
         riderInfo +
         buyerLine +
         riderPickupBlock +
         shipBlock +
         rateBuyerBlock +
+        '<button type="button" class="tracking-toggle" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
+          '<span class="chev">▸</span><span class="toggle-label">View tracking details</span>' +
+        '</button>' +
+        Amana.timelineHTML(o) +
         '</div>' +
         '<span class="payout-pill ' + o.payout_status + '">' + payoutLabel(o.payout_status) + '</span>' +
         '</div>';
