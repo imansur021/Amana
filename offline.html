@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline - Kasuwar Amana</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<style>
+  :root{
+    --indigo-950:#141B33;
+    --indigo-900:#20244A;
+    --parchment:#F1E9D8;
+    --cream:#F6F1E4;
+    --ink:#1B2033;
+    --ink-soft:#585C6E;
+    --ochre:#AB5B2E;
+    --ochre-dark:#8A481F;
+    --font-display:'Zilla Slab', Georgia, serif;
+    --font-body:'Work Sans', -apple-system, sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--parchment);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .offline-container {
+    max-width: 500px;
+    text-align: center;
+  }
+  .offline-icon {
+    font-size: 80px;
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 8px;
+    border: none;
+    background: var(--ochre);
+    color: var(--cream);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .btn:hover {
+    background: var(--ochre-dark);
+  }
+  .offline-tips {
+    margin-top: 40px;
+    padding: 20px;
+    background: var(--cream);
+    border-radius: 12px;
+    text-align: left;
+  }
+  .offline-tips h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .offline-tips ul {
+    list-style: none;
+    padding: 0;
+  }
+  .offline-tips li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .offline-tips li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--ochre);
+    font-weight: bold;
+  }
+  .network-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 16px;
+    background: rgba(163, 55, 46, 0.1);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .network-status.online {
+    background: rgba(92, 122, 78, 0.1);
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #A3372E;
+    animation: pulse 2s infinite;
+  }
+  .network-status.online .status-dot {
+    background: #5C7A4E;
+    animation: none;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @media (max-width: 480px) {
+    .offline-icon { font-size: 64px; }
+    h1 { font-size: 24px; }
+    p { font-size: 15px; }
+  }
+</style>
+<link rel="stylesheet" href="brand.css">
+</head>
+<body class="ka-secondary">
+<div class="offline-container">
+  <div class="offline-icon">📡</div>
+  <h1>You're offline</h1>
+  <p>It looks like you've lost your internet connection. Don't worry - you can still view your saved items and recent orders.</p>
+
+  <button class="btn" onclick="retry()">
+    <span>↻</span>
+    <span>Try again</span>
+  </button>
+
+  <div class="network-status" id="networkStatus">
+    <span class="status-dot"></span>
+    <span>Checking connection...</span>
+  </div>
+
+  <div class="offline-tips">
+    <h2>While you're offline, you can:</h2>
+    <ul>
+      <li>View your cart items</li>
+      <li>Check recent orders</li>
+      <li>Browse saved products</li>
+      <li>View seller profiles you visited</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function retry() {
+  window.location.reload();
+}
+
+// Check network status
+function updateNetworkStatus() {
+  const statusEl = document.getElementById('networkStatus');
+  const statusText = statusEl.querySelector('span:last-child');
+
+  if (navigator.onLine) {
+    statusEl.classList.add('online');
+    statusText.textContent = 'Connected! Tap "Try again" to continue';
+  } else {
+    statusEl.classList.remove('online');
+    statusText.textContent = 'Still offline - check your connection';
+  }
+}
+
+// Listen for connection changes
+window.addEventListener('online', updateNetworkStatus);
+window.addEventListener('offline', updateNetworkStatus);
+
+// Initial check
+updateNetworkStatus();
+
+// Auto-reload when connection is restored
+window.addEventListener('online', function() {
+  setTimeout(function() {
+    window.location.reload();
+  }, 2000);
+});
+</script>
+</body>
+</html>

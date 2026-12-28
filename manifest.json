@@ -1,0 +1,82 @@
+{
+  "name": "Kasuwar Amana - Marketplace & Delivery in Katsina",
+  "short_name": "Kasuwar Amana",
+  "description": "Katsina-based marketplace and delivery platform. Local sellers list items for buyers across Katsina, with delivery handled by our own rider network.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-NG",
+  "dir": "ltr",
+  "categories": [
+    "shopping",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse Marketplace",
+      "short_name": "Browse",
+      "description": "Browse products from local sellers",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/assets/shortcut-market.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "My Cart",
+      "short_name": "Cart",
+      "description": "View items in your cart",
+      "url": "/app.html#cart",
+      "icons": [
+        {
+          "src": "/assets/shortcut-cart.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Sell an Item",
+      "short_name": "Sell",
+      "description": "List an item for sale",
+      "url": "/#sell",
+      "icons": [
+        {
+          "src": "/assets/shortcut-sell.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/app.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "iarc_rating_id": ""
+}

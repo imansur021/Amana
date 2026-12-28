@@ -1,0 +1,254 @@
+/* ============================================================
+   Kasuwar Amana — Animation Enhancements
+   Motion layer for classes that already exist in app.html /
+   index.html / admin.html (.market-card, .my-listing-card,
+   .save-heart, .gallery-heart, .variant-swatch-btn, .btn,
+   .modal, .skeleton-card, .cart-badge-count / .nav-cart-badge).
+   Nothing here targets markup that doesn't exist yet — no
+   discount-badge, no fabricated variant system.
+
+   Load AFTER mobile-ux-enhancements.css so it can layer on top
+   without fighting existing rules (badge-bounce, skeleton
+   shimmer, and the shake keyframe already live there and are
+   left alone here, just reused).
+   ============================================================ */
+
+:root{
+  --anim-fast:150ms;
+  --anim-normal:220ms;
+  --anim-slow:350ms;
+  --ease-out-expo:cubic-bezier(0.19,1,0.22,1);
+  --ease-out-back:cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ---------------------------------------------------------
+   1. Market / listing cards (.market-card, .my-listing-card)
+   Hover lift already exists on .market-card in app.html;
+   this adds a matching image zoom + a staggered fade-in for
+   grid entrance via a small IntersectionObserver in the JS
+   companion file.
+   --------------------------------------------------------- */
+.market-card{
+  will-change:transform;
+  backface-visibility:hidden;
+}
+.market-card .photo-wrap img{
+  transition:transform var(--anim-slow) var(--ease-out-expo);
+}
+.market-card:hover .photo-wrap img{
+  transform:scale(1.05);
+}
+
+.market-card.anim-in,
+.my-listing-card.anim-in,
+.strip-card.anim-in{
+  opacity:0;
+  transform:translateY(14px);
+  animation:card-enter var(--anim-slow) var(--ease-out-expo) forwards;
+}
+@keyframes card-enter{
+  to{ opacity:1; transform:translateY(0); }
+}
+
+/* Strip cards (horizontal "Frequently bought together" / "More from
+   this seller" / "Similar items" rows) get the same fade-in as the main
+   grid above, plus a quick tap-scale so a touch registers visually
+   before the detail page opens — the grid cards already get this via
+   the browser's default :active state on a full card link, but strip
+   cards are narrower and the photo is the only obviously-tappable part,
+   so the feedback is made explicit here instead of relying on that. */
+.strip-card{
+  transition:transform var(--anim-fast) ease;
+}
+.strip-card:active{
+  transform:scale(0.96);
+}
+.strip-card-photo img{
+  transition:transform var(--anim-slow) var(--ease-out-expo);
+}
+.strip-card:active .strip-card-photo img{
+  transform:scale(1.04);
+}
+
+/* ---------------------------------------------------------
+   2. Wishlist hearts (.save-heart, .gallery-heart)
+   --------------------------------------------------------- */
+.save-heart,
+.gallery-heart{
+  transition:transform var(--anim-fast) var(--ease-out-back), background var(--anim-fast) ease, border-color var(--anim-fast) ease, color var(--anim-fast) ease;
+}
+.save-heart.heart-pop,
+.gallery-heart.heart-pop{
+  animation:heart-pop 480ms var(--ease-out-back);
+}
+@keyframes heart-pop{
+  0%{ transform:scale(1); }
+  30%{ transform:scale(1.35); }
+  55%{ transform:scale(0.92); }
+  75%{ transform:scale(1.12); }
+  100%{ transform:scale(1); }
+}
+
+/* ---------------------------------------------------------
+   3. Variant swatches (.variant-swatch-btn)
+   Ripple originates from the tap point via inline --x/--y
+   custom properties set by animateVariantSwatch() in the JS
+   companion file, plus a small confirm-bounce on selection.
+   --------------------------------------------------------- */
+.variant-swatch-btn{
+  position:relative;
+  overflow:hidden;
+  transition:transform var(--anim-fast) var(--ease-out-back), border-color var(--anim-fast) ease;
+}
+.variant-swatch-btn:active{
+  transform:scale(0.93);
+}
+.variant-swatch-btn.variant-selected-pulse{
+  animation:variant-select 380ms var(--ease-out-back);
+}
+@keyframes variant-select{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.12); }
+  100%{ transform:scale(1); }
+}
+.variant-swatch-btn .ripple{
+  position:absolute;
+  left:var(--x, 50%);
+  top:var(--y, 50%);
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,.55);
+  transform:translate(-50%,-50%) scale(0);
+  pointer-events:none;
+  animation:swatch-ripple 500ms ease-out forwards;
+}
+@keyframes swatch-ripple{
+  to{ transform:translate(-50%,-50%) scale(9); opacity:0; }
+}
+
+/* ---------------------------------------------------------
+   4. Buttons (.btn) — press feedback + loading spinner
+   --------------------------------------------------------- */
+.btn{
+  transition:transform var(--anim-fast) ease, opacity var(--anim-fast) ease, background var(--anim-fast) ease;
+}
+.btn:active:not(:disabled){
+  transform:scale(0.97);
+}
+.btn.btn-is-loading{
+  position:relative;
+  color:transparent !important;
+  pointer-events:none;
+}
+.btn.btn-is-loading::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:16px;
+  height:16px;
+  margin:-8px 0 0 -8px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;
+  animation:btn-spin 700ms linear infinite;
+}
+.btn-ghost.btn-is-loading::after,
+.btn-outline.btn-is-loading::after{
+  border-color:rgba(27,32,51,.25);
+  border-top-color:var(--ink, #1B2033);
+}
+@keyframes btn-spin{
+  to{ transform:rotate(360deg); }
+}
+
+/* ---------------------------------------------------------
+   5. Form field error shake — reuses the existing `shake`
+   keyframe already defined inline in app.html; this just
+   gives it a reusable class + red-flash border so any field,
+   not only the one place it's currently wired, can use it.
+   --------------------------------------------------------- */
+.field-shake{
+  animation:shake 0.3s;
+}
+.field-error-flash{
+  animation:field-border-flash 900ms ease;
+}
+@keyframes field-border-flash{
+  0%,100%{ border-color:inherit; }
+  30%{ border-color:var(--red, #A3372E); }
+}
+
+/* ---------------------------------------------------------
+   6. Modals (.modal / .overlay) — entrance transition
+   Every modal in the app opens via the same pattern:
+   #orderOverlay (or another .overlay) gets .open added to it
+   by a dozen+ call sites. Keying the animation off that one
+   class, rather than editing every call site, covers all of
+   them for free and can't drift out of sync.
+   --------------------------------------------------------- */
+.overlay.open{
+  animation:overlay-fade var(--anim-fast) ease;
+}
+.overlay.open .modal{
+  animation:modal-in var(--anim-normal) var(--ease-out-expo);
+}
+@keyframes overlay-fade{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+@keyframes modal-in{
+  from{ opacity:0; transform:translateY(12px) scale(0.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* ---------------------------------------------------------
+   7. Cart pill / nav badge — subtle idle polish around the
+   existing badge-bounce keyframe (defined in
+   mobile-ux-enhancements.css); nothing duplicated here.
+   --------------------------------------------------------- */
+.cart-pill{
+  transition:transform var(--anim-fast) ease;
+}
+.cart-pill:active{
+  transform:scale(0.96);
+}
+
+/* ---------------------------------------------------------
+   8. Bottom nav tab switching
+   --------------------------------------------------------- */
+.bottom-nav-item .icon{
+  transition:transform var(--anim-fast) var(--ease-out-back);
+}
+.bottom-nav-item.active .icon{
+  transform:scale(1.08);
+}
+
+/* Toast entrance/exit already fully implemented in
+   mobile-ux-enhancements.css (.toast-enter / .toast-exit) —
+   intentionally not duplicated here. */
+
+/* ---------------------------------------------------------
+   9. Empty states — gentle float, only where markup already
+   opts in with .empty-state-icon (used by EmptyStates in
+   mobile-ux-enhancements.js).
+   --------------------------------------------------------- */
+.empty-state-icon{
+  animation:empty-float 3s ease-in-out infinite;
+}
+@keyframes empty-float{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-6px); }
+}

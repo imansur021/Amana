@@ -2,13 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amana — Track your order</title>
-<meta name="description" content="Check the status of your Amana order.">
+<title>Kasuwar Amana — Track your order</title>
+<meta name="description" content="Check the status of your Kasuwar Amana order.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- Leaflet: only mapping library on the buyer-facing side; free OSM tiles, no API key. Used solely for the live rider-tracking pin on 'shipped' orders. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
@@ -159,9 +157,12 @@
     border:1px solid var(--sand,#F3EEE3);
   }
   .rider-map-bike-icon{
-    font-size:22px; line-height:1; text-align:center;
-    filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
+    width:34px; height:34px; border-radius:50%;
+    background:var(--ochre); border:2.5px solid var(--cream,#fff);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.35);
   }
+  .rider-map-bike-icon svg{ width:19px; height:19px; }
 
   /* Rider <-> buyer chat */
   .rider-chat-toggle{
@@ -279,6 +280,13 @@
   .timeline-desc{ font-size:13px; color:var(--ink-soft); line-height:1.5; }
   .timeline-item.cancelled-note-item::before{ background:var(--red); border-color:var(--red); }
   .timeline-item.cancelled-note-item .timeline-title{ color:var(--red); }
+  /* "time in current stage" line — plain by default, ochre-tinted when
+     the order has been sitting in one stage longer than usual, so a
+     buyer scanning the page gets a visual cue before reading the text. */
+  .timeline-elapsed{ font-size:12.5px; color:var(--ink-soft); margin-top:5px; font-style:italic; }
+  .timeline-elapsed.timeline-stalled{ color:var(--ochre-dark); font-style:normal; font-weight:500; }
+  .timeline-elapsed.timeline-stalled a{ color:var(--ochre-dark); text-decoration:underline; }
+  .timeline-elapsed.timeline-stalled a:hover{ color:var(--ochre); }
 
   .cancelled-note{
     background:#F6E7E5; border:1px solid #E3BFBA; color:var(--red);
@@ -293,22 +301,14 @@
   .top-actions{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
   .top-actions .email-label{ font-size:13px; color:var(--ink-soft); }
 </style>
+<link rel="stylesheet" href="brand.css">
 </head>
-<body>
+<body class="ka-secondary">
 
 <header class="site-header">
-  <a class="logo" href="index.html" style="text-decoration:none;">
-    <svg class="logo-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g transform="translate(50,52)">
-        <path d="M0,-30 L26,-19.5 L26,2.5 C26,21 14,32.5 0,37.5 C-14,32.5 -26,21 -26,2.5 L-26,-19.5 Z" fill="#AB5B2E"/>
-        <path d="M0,-30 L26,-19.5 L26,2.5 C26,21 14,32.5 0,37.5 Z" fill="#8A481F"/>
-        <path d="M-13,2.5 L-4,13 L15.5,-9" fill="none" stroke="#F6F1E4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-    </svg>
-    Am<em>a</em>na
-  </a>
+  <a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
   <div class="header-links">
-    <a class="header-link" href="index.html">Back to marketplace</a>
+    <a class='header-link' href='/'>Back to marketplace</a>
   </div>
 </header>
 
@@ -385,36 +385,36 @@
 </div>
 
 
-<script src="amana-shared.js"></script>
+<script src="kasuwaramana-shared.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* ================= config — match index.html ================= */
 var WHATSAPP_NUMBER = '2348060001731';
 // Point this at your deployed backend, same as index.html's API_BASE.
 // Leave as '' to run the demo fallback (no real backend calls).
-var API_BASE = 'https://amana-backend-ln2p.onrender.com';
+var API_BASE = '/api';
 
-// Order stages and rider-status copy now live in amana-shared.js (Amana.
+// Order stages and rider-status copy now live in kasuwaramana-shared.js (KasuwarAmana.
 // ORDER_STAGES / RIDER_STATUS_LABELS / RIDER_STATUS_TIMELINE_LABELS) so
 // the seller dashboard and rider screen describe the exact same events
 // the same way — see that file for why.
-var STAGES = Amana.ORDER_STAGES;
+var STAGES = KasuwarAmana.ORDER_STAGES;
 
 var session = { email:null, token:null };
 
 // Silently restores a still-valid session on page load, so a returning
 // visitor doesn't have to retype their email every single time — only
 // on the FIRST visit from a device/browser, or once their token actually
-// expires, do they need to go through email/OTP again. Amana.rememberLastEmail
+// expires, do they need to go through email/OTP again. KasuwarAmana.rememberLastEmail
 // is already called at every successful login; this is just the missing
 // other half, reading that back. If there's a remembered email but the
 // token's expired, still prefill the email field (not just leave it
 // blank) so at least the address doesn't need retyping, only the OTP.
 function tryAutoResumeSession(){
-  var lastEmail = Amana.getLastEmail('buyer');
+  var lastEmail = KasuwarAmana.getLastEmail('buyer');
   if(!lastEmail) return;
   document.getElementById('emailInput').value = lastEmail;
-  var cachedToken = Amana.getSessionToken(lastEmail);
+  var cachedToken = KasuwarAmana.getSessionToken(lastEmail);
   if(cachedToken){
     session.email = lastEmail;
     session.token = cachedToken;
@@ -430,7 +430,7 @@ function normalizeEmailClient(raw){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 // This page shows a terser date (no year, browser locale) than the
-// month/day/year en-NG format in amana-shared.js's Amana.fmtDate — that's
+// month/day/year en-NG format in kasuwaramana-shared.js's KasuwarAmana.fmtDate — that's
 // intentional for a compact order tracker list, not an oversight, so this
 // stays a local variant rather than calling the shared one directly.
 function fmtDate(iso){
@@ -480,7 +480,7 @@ async function handleEmailContinue(){
 
   // One session per device: if this browser already logged in and holds
   // an unexpired token, skip straight to the order list.
-  var cachedToken = Amana.getSessionToken(email);
+  var cachedToken = KasuwarAmana.getSessionToken(email);
   if(cachedToken){
     session.token = cachedToken;
     loadOrders(false);
@@ -546,7 +546,7 @@ async function handlePasswordLogin(){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Incorrect password.'); }
     session.token = data.token;
-    Amana.saveSessionToken(session.email, data.token);
+    KasuwarAmana.saveSessionToken(session.email, data.token);
     loadOrders(false);
   }catch(err){
     errEl.textContent = err.message;
@@ -626,7 +626,7 @@ async function handleSetPassword(){
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save that password.'); }
-    Amana.saveSessionToken(session.email, session.token);
+    KasuwarAmana.saveSessionToken(session.email, session.token);
     loadOrders(false);
   }catch(err){
     errEl.textContent = err.message;
@@ -634,7 +634,7 @@ async function handleSetPassword(){
 }
 
 function handleSkipSetPassword(){
-  Amana.saveSessionToken(session.email, session.token);
+  KasuwarAmana.saveSessionToken(session.email, session.token);
   loadOrders(false);
 }
 
@@ -675,7 +675,7 @@ async function refreshNotifyToggleBtn(){
   var btn = document.getElementById('notifyToggleBtn');
   if(!btn) return;
   try{
-    var subscribed = await Amana.isPushSubscribed();
+    var subscribed = await KasuwarAmana.isPushSubscribed();
     btn.textContent = subscribed ? 'Notifications on' : 'Turn on notifications';
   }catch(e){ /* leave default label */ }
 }
@@ -684,11 +684,11 @@ async function handleToggleNotify(){
   var btn = document.getElementById('notifyToggleBtn');
   btn.disabled = true;
   try{
-    var subscribed = await Amana.isPushSubscribed();
+    var subscribed = await KasuwarAmana.isPushSubscribed();
     if(subscribed){
-      await Amana.disablePush(API_BASE);
+      await KasuwarAmana.disablePush(API_BASE);
     }else{
-      var ok = await Amana.enablePush(
+      var ok = await KasuwarAmana.enablePush(
         API_BASE,
         '/push/subscribe/buyer',
         { email: session.email },
@@ -723,7 +723,7 @@ async function fetchAndRenderOrders(){
       // back to the login step for a fresh OTP, rather than looping on
       // a dead token every poll.
       stopOrdersPolling();
-      Amana.clearSessionToken(session.email);
+      KasuwarAmana.clearSessionToken(session.email);
       session.token = null;
       showPanel('login');
       document.getElementById('loginError').textContent = 'Your session expired — enter your email again.';
@@ -772,7 +772,7 @@ function stampsHTML(status){
       '<div class="tracker">' +
       STAGES.map(function(s){ return '<div class="stamp"><div class="stamp-circle">' + s.mono + '</div><div class="stamp-label">' + s.label + '</div></div>'; }).join('') +
       '</div></div>' +
-      '<div class="cancelled-note">This order was cancelled. Message Amana on WhatsApp if you have questions.</div>';
+      '<div class="cancelled-note">This order was cancelled. Message Kasuwar Amana on WhatsApp if you have questions.</div>';
   }
 
   var currentIdx = STAGES.findIndex(function(s){ return s.key === status; });
@@ -786,12 +786,19 @@ function stampsHTML(status){
   return '<div class="tracker-wrap"><div class="tracker-line"></div><div class="tracker">' + stampsMarkup + '</div></div>';
 }
 
-// timelineHTML now lives in amana-shared.js (Amana.timelineHTML) so the
+// timelineHTML now lives in kasuwaramana-shared.js (KasuwarAmana.timelineHTML) so the
 // seller dashboard can build the exact same history — this page keeps
 // its own terser fmtDate for a compact list, so it's passed in rather
 // than letting the shared version use its default long-form date.
+// waLink follows the same wa.me pattern app.html/index.html/rider.html
+// already use for their own "Message Kasuwar Amana" links, passed in so
+// the shared timeline's stalled-order note can be a real tappable link
+// here on the buyer's page rather than plain text.
+function waLink(message){
+  return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
+}
 function timelineHTML(order){
-  return Amana.timelineHTML(order, fmtDate, 'buyer');
+  return KasuwarAmana.timelineHTML(order, fmtDate, 'buyer', waLink);
 }
 
 function toggleTrackingTimeline(orderId, btnEl){
@@ -802,7 +809,7 @@ function toggleTrackingTimeline(orderId, btnEl){
 }
 
 function payoutNote(order){
-  var text = Amana.escrowNote(order);
+  var text = KasuwarAmana.escrowNote(order);
   if(!text) return '';
   var isDisputed = !!(order.disputed_at && order.payout_status === 'held');
   var isDone = order.payout_status === 'released' || order.payout_status === 'refunded';
@@ -867,7 +874,7 @@ async function handleUndoConfirmArrival(orderId, btnEl){
 async function handleClaimPaid(orderId, file, clickedEl){
   var row = clickedEl.closest('.claim-paid-row');
   if(row) row.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
-  if(clickedEl && clickedEl.tagName === 'BUTTON'){ clickedEl.textContent = file ? 'Uploading receipt...' : 'Notifying Amana...'; }
+  if(clickedEl && clickedEl.tagName === 'BUTTON'){ clickedEl.textContent = file ? 'Uploading receipt...' : 'Notifying KasuwarAmana...'; }
 
   try{
     var res;
@@ -936,7 +943,7 @@ async function handleSubmitDispute(orderId, btnEl){
   }catch(err){
     if(errEl) errEl.textContent = err.message;
     btnEl.disabled = false;
-    btnEl.textContent = 'Send to Amana';
+    btnEl.textContent = 'Send to Kasuwar Amana';
   }
 }
 
@@ -1055,7 +1062,7 @@ function renderOrders(orders, isDemo){
             '<textarea id="disputeReason-' + o.id + '" placeholder="What was wrong with the item?" maxlength="1000"></textarea>' +
             '<div class="inline-error" id="disputeError-' + o.id + '"></div>' +
             '<div class="dispute-form-actions">' +
-              '<button class="btn btn-ochre" onclick="handleSubmitDispute(\'' + o.id + '\', this)">Send to Amana</button>' +
+              '<button class="btn btn-ochre" onclick="handleSubmitDispute(\'' + o.id + '\', this)">Send to Kasuwar Amana</button>' +
               '<button class="btn" onclick="hideDisputeForm(\'' + o.id + '\')">Cancel</button>' +
             '</div>' +
           '</div>';
@@ -1100,7 +1107,7 @@ function renderOrders(orders, isDemo){
           '<button class="btn btn-ochre pay-now-btn" onclick="handlePayWithPaystack(\'' + o.id + '\', this)">Pay ' + formatNGN(o.total_ngn) + ' now</button>' +
           '</div>' +
           '<div class="pay-divider">or pay by bank transfer</div>' +
-          Amana.bankDetailsHTML(o.id) +
+          KasuwarAmana.bankDetailsHTML(o.id) +
           '<div class="claim-paid-row">' +
           '<input type="file" id="receiptInput-' + o.id + '" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" style="display:none;" onchange="handleClaimPaid(\'' + o.id + '\', this.files[0], this)">' +
           '<button class="btn btn-ochre claim-paid-btn" onclick="document.getElementById(\'receiptInput-' + o.id + '\').click()">Upload payment receipt</button>' +
@@ -1111,8 +1118,8 @@ function renderOrders(orders, isDemo){
 
     var deliveryBlock = '';
     if(!isDemo && o.delivery_zone){
-      var zoneLabel = Amana.deliveryZoneLabel(o.delivery_zone);
-      var etaLabel = Amana.deliveryZoneEtaLabel(o.delivery_zone);
+      var zoneLabel = KasuwarAmana.deliveryZoneLabel(o.delivery_zone);
+      var etaLabel = KasuwarAmana.deliveryZoneEtaLabel(o.delivery_zone);
       var riderLine = o.rider_name
         ? '<div>Rider: ' + o.rider_name + (o.rider_phone ? ' · ' + o.rider_phone : '') + '</div>'
         : '<div>Rider not assigned yet.</div>';
@@ -1131,7 +1138,7 @@ function renderOrders(orders, isDemo){
       // buyer's confirmed arrival there's nothing left for this to add.
       var riderStatusLine = '';
       if(o.rider_status && o.status !== 'arrived'){
-        var RIDER_STATUS_LABELS = Amana.RIDER_STATUS_LABELS;
+        var RIDER_STATUS_LABELS = KasuwarAmana.RIDER_STATUS_LABELS;
         riderStatusLine =
           '<div class="rider-ping-note">' +
             (RIDER_STATUS_LABELS[o.rider_status] || o.rider_status) +
@@ -1142,7 +1149,17 @@ function renderOrders(orders, isDemo){
           '</div>';
       }
 
-      var riderMapBlock = (o.status === 'shipped')
+      // Same gate as riderStatusLine above (rider assigned + not yet
+      // arrived) rather than o.status === 'shipped'. A rider can start
+      // sharing location as soon as they open their link — often before
+      // order.status has flipped to 'shipped', since that flip needs the
+      // seller-handoff + rider-pickup joint gate to close first (see
+      // PATCH /:id/rider-status on the backend). Gating the map container
+      // on 'shipped' meant the "view rider location" link could appear
+      // with no embedded map to go with it. The container itself is
+      // cheap (hidden until a fresh ping arrives, see updateRiderMap/
+      // hideRiderMap), so it's fine to render it earlier.
+      var riderMapBlock = (o.rider_status && o.status !== 'arrived')
         ? '<div class="rider-map" id="riderMap-' + o.id + '" style="display:none;"></div>'
         : '';
 
@@ -1204,6 +1221,16 @@ function renderOrders(orders, isDemo){
 }
 
 /* ================= live rider-location map (buyer-facing) ================= */
+// Tile provider: MapTiler's free tier (100k tile loads/month), not OSM's
+// own raw tile server. OSM's tile.openstreetmap.org is explicitly meant
+// for light/personal use and testing (see their tile usage policy) — no
+// published rate limit, but no SLA either, and it can be blocked without
+// warning under real traffic. MapTiler needs a key, generated free at
+// https://cloud.maptiler.com/account/keys/ — set it below, and restrict
+// it to Kasuwar Amana's domain(s) in the MapTiler dashboard once deployed, since
+// the key is visible client-side same as GOOGLE_CLIENT_ID above.
+var MAPTILER_API_KEY = '494k1QjSUwEn1TTh0mBO';
+
 // A pin left over after the rider stops sharing (or the ping is just old)
 // is more confusing than no map at all, since rider_lat/rider_lng only get
 // cleared server-side on delivery — not if the rider closes rider.html or
@@ -1232,15 +1259,37 @@ function updateRiderMap(orderId, lat, lng){
   var entry = riderMaps[orderId];
   if(!entry){
     var map = L.map(container, { attributionControl: true, zoomControl: false }).setView([lat, lng], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Falls back to OSM's raw tiles only if the key hasn't been set yet
+    // (e.g. straight after cloning this file) — so the map still works
+    // out of the box, it's just on the not-for-production tile source
+    // until MAPTILER_API_KEY above is filled in.
+    var usingMapTiler = MAPTILER_API_KEY && MAPTILER_API_KEY !== 'YOUR_MAPTILER_KEY_HERE';
+    var tileUrl = usingMapTiler
+      ? 'https://api.maptiler.com/maps/streets-v4/256/{z}/{x}/{y}.png?key=' + MAPTILER_API_KEY
+      : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    L.tileLayer(tileUrl, {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
+      attribution: usingMapTiler
+        ? '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank">MapTiler</a> &copy; OpenStreetMap contributors'
+        : '&copy; OpenStreetMap contributors'
     }).addTo(map);
+    // A plain emoji marker (🏍️) renders inconsistently across devices —
+    // some show a motorcycle, some a scooter, some nothing at all if the
+    // font lacks the glyph. This is a proper avatar badge instead: an
+    // ochre circle (matching Kasuwar Amana's brand color) with a hand-drawn SVG
+    // bicycle glyph, so it looks the same everywhere and reads clearly
+    // as "your rider" at a glance rather than a stray character on the map.
     var bikeIcon = L.divIcon({
       className: 'rider-map-bike-icon',
-      html: '🏍️',
-      iconSize: [26, 26],
-      iconAnchor: [13, 13]
+      html: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="5.5" cy="17.5" r="3.5" stroke="#fff" stroke-width="1.8"/>' +
+        '<circle cx="18.5" cy="17.5" r="3.5" stroke="#fff" stroke-width="1.8"/>' +
+        '<path d="M5.5 17.5L10 8h5.5l3 9.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M10 8H8.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="10" cy="6" r="1.4" fill="#fff"/>' +
+        '</svg>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
     });
     var marker = L.marker([lat, lng], { icon: bikeIcon }).addTo(map);
     riderMaps[orderId] = { map: map, marker: marker };
@@ -1286,14 +1335,18 @@ async function pollRiderLocation(orderId){
 }
 
 // Called after every renderOrders() pass. Starts/stops the faster
-// per-order rider-location poll so only currently-'shipped' orders with a
-// map on screen pay the RIDER_MAP_POLL_MS cadence — everything else rides
-// the existing slower whole-list poll like before.
+// per-order rider-location poll so only orders with a map on screen pay
+// the RIDER_MAP_POLL_MS cadence — everything else rides the existing
+// slower whole-list poll like before. Eligibility matches riderMapBlock's
+// container gate above (rider assigned + not yet arrived), NOT
+// status === 'shipped' — a rider can be sharing location before that
+// joint gate has closed, and this needs to poll (and the container needs
+// to exist) from the moment sharing starts, not after.
 function refreshRiderMaps(orders){
-  var shippedIds = {};
+  var eligibleIds = {};
   (orders || []).forEach(function(o){
-    if(o.status !== 'shipped') return;
-    shippedIds[o.id] = true;
+    if(!o.rider_status || o.status === 'arrived') return;
+    eligibleIds[o.id] = true;
     if(o.rider_lat && o.rider_lng && riderLocationIsFresh(o.rider_location_updated_at)){
       updateRiderMap(o.id, o.rider_lat, o.rider_lng);
     }else{
@@ -1305,13 +1358,13 @@ function refreshRiderMaps(orders){
       })(o.id), RIDER_MAP_POLL_MS);
     }
   });
-  // Stop/clean up anything no longer 'shipped' (delivered, cancelled, or
-  // just no longer present) since the last render.
+  // Stop/clean up anything no longer eligible (arrived, cancelled, no
+  // rider assigned, or just no longer present) since the last render.
   Object.keys(riderMapPollTimers).forEach(function(orderId){
-    if(!shippedIds[orderId]) stopRiderMapPoll(orderId);
+    if(!eligibleIds[orderId]) stopRiderMapPoll(orderId);
   });
   Object.keys(riderMaps).forEach(function(orderId){
-    if(!shippedIds[orderId]){
+    if(!eligibleIds[orderId]){
       try{ riderMaps[orderId].map.remove(); }catch(e){}
       delete riderMaps[orderId];
     }
@@ -1418,8 +1471,8 @@ async function refreshAllChatUnreadDots(){
 function handleLogout(){
   stopOrdersPolling();
   if(session.email){
-    Amana.clearSessionToken(session.email);
-    Amana.clearLastEmail('buyer');
+    KasuwarAmana.clearSessionToken(session.email);
+    KasuwarAmana.clearLastEmail('buyer');
   }
   session = { email:null, token:null, otpPurpose:'signup' };
   document.getElementById('emailInput').value = '';
@@ -1451,7 +1504,7 @@ async function handlePayWithPaystack(orderId, btnEl){
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not start payment.'); }
-    window.localStorage.setItem('amana_pending_payment', JSON.stringify({ orderId: orderId, email: session.email }));
+    window.localStorage.setItem('kasuwaramana_pending_payment', JSON.stringify({ orderId: orderId, email: session.email, startedAt: Date.now() }));
     window.location.href = data.authorizationUrl;
   }catch(err){
     alert(err.message);
@@ -1463,22 +1516,35 @@ async function handlePayWithPaystack(orderId, btnEl){
 // Runs once on page load, before anything else, to catch the case where
 // this page load IS the redirect back from Paystack. If there's a pending
 // payment stashed and a still-valid cached token for that email, resumes
-// the session automatically (no re-typing an email/OTP) and verifies the
-// payment right away instead of waiting on the webhook. Always clears the
-// stashed key so a stale one never re-triggers on an unrelated visit.
+// the session automatically (no re-typing an email/OTP), verifies the
+// payment right away instead of waiting on the webhook, then bounces
+// straight back into app.html's "My orders" view — this page's job for
+// that flow is just to be a real URL for Paystack to land on, not a
+// separate destination. Direct visits to status.html (deep links from an
+// order-confirmation email, WhatsApp, etc. with no pending payment stashed)
+// still show the full tracking UI below as normal.
 async function checkPendingPaystackPayment(){
-  var raw = window.localStorage.getItem('amana_pending_payment');
+  var raw = window.localStorage.getItem('kasuwaramana_pending_payment');
   if(!raw){
     tryAutoResumeSession();
     return;
   }
-  window.localStorage.removeItem('amana_pending_payment');
+  window.localStorage.removeItem('kasuwaramana_pending_payment');
 
   var pending;
   try{ pending = JSON.parse(raw); }catch(e){ tryAutoResumeSession(); return; }
   if(!pending || !pending.email || (!pending.orderId && !pending.groupId)){ tryAutoResumeSession(); return; }
 
-  var cachedToken = Amana.getSessionToken(pending.email);
+  // A pending-payment flag older than 30 minutes almost certainly means the
+  // buyer abandoned that checkout attempt and is now here for an unrelated
+  // reason (bookmark, old tab). Treat it as stale rather than acting on it.
+  var STALE_MS = 30 * 60 * 1000;
+  if(pending.startedAt && (Date.now() - pending.startedAt) > STALE_MS){
+    tryAutoResumeSession();
+    return;
+  }
+
+  var cachedToken = KasuwarAmana.getSessionToken(pending.email);
   if(!cachedToken){ tryAutoResumeSession(); return; } // session expired between leaving and coming back — fall back to normal auto-resume/login
 
   session.email = pending.email;
@@ -1493,28 +1559,38 @@ async function checkPendingPaystackPayment(){
     ? API_BASE + '/orders/group/' + pending.groupId + '/pay/verify'
     : API_BASE + '/orders/' + pending.orderId + '/pay/verify';
 
+  // Paystack's own confirmation can lag by a second or two right at the
+  // callback moment, so one retry after a short pause before giving up
+  // and handing off unverified (the webhook will still settle it either way).
+  async function attemptVerify(){
+    var res = await fetch(verifyUrl, { headers:{ 'Authorization':'Bearer ' + session.token } });
+    var data = await res.json().catch(function(){ return {}; });
+    return (res.ok && data && data.paid === true);
+  }
+
+  var verified = false;
   try{
-    var res = await fetch(verifyUrl, {
-      headers:{ 'Authorization':'Bearer ' + session.token }
-    });
-    var data = await res.json();
-    if(res.ok && data.paid){
-      loadOrders(false);
-    }else{
-      // Not confirmed yet on this check (webhook may still be in flight) —
-      // still show the orders list so they're not stuck on the login screen.
-      loadOrders(false);
+    verified = await attemptVerify();
+    if(!verified){
+      await new Promise(function(r){ setTimeout(r, 1500); });
+      verified = await attemptVerify();
     }
   }catch(err){
-    loadOrders(false);
+    // Ignore — the webhook is the source of truth and will mark the order
+    // paid server-side regardless of whether this verify call succeeded.
   }
+
+  // Either way, hand off to app.html's order list rather than staying
+  // here — this page's only remaining job in this flow is done. The
+  // verified flag lets app.html show the right toast instead of guessing.
+  window.location.href = 'app.html#orders?verified=' + (verified ? '1' : '0');
 }
 checkPendingPaystackPayment();
 
 // Deep-link handoff from index.html's "Your orders" list — it links here
 // as status.html?email=...&order=..., so a buyer who already verified
 // their email once in this browser (index.html and this page share the
-// same Amana.getSessionToken cache, keyed by email) never has to retype
+// same KasuwarAmana.getSessionToken cache, keyed by email) never has to retype
 // it or wait for a fresh OTP just to see a status page they already
 // unlocked minutes earlier. The order id, if present, gets scrolled to
 // and briefly highlighted once the list renders, since "Your orders"
@@ -1526,7 +1602,7 @@ var deepLinkOrderId = null;
   deepLinkOrderId = params.get('order') || null;
   if(!email) return;
 
-  var cachedToken = Amana.getSessionToken(email);
+  var cachedToken = KasuwarAmana.getSessionToken(email);
   if(!cachedToken) return; // no valid cached session — fall back to the normal login panel
 
   session.email = email;

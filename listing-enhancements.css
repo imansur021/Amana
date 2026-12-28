@@ -1,0 +1,142 @@
+/* Kasuwar Amana — Listing Enhancements styles */
+
+/* Sale countdown */
+.sale-countdown-full{ background:linear-gradient(135deg,#C0392B,#E74C3C); color:#fff; border-radius:10px; padding:10px 14px; text-align:center; margin:10px 0; }
+.sale-countdown-full .sc-label{ display:block; font-size:11px; letter-spacing:.05em; text-transform:uppercase; opacity:.9; }
+.sale-countdown-full .sc-time{ display:block; font-family:var(--font-mono); font-size:20px; font-weight:700; margin-top:2px; }
+.sale-countdown-full.sc-ended{ background:#7d7d7d; }
+.sale-countdown-compact{ font-size:12px; color:#C0392B; font-weight:600; margin-top:4px; }
+
+/* Lightbox */
+.ka-lightbox{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:9999; }
+.ka-lightbox.open{ display:flex; }
+.ka-lightbox-backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.95); }
+.ka-lightbox-frame{ position:relative; max-width:92vw; max-height:88vh; display:flex; align-items:center; justify-content:center; z-index:1; touch-action:pan-y; }
+.ka-lightbox-frame img, .ka-lightbox-frame video{ max-width:92vw; max-height:88vh; object-fit:contain; transition:transform .2s ease; }
+.ka-lightbox-frame img.zoomed{ transform:scale(2); cursor:zoom-out; touch-action:pan-x pan-y; }
+.ka-lightbox-frame img{ cursor:zoom-in; }
+.ka-lightbox-close{ position:absolute; top:16px; right:20px; background:none; border:none; color:#fff; font-size:32px; cursor:pointer; z-index:2; line-height:1; }
+.ka-lightbox-nav{ position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,.12); border:none; color:#fff; font-size:32px; width:48px; height:48px; border-radius:50%; cursor:pointer; z-index:2; }
+.ka-lightbox-nav.prev{ left:16px; }
+.ka-lightbox-nav.next{ right:16px; }
+.ka-lightbox-counter{ position:absolute; bottom:20px; left:50%; transform:translateX(-50%); color:#fff; font-family:var(--font-mono); font-size:13px; opacity:.85; z-index:2; }
+
+/* Quick View button on market cards.
+   Default (desktop/mouse): hidden until hover, sits as a full-width bar.
+   Touch devices have no hover state, so that default would make the
+   button permanently invisible on mobile — the media query below
+   overrides it to a small always-visible icon instead. */
+.ka-quickview-btn{ position:absolute; bottom:10px; left:10px; right:10px; background:rgba(20,20,20,.82); color:#fff; border:none; border-radius:8px; padding:8px 10px; font-size:12.5px; font-weight:600; cursor:pointer; opacity:0; transition:opacity .15s ease; }
+.market-card:hover .ka-quickview-btn, .market-card:focus-within .ka-quickview-btn{ opacity:1; }
+.market-card{ position:relative; }
+
+/* Touch / narrow-screen devices: no hover, and no room for a bottom
+   bar on a 2-column card without covering the title. Shrink it to a
+   round icon-only button in the photo's bottom-right corner instead,
+   always visible, out of the way of the save-heart (top-right) and
+   the title/price text below the photo. */
+@media (hover:none), (max-width:640px){
+  .ka-quickview-btn{
+    top:auto; bottom:8px; left:auto; right:8px; width:34px; height:34px;
+    padding:0; border-radius:50%; opacity:1; font-size:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ka-quickview-btn::before{ content:'\1F441'; font-size:15px; line-height:1; }
+}
+
+/* Quick View modal */
+.ka-quickview{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:9998; padding:20px; }
+.ka-quickview.open{ display:flex; }
+.ka-quickview-backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.6); }
+.ka-quickview-panel{ position:relative; background:#fff; border-radius:14px; max-width:760px; width:100%; max-height:88vh; overflow-y:auto; display:flex; flex-wrap:wrap; padding:20px; gap:20px; animation:kaSlideUp .18s ease; }
+@keyframes kaSlideUp{ from{ transform:translateY(24px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+.ka-quickview-close{ position:absolute; top:10px; right:14px; background:none; border:none; font-size:26px; cursor:pointer; }
+.ka-quickview-media{ flex:1 1 280px; min-width:240px; }
+.ka-quickview-media > img{ width:100%; border-radius:10px; object-fit:cover; max-height:320px; cursor:zoom-in; }
+.ka-quickview-thumbs{ display:flex; gap:6px; margin-top:8px; overflow-x:auto; }
+.ka-quickview-thumbs img{ width:56px; height:56px; object-fit:cover; border-radius:6px; cursor:pointer; flex:0 0 auto; }
+.ka-quickview-info{ flex:1 1 280px; min-width:240px; }
+.ka-quickview-price{ font-family:var(--font-mono); font-size:20px; font-weight:700; margin:6px 0; }
+.ka-quickview-desc{ font-size:13.5px; color:var(--ink-soft); white-space:pre-wrap; margin-bottom:10px; }
+.ka-quickview-stock{ font-size:12.5px; color:var(--ink-soft); margin-bottom:14px; }
+.ka-quickview-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.ka-quickview-spinner{ padding:40px; text-align:center; color:var(--ink-soft); }
+
+/* Image gallery */
+.ka-gallery{ display:flex; flex-direction:column; gap:8px; }
+.ka-gallery-main{ position:relative; overflow:hidden; border-radius:10px; background:#F4EBD3; aspect-ratio:1/1; }
+.ka-gallery-main-img{ width:100%; height:100%; object-fit:cover; cursor:zoom-in; transition:transform .35s ease; display:block; }
+.ka-gallery-main:hover .ka-gallery-main-img{ transform:scale(1.05); }
+.ka-gallery-counter{ position:absolute; bottom:8px; right:10px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:3px 8px; border-radius:999px; }
+.ka-gallery-thumbs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
+.ka-gallery-thumb{ width:56px; height:56px; object-fit:cover; border-radius:6px; cursor:pointer; opacity:.6; border:2px solid transparent; flex:0 0 auto; transition:opacity .15s, border-color .15s; }
+.ka-gallery-thumb:hover{ opacity:.9; }
+.ka-gallery-thumb.active{ opacity:1; border-color:var(--ochre, #C1791C); }
+
+/* Advanced filters */
+.ka-advanced-filters{ background:#fff; border:1px solid #E1D6BA; border-radius:10px; padding:12px 14px; margin:10px 0; display:flex; flex-direction:column; gap:10px; }
+.ka-af-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ka-af-row select{ padding:6px 8px; border-radius:6px; border:1px solid #E1D6BA; font-size:13px; }
+.ka-af-check{ font-size:13px; display:flex; align-items:center; gap:5px; margin-right:14px; margin-bottom:4px; cursor:pointer; }
+
+.ka-af-tags{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.ka-af-tags:empty{ display:none; }
+.ka-filter-tag{ display:inline-flex; align-items:center; gap:5px; background:#FBF3DE; border:1px solid #E1D6BA; border-radius:999px; padding:3px 6px 3px 10px; font-size:12px; color:var(--ink, #2b2417); }
+.ka-filter-tag-x{ border:none; background:none; cursor:pointer; font-size:14px; line-height:1; padding:2px 4px; color:var(--ink-soft, #6b6250); border-radius:50%; }
+.ka-filter-tag-x:hover{ background:#E1D6BA; color:var(--ink, #2b2417); }
+.ka-filter-tag-clear{ border:none; background:none; cursor:pointer; font-size:12px; text-decoration:underline; color:var(--ink-soft, #6b6250); padding:3px 4px; }
+.ka-filter-tag-clear:hover{ color:var(--ink, #2b2417); }
+
+@media (max-width:600px){
+  .ka-quickview-panel{ flex-direction:column; padding:16px; }
+}
+@media (max-width:480px){
+  .ka-quickview{ padding:0; }
+  .ka-quickview-panel{ max-width:none; width:100%; height:100%; max-height:100%; border-radius:0; padding:16px; padding-top:44px; }
+  .ka-quickview-media > img{ max-height:220px; }
+  .ka-quickview-close{ top:8px; right:10px; font-size:30px; width:40px; height:40px; }
+  .ka-quickview-actions{ flex-direction:column; }
+  .ka-quickview-actions button{ width:100%; }
+  .ka-gallery-thumb{ width:44px; height:44px; }
+}
+
+@media (max-width:480px){
+  .ka-lightbox-nav{ width:40px; height:40px; font-size:26px; }
+  .ka-lightbox-nav.prev{ left:6px; }
+  .ka-lightbox-nav.next{ right:6px; }
+  .ka-lightbox-close{ top:10px; right:12px; font-size:28px; width:44px; height:44px; }
+}
+
+@media (max-width:420px){
+  .sale-countdown-full .sc-time{ font-size:17px; }
+  .ka-advanced-filters{ padding:10px; }
+  .ka-af-row{ gap:8px; }
+}
+
+/* Stock variant selector (buyer) */
+.ka-variant-selector{ margin:2px 0 14px; }
+.ka-variant-axis{ margin-bottom:10px; }
+.ka-variant-axis label{ display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:8px; }
+.variant-option-group{ display:flex; gap:8px; flex-wrap:wrap; }
+.variant-option-btn{ padding:8px 14px; border-radius:8px; border:1.5px solid #E1D6BA; background:#fff; font-size:13px; cursor:pointer; transition:border-color .15s, transform .1s; }
+.variant-option-btn.selected{ border-color:var(--ink); font-weight:700; }
+.variant-option-btn.variant-sold-out{ opacity:.45; text-decoration:line-through; cursor:not-allowed; }
+.ka-variant-stock-line{ font-size:12.5px; margin-top:4px; }
+.ka-variant-stock-line.ka-variant-low{ color:#C0392B; }
+.ka-variant-stock-line.ka-variant-out{ color:#7d7d7d; }
+
+/* Stock variant manager (seller) */
+.ka-variant-manager{ border:1px solid #E1D6BA; border-radius:10px; padding:12px; margin-top:10px; }
+.ka-variant-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #F0EAD9; }
+.ka-variant-row:last-child{ border-bottom:none; }
+.ka-variant-row-label{ flex:1; font-size:13px; }
+.ka-variant-stock-input, .ka-variant-price-input{ width:70px; padding:5px 6px; border-radius:6px; border:1px solid #E1D6BA; font-size:13px; }
+.ka-variant-delete-btn{ background:none; border:none; font-size:18px; color:#C0392B; cursor:pointer; line-height:1; padding:2px 6px; }
+.ka-variant-manager-add{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+.ka-variant-manager-add input{ padding:6px 8px; border-radius:6px; border:1px solid #E1D6BA; font-size:13px; flex:1 1 90px; min-width:70px; }
+
+@media (max-width:480px){
+  .variant-option-btn{ flex:1 1 calc(50% - 4px); text-align:center; min-width:90px; }
+  .ka-variant-manager-add{ flex-direction:column; align-items:stretch; }
+  .ka-variant-manager-add input{ width:100%; }
+}

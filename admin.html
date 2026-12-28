@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amana — Orders</title>
+<title>Kasuwar Amana · Admin</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-enhancements.css">
 <style>
   /* Same design tokens as index.html/status.html/rider.html — this used
      to be a totally separate dark/amber theme with no relation to the
@@ -161,12 +160,14 @@
   .badge.pending_review { background: var(--pending); color: var(--cream); }
   .badge.approved { background: var(--arrived); color: var(--cream); }
   .badge.rejected { background: var(--cancelled); color: var(--cream); }
+  .badge.removed { background: var(--cancelled); color: var(--cream); }
   .badge.held { background: var(--shipped); color: var(--cream); }
   .badge.released { background: var(--arrived); color: var(--cream); }
   .badge.refunded { background: var(--cancelled); color: var(--cream); }
   .badge.not_applicable { background: var(--pending); color: var(--cream); }
   .badge.claimed { background: var(--ochre-light); color: var(--cream); }
   .order.claimed-paid { border-color: var(--ochre-light); box-shadow: 0 0 0 1px var(--ochre-light) inset; }
+  .order.disputed { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; }
   .source-tag {
     display: inline-block; font-size: 10px; font-weight: 600; text-transform: uppercase;
     letter-spacing: 0.03em; padding: 2px 7px; border-radius: 100px;
@@ -261,55 +262,136 @@
   .logo em{ font-style:normal; color:var(--ochre-light); }
   .logo-mark{ width:24px; height:24px; flex-shrink:0; }
   .header-tag{ font-size:12.5px; color:#C9CEE0; font-family:var(--font-mono); }
+
+  /* Stats tab — small metric cards + a simple rider-performance table.
+     Kept in this theme's tokens (parchment/ochre) same as everything
+     else, rather than the old dark/amber palette this used to use. */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .stat-card .label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    font-family: var(--font-body);
+  }
+  .stat-card .value {
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 700;
+    font-family: var(--font-display);
+  }
+  .stat-card .sub-value {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+    font-family: var(--font-body);
+  }
+  .stats-section-title {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    margin: 24px 0 10px;
+    font-family: var(--font-display);
+  }
+  .rider-stats-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .rider-stats-table th, .rider-stats-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .rider-stats-table th {
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+  .rider-stats-table td { color: var(--text); }
+
+  /* Customers tab — reuses .listing card styling, just needs a search box. */
+  .customer-search {
+    margin-bottom: 16px;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid #C9BFA4;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    width: 100%;
+    max-width: 340px;
+  }
 </style>
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="admin.css">
+<meta name="robots" content="noindex,nofollow">
 </head>
-<body>
-
-<div class="site-header">
-  <div class="logo">
-    <svg class="logo-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g transform="translate(50,52)">
-        <path d="M0,-30 L26,-19.5 L26,2.5 C26,21 14,32.5 0,37.5 C-14,32.5 -26,21 -26,2.5 L-26,-19.5 Z" fill="#AB5B2E"/>
-        <path d="M0,-30 L26,-19.5 L26,2.5 C26,21 14,32.5 0,37.5 Z" fill="#8A481F"/>
-        <path d="M-13,2.5 L-4,13 L15.5,-9" fill="none" stroke="#F6F1E4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-    </svg>
-    Aman<em>a</em>
-  </div>
-  <span class="header-tag">Admin</span>
-</div>
-
-<div id="login">
-  <h1 style="display:flex; align-items:center; gap:8px;">
-    Admin login
-  </h1>
-  <div class="sub">Enter your admin key to view orders.</div>
-  <input id="keyInput" type="password" placeholder="Admin key" autocomplete="off">
-  <button id="loginBtn" style="width:100%">Enter</button>
-  <div class="error" id="loginError"></div>
-</div>
-
+<body class="ka-admin">
+<main id="login">
+  <a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
+  <form id="adminLogin">
+    <span class="admin-label"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg> ADMIN CENTRE</span>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to manage orders, listings and deliveries.</p>
+    <label for="keyInput">Admin key</label>
+    <input id="keyInput" type="password" placeholder="Enter your admin key" autocomplete="current-password" required>
+    <button type="submit" id="loginBtn">Sign in <svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+    <div class="error" id="loginError" role="alert"></div>
+  </form>
+  <a class="back-shop" href="./">Return to marketplace</a>
+</main>
 <div id="app">
-  <div class="tabs">
-    <button class="tab active" id="tabOrders">Orders</button>
-    <button class="tab" id="tabListings">Listings <span class="tab-count" id="pendingCount" style="display:none;"></span></button>
-    <button class="tab" id="tabSellers">Sellers <span class="tab-count" id="pendingSellerCount" style="display:none;"></span></button>
-    <button class="tab" id="tabRiders">Riders</button>
-  </div>
-
-  <div class="toolbar">
-    <div>
-      <h1 id="panelTitle">Orders</h1>
-      <div class="sub" id="countLabel">Loading…</div>
+  <aside class="admin-side">
+    <a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
+    <span class="admin-label">ADMIN CENTRE</span>
+    <nav class="tabs" aria-label="Manage the marketplace">
+      <button class="tab" id="tabOrders"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#package"/></svg>Orders<span class="tab-count" aria-label="Open disputes" id="disputedCount" style="display:none"></span></button>
+      <button class="tab" id="tabListings"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#tag"/></svg>Listings<span class="tab-count" id="pendingCount" style="display:none"></span></button>
+      <button class="tab" id="tabSellers"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#store"/></svg>Sellers<span class="tab-count" id="pendingSellerCount" style="display:none"></span></button>
+      <button class="tab" id="tabRiders"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#truck"/></svg>Riders</button>
+      <button class="tab" id="tabCustomers"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#user"/></svg>Customers</button>
+      <button class="tab" id="tabStats"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#stats"/></svg>Reports</button>
+    </nav>
+    <div class="admin-bottom"><a href="./" target="_blank" rel="noopener"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#store"/></svg> View storefront</a>
+      <button id="logoutBtn"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#out"/></svg> Sign out</button></div>
+  </aside>
+  <main class="admin-main" id="adminMain">
+    <header class="admin-top">
+      <button id="adminSearch" type="button"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#search"/></svg> <span>Search orders, people, listings</span><kbd>Ctrl K</kbd></button>
+      <button id="auditToggle" aria-expanded="false" type="button"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg> Audit log</button>
+      <button id="mobileSignOut" type="button" aria-label="Sign out"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#out"/></svg></button>
+    </header>
+    <div id="quickActions"></div>
+    <div class="admin-summary">
+      <div class="summary-head"><h2>Today at a glance</h2><span id="metricsTime">Loading summary…</span></div>
+      <div id="adminQuickStats"></div>
     </div>
-    <div class="top-right">
+    <div id="adminAlerts"></div>
+    <section class="ka-worklist">
+      <div class="toolbar">
+        <div><h1 id="panelTitle">Orders</h1><span class="sub" id="countLabel" role="status">Loading…</span></div>
+        <button id="refreshQueue" type="button" class="ghost">Refresh</button>
+      </div>
       <div class="filters" id="filters"></div>
-      <button class="ghost" id="logoutBtn">Log out</button>
-    </div>
-  </div>
-
+      <div id="queueMessage" role="status" hidden></div>
   <div id="ordersPanel"><div id="list"></div></div>
-  <div id="listingsPanel" style="display:none;"><div id="listingsList"></div></div>
+  <div id="listingsPanel" style="display:none;"><div id="listingsBulkBar"></div><div id="listingsList"></div></div>
   <div id="sellersPanel" style="display:none;"><div id="sellersList"></div></div>
   <div id="ridersPanel" style="display:none;">
     <div id="riderApplicationsWrap" style="margin-bottom:16px; display:none;">
@@ -324,6 +406,14 @@
           <input id="newRiderPhone" type="text" placeholder="Rider phone" style="padding:8px 10px; flex:1; min-width:140px;">
           <button id="addRiderBtn">Add rider</button>
         </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center;">
+          <input id="newRiderEmail" type="email" placeholder="Rider email (optional — enables email alerts)" style="padding:8px 10px; flex:1; min-width:140px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img id="newRiderPhotoPreview" style="display:none; width:32px; height:32px; border-radius:50%; object-fit:cover;" alt="">
+            <button type="button" id="newRiderPhotoBtn" class="ghost small">Add photo (optional)</button>
+            <input id="newRiderPhotoInput" type="file" accept="image/*" style="display:none;">
+          </div>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
           <input id="newRiderBankName" type="text" placeholder="Bank name (optional, for auto-payout)" style="padding:8px 10px; flex:1; min-width:140px;">
           <input id="newRiderAccountNumber" type="text" placeholder="Account number" style="padding:8px 10px; flex:1; min-width:140px;">
@@ -333,25 +423,39 @@
     </div>
     <div id="ridersList"></div>
   </div>
+  <div id="customersPanel" style="display:none;">
+    <div id="customersList"></div>
+  </div>
+  <div id="statsPanel" style="display:none;">
+    <div id="statsContent" class="sub">Loading…</div>
+  </div>
+    </section>
+    <div id="adminActivityFeed"></div>
+  </main>
 </div>
 
-<script src="amana-shared.js"></script>
+
+<script src="kasuwaramana-shared.js"></script>
+<script src="admin-enhancements.js"></script>
 <script>
   // Point this at your deployed backend. Defaults to same-origin, which
   // works if this file is served by the backend itself; override if hosted
   // separately (e.g. static file host) — set window.API_BASE before this
   // script runs, or just hardcode it below.
-  const API_BASE = window.API_BASE || 'https://amana-backend-ln2p.onrender.com';
+  const API_BASE = window.API_BASE || '/api';
 
   const STATUSES = ['pending', 'ordered', 'shipped', 'arrived', 'cancelled'];
   const PAYMENT_STATUSES = ['unpaid', 'paid'];
-  const REVIEW_STATUSES = ['pending_review', 'approved', 'rejected'];
+  const REVIEW_STATUSES = ['pending_review', 'approved', 'rejected', 'removed'];
   const APPLICATION_STATUSES = ['pending', 'approved', 'rejected'];
-  let adminKey = sessionStorage.getItem('amana_admin_key') || '';
+  let adminKey = sessionStorage.getItem('kasuwaramana_admin_key') || '';
   let currentTab = 'orders'; // 'orders' | 'listings' | 'sellers' | 'riders'
+  let queueVersion = 0;
+  let payoutOnly = false;
   let activeRiders = []; // cached for the per-order rider-assignment dropdown
   let currentFilter = null; // order status filter
   let claimedPaidOnly = false; // independent toggle, combinable with status filter
+  let disputedOnly = false; // independent toggle, combinable with status filter and claimedPaidOnly
   let currentReviewFilter = 'pending_review'; // listings review-status filter
   let currentApplicationFilter = 'pending'; // seller application-status filter
 
@@ -370,7 +474,10 @@
     tabListings: document.getElementById('tabListings'),
     tabSellers: document.getElementById('tabSellers'),
     tabRiders: document.getElementById('tabRiders'),
+    tabCustomers: document.getElementById('tabCustomers'),
+    tabStats: document.getElementById('tabStats'),
     pendingCount: document.getElementById('pendingCount'),
+    disputedCount: document.getElementById('disputedCount'),
     pendingSellerCount: document.getElementById('pendingSellerCount'),
     ordersPanel: document.getElementById('ordersPanel'),
     listingsPanel: document.getElementById('listingsPanel'),
@@ -380,14 +487,30 @@
     riderApplicationsList: document.getElementById('riderApplicationsList'),
     newRiderName: document.getElementById('newRiderName'),
     newRiderPhone: document.getElementById('newRiderPhone'),
+    newRiderEmail: document.getElementById('newRiderEmail'),
+    newRiderPhotoBtn: document.getElementById('newRiderPhotoBtn'),
+    newRiderPhotoInput: document.getElementById('newRiderPhotoInput'),
+    newRiderPhotoPreview: document.getElementById('newRiderPhotoPreview'),
     newRiderBankName: document.getElementById('newRiderBankName'),
     newRiderAccountNumber: document.getElementById('newRiderAccountNumber'),
     newRiderAccountName: document.getElementById('newRiderAccountName'),
     addRiderBtn: document.getElementById('addRiderBtn'),
     listingsList: document.getElementById('listingsList'),
+    listingsBulkBar: document.getElementById('listingsBulkBar'),
     sellersPanel: document.getElementById('sellersPanel'),
     sellersList: document.getElementById('sellersList'),
+    customersPanel: document.getElementById('customersPanel'),
+    customersList: document.getElementById('customersList'),
+    statsPanel: document.getElementById('statsPanel'),
+    statsContent: document.getElementById('statsContent'),
+    dashboardWelcome: document.getElementById('dashboardWelcome'),
+    quickActions: document.getElementById('quickActions'),
+    adminAlerts: document.getElementById('adminAlerts'),
+    adminMetricsBar: document.getElementById('adminMetricsBar'),
+    adminQuickStats: document.getElementById('adminQuickStats'),
+    adminActivityFeed: document.getElementById('adminActivityFeed'),
   };
+
 
   function fmtDate(iso) {
     const d = new Date(iso + 'Z');
@@ -399,7 +522,10 @@
   }
 
   async function api(path, opts = {}) {
+    const activeKey = adminKey;
+    if (!activeKey) throw new Error('Please sign in again.');
     const res = await fetch(API_BASE + path, {
+      signal: AbortSignal.timeout(60000),
       ...opts,
       headers: {
         'Content-Type': 'application/json',
@@ -407,6 +533,7 @@
         ...(opts.headers || {}),
       },
     });
+    if (activeKey !== adminKey) throw new Error('Session changed.');
     if (res.status === 401) {
       logout();
       throw new Error('Not authorized — check your admin key.');
@@ -433,6 +560,19 @@
       if (claimedPaidOnly) claimBtn.classList.add('active');
       claimBtn.onclick = () => { claimedPaidOnly = !claimedPaidOnly; loadOrders(); };
       el.filters.appendChild(claimBtn);
+
+      const disputeBtn = document.createElement('button');
+      disputeBtn.textContent = disputedOnly ? '✓ Disputed' : 'Disputed';
+      disputeBtn.style.marginLeft = '8px';
+      disputeBtn.style.color = disputedOnly ? '' : 'var(--red)';
+      if (disputedOnly) disputeBtn.classList.add('active');
+      disputeBtn.onclick = () => { disputedOnly = !disputedOnly; loadOrders(); };
+      el.filters.appendChild(disputeBtn);
+      const payoutBtn = document.createElement('button');
+      payoutBtn.textContent = 'Payouts due';
+      payoutBtn.classList.toggle('active', payoutOnly);
+      payoutBtn.onclick = () => { payoutOnly = !payoutOnly; loadOrders(); };
+      el.filters.appendChild(payoutBtn);
     } else if (currentTab === 'listings') {
       const options = [{ label: 'All', value: null }, ...REVIEW_STATUSES.map(s => ({ label: s.replace('_', ' '), value: s }))];
       el.filters.innerHTML = '';
@@ -443,7 +583,7 @@
         btn.onclick = () => { currentReviewFilter = opt.value; loadListings(); };
         el.filters.appendChild(btn);
       });
-    } else {
+    } else if (currentTab === 'sellers') {
       const options = [{ label: 'All', value: null }, ...APPLICATION_STATUSES.map(s => ({ label: s, value: s }))];
       el.filters.innerHTML = '';
       options.forEach(opt => {
@@ -453,30 +593,46 @@
         btn.onclick = () => { currentApplicationFilter = opt.value; loadSellers(); };
         el.filters.appendChild(btn);
       });
+    } else {
+      el.filters.innerHTML = '';
     }
   }
 
+
   function switchTab(tab) {
+    queueVersion++;
+    document.getElementById('queueMessage').hidden = true;
+    document.querySelectorAll('.tab').forEach(btn => btn.setAttribute('aria-current',String(btn.id.toLowerCase() === 'tab' + tab)));
     currentTab = tab;
     el.tabOrders.classList.toggle('active', tab === 'orders');
     el.tabListings.classList.toggle('active', tab === 'listings');
     el.tabSellers.classList.toggle('active', tab === 'sellers');
     el.tabRiders.classList.toggle('active', tab === 'riders');
+    el.tabCustomers.classList.toggle('active', tab === 'customers');
+    el.tabStats.classList.toggle('active', tab === 'stats');
     el.ordersPanel.style.display = tab === 'orders' ? 'block' : 'none';
     el.listingsPanel.style.display = tab === 'listings' ? 'block' : 'none';
     el.sellersPanel.style.display = tab === 'sellers' ? 'block' : 'none';
     el.ridersPanel.style.display = tab === 'riders' ? 'block' : 'none';
-    el.filters.innerHTML = tab === 'riders' ? '' : el.filters.innerHTML;
-    el.panelTitle.textContent = tab === 'orders' ? 'Orders' : tab === 'listings' ? 'Listings' : tab === 'sellers' ? 'Sellers' : 'Riders';
-    if (tab === 'orders') loadOrders();
-    else if (tab === 'listings') loadListings();
-    else if (tab === 'sellers') loadSellers();
-    else loadRiders();
+    el.customersPanel.style.display = tab === 'customers' ? 'block' : 'none';
+    el.statsPanel.style.display = tab === 'stats' ? 'block' : 'none';
+    renderFilters();
+    el.panelTitle.textContent = tab === 'orders' ? 'Orders' : tab === 'listings' ? 'Listings' : tab === 'sellers' ? 'Sellers' : tab === 'riders' ? 'Riders' : tab === 'customers' ? 'Customers' : 'Reports';
+    document.title = el.panelTitle.textContent + ' · Kasuwar Amana Admin';
+    const selected = document.querySelector('.tab.active');
+    if (selected && matchMedia('(max-width: 860px)').matches) {
+      selected.scrollIntoView({block:'nearest', inline:'nearest'});
+    }
+    return {orders: loadOrders, listings: loadListings, sellers: loadSellers,
+      customers: loadCustomers, riders: loadRiders, stats: loadStats}[tab]();
   }
   el.tabOrders.onclick = () => switchTab('orders');
   el.tabListings.onclick = () => switchTab('listings');
   el.tabSellers.onclick = () => switchTab('sellers');
   el.tabRiders.onclick = () => switchTab('riders');
+  el.tabCustomers.onclick = () => switchTab('customers');
+  el.tabStats.onclick = () => switchTab('stats');
+
 
   function renderOrders(orders) {
     el.list.innerHTML = '';
@@ -493,9 +649,10 @@
       const isClaimedUnpaid = !!order.claimed_paid_at && order.payment_status === 'unpaid';
       const isMarketplace = order.order_type === 'marketplace';
       const card = document.createElement('div');
-      card.className = 'order' + (isClaimedUnpaid ? ' claimed-paid' : '');
+      card.dataset.record = order.id;
+      card.className = 'order' + (isClaimedUnpaid ? ' claimed-paid' : '') + (order.disputed_at ? ' disputed' : '');
       const deliveryLine = order.delivery_zone
-        ? `<div class="meta">Delivery: ${escapeHtml(Amana.deliveryZoneLabel(order.delivery_zone))}${order.delivery_fee_ngn ? ' · ' + fmtNaira(order.delivery_fee_ngn) + ' rider fee' : ''}${order.rider_name ? ' · rider: ' + escapeHtml(order.rider_name) + (order.rider_phone ? ' (' + escapeHtml(order.rider_phone) + ')' : '') : ' · no rider assigned'}${order.handoff_verified_at ? ' · handoff code verified' : ''}${order.rider_pod_photo_url ? ' · <a href="' + escapeHtml(order.rider_pod_photo_url) + '" target="_blank" rel="noopener">delivery photo</a>' : ''}${order.rider_lat && order.rider_lng ? ' · <a href="https://www.google.com/maps?q=' + order.rider_lat + ',' + order.rider_lng + '" target="_blank" rel="noopener">live location</a>' : ''}</div>`
+        ? `<div class="meta">Delivery: ${escapeHtml(KasuwarAmana.deliveryZoneLabel(order.delivery_zone))}${order.delivery_fee_ngn ? ' · ' + fmtNaira(order.delivery_fee_ngn) + ' rider fee' : ''}${order.rider_name ? ' · rider: ' + escapeHtml(order.rider_name) + (order.rider_phone ? ' (' + escapeHtml(order.rider_phone) + ')' : '') : ' · no rider assigned'}${order.handoff_verified_at ? ' · handoff code verified' : ''}${order.rider_pod_photo_url ? ' · <a href="' + escapeHtml(order.rider_pod_photo_url) + '" target="_blank" rel="noopener">delivery photo</a>' : ''}${order.rider_lat && order.rider_lng ? ' · <a href="https://www.google.com/maps?q=' + order.rider_lat + ',' + order.rider_lng + '" target="_blank" rel="noopener">live location</a>' : ''}</div>`
         : '';
       // Rider issue reports (see POST /orders/:id/rider-issue) — a rider
       // flagging a problem from their no-login link. Purely a heads-up for
@@ -504,25 +661,35 @@
         ? `<div class="meta" style="color:#a3372e;">⚠ Rider reported: ${escapeHtml(order.rider_issue_note)}${order.rider_issue_reported_at ? ' (' + new Date(order.rider_issue_reported_at.replace(' ', 'T') + 'Z').toLocaleString() + ')' : ''}</div>`
         : '';
       // Delivery-contact snapshots taken at order creation (see
-      // amana-backend routes/orders.js) — shown here so admin/rider
+      // kasuwaramana-backend routes/orders.js) — shown here so admin/rider
       // coordination never has to fall back to WhatsApp just to get a
       // phone number or address. Only marketplace orders have these.
       const contactLine = isMarketplace && (order.buyer_name || order.seller_name)
         ? `<div class="meta">${order.buyer_name ? 'Buyer: ' + escapeHtml(order.buyer_name) + (order.buyer_phone ? ' (' + escapeHtml(order.buyer_phone) + ')' : '') + (order.buyer_address ? ' — ' + escapeHtml(order.buyer_address) : '') : ''}</div>
            ${order.seller_name ? `<div class="meta">Seller: ${escapeHtml(order.seller_name)}${order.seller_phone ? ' (' + escapeHtml(order.seller_phone) + ')' : ''}${order.seller_address ? ' — ' + escapeHtml(order.seller_address) : ''}</div>` : ''}`
         : '';
-      // Tracking status, sourced orders only — see amana-backend
+      // Tracking status, sourced orders only — see kasuwaramana-backend
       // lib/trackingSync.js. Shows what the last carrier poll saw so admin
       // doesn't have to check a tracking site separately to know whether
       // it's working.
       const trackingLine = !isMarketplace && order.tracking_number
         ? `<div class="meta">Tracking: ${escapeHtml(order.tracking_number)}${order.tracking_checked_at ? ' · last checked ' + fmtDate(order.tracking_checked_at) : ' · not yet checked'}</div>`
         : '';
+      // Buyer-raised dispute (see POST /orders/:id/dispute) — this was
+      // previously invisible anywhere in admin.html; a dispute existing
+      // only held back auto-release with no on-screen signal at all.
+      // Resolving it is just releasing or refunding via the payout
+      // controls below (see PATCH /orders/:id/payout, which clears
+      // disputed_at as a side effect of either outcome).
+      const disputeLine = order.disputed_at
+        ? `<div class="meta" style="color:#a3372e; font-weight:600;">⚠ Disputed ${fmtDate(order.disputed_at)}${order.dispute_reason ? ': ' + escapeHtml(order.dispute_reason) : ''}</div>`
+        : '';
       card.innerHTML = `
         <div class="info">
           <div class="item">${escapeHtml(order.item_name)}${isMarketplace ? ' <span class="source-tag">Marketplace</span>' : ''}</div>
-          <div class="meta">${order.email} · ${fmtDate(order.created_at)}${isMarketplace ? ' · seller ' + escapeHtml(order.seller_email || '—') : ''}</div>
-          <div class="price">$${order.price_usd} → ${fmtNaira(order.total_ngn)}</div>
+          <div class="meta">${escapeHtml(order.email)} · ${fmtDate(order.created_at)}${isMarketplace ? ' · seller ' + escapeHtml(order.seller_email || '—') : ''}</div>
+          <div class="price">${fmtNaira(order.total_ngn)}</div>
+          ${disputeLine}
           ${deliveryLine}
           ${riderIssueLine}
           ${contactLine}
@@ -831,9 +998,60 @@
           controls.appendChild(releaseBtn);
           controls.appendChild(refundBtn);
         }
+
+        if (order.payout_status === 'payout_failed') {
+          payoutBadge.title = order.payout_failure_reason || 'Transfer failed';
+
+          const reasonEl = document.createElement('span');
+          reasonEl.style.fontSize = '12px';
+          reasonEl.style.color = '#b3261e';
+          reasonEl.textContent = order.payout_failure_reason || 'Transfer failed — reason unknown';
+          controls.appendChild(reasonEl);
+
+          const retryBtn = document.createElement('button');
+          retryBtn.className = 'ghost';
+          retryBtn.style.padding = '6px 12px';
+          retryBtn.style.fontSize = '13px';
+          retryBtn.textContent = 'Retry payout';
+          retryBtn.onclick = async () => {
+            if (!confirm(`Retry sending ${fmtNaira(order.payout_amount_ngn || 0)} to seller ${order.seller_email}?`)) return;
+            retryBtn.disabled = true;
+            try {
+              await api(`/orders/${order.id}/payout/retry`, { method: 'PATCH' });
+              loadOrders();
+            } catch (err) {
+              alert(err.message);
+              retryBtn.disabled = false;
+            }
+          };
+
+          controls.appendChild(retryBtn);
+        }
       }
 
-      card.appendChild(controls);
+      const details = document.createElement('details');
+      details.className = 'order-details';
+      const summary = document.createElement('summary');
+      const reference = document.createElement('span');
+      reference.textContent = '#' + order.id;
+      const title = document.createElement('strong');
+      title.textContent = order.item_name;
+      const customer = document.createElement('span');
+      customer.textContent = order.buyer_name || order.email;
+      const total = document.createElement('strong');
+      total.textContent = fmtNaira(order.total_ngn);
+      const state = document.createElement('span');
+      state.className = 'badge ' + order.status;
+      state.textContent = order.status;
+      const paid = document.createElement('span');
+      paid.className = 'badge ' + order.payment_status;
+      paid.textContent = order.disputed_at ? 'Dispute' : isClaimedUnpaid ? 'Check receipt' : order.payment_status;
+      const item = document.createElement('span');
+      item.className = 'summary-item';
+      item.append(title, reference);
+      summary.append(item, customer, total, state, paid);
+      details.append(summary, card.querySelector('.info'), controls);
+      card.appendChild(details);
       el.list.appendChild(card);
     });
   }
@@ -841,33 +1059,77 @@
   function escapeHtml(str) {
     const d = document.createElement('div');
     d.textContent = str;
-    return d.innerHTML;
+    return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
   async function loadOrders() {
+    if (currentTab !== 'orders' || !adminKey) return;
+    const version = ++queueVersion;
     renderFilters();
     el.countLabel.textContent = 'Loading…';
     try {
       const params = new URLSearchParams();
       if (currentFilter) params.set('status', currentFilter);
       if (claimedPaidOnly) params.set('claimedPaid', 'true');
+      if (disputedOnly) params.set('disputed', 'true');
       const query = params.toString() ? `?${params.toString()}` : '';
       const [{ orders }, ridersResp] = await Promise.all([
         api('/orders' + query),
         api('/riders?active=true').catch(() => ({ riders: [] })),
       ]);
+      if (version !== queueVersion) return;
       activeRiders = ridersResp.riders || [];
-      renderOrders(orders);
+      renderOrders(payoutOnly ? orders.filter(o => ['held','payout_failed'].includes(o.payout_status)) : orders);
     } catch (err) {
+      if (version !== queueVersion) return;
       el.list.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
       el.countLabel.textContent = '';
     }
     checkPendingCount();
+    checkDisputedCount();
   }
 
-  function conditionLabel(c) { return Amana.conditionLabel(c); }
+  function conditionLabel(c) { return KasuwarAmana.conditionLabel(c); }
 
-  function categoryLabel(c) { return Amana.categoryLabel(c); }
+  function categoryLabel(c) { return KasuwarAmana.categoryLabel(c); }
+
+  // Bulk approve/reject for pending listings — see createBulkSelection in
+  // admin-enhancements.js and POST /admin/bulk/listings/{approve,reject}.
+  // Initialized once; render() is called again every time renderListings
+  // runs below so the bar reflects the current listing set (and clears
+  // itself if a selected id is no longer on the page after a reload).
+  const listingsBulkSelection = typeof createBulkSelection === 'function'
+    ? createBulkSelection(el.listingsBulkBar, [
+        {
+          label: 'Approve selected',
+          onClick: async (ids) => {
+            try {
+              await api('/admin/bulk/listings/approve', { method: 'POST', body: JSON.stringify({ ids }) });
+              if (typeof showAdminToast === 'function') showAdminToast(`${ids.length} listing${ids.length === 1 ? '' : 's'} approved.`, 'success');
+              listingsBulkSelection.clear();
+              loadListings();
+            } catch (err) {
+              alert(err.message);
+            }
+          },
+        },
+        {
+          label: 'Reject selected',
+          onClick: async (ids) => {
+            const reviewNote = prompt('Optional reason for rejecting these listings:') || null;
+            try {
+              await api('/admin/bulk/listings/reject', { method: 'POST', body: JSON.stringify({ ids, reviewNote }) });
+              if (typeof showAdminToast === 'function') showAdminToast(`${ids.length} listing${ids.length === 1 ? '' : 's'} rejected.`, 'warning');
+              listingsBulkSelection.clear();
+              loadListings();
+            } catch (err) {
+              alert(err.message);
+            }
+          },
+        },
+      ])
+    : null;
+  if (listingsBulkSelection) listingsBulkSelection.render(); // hidden until something is selected
 
   function renderListings(listings) {
     el.listingsList.innerHTML = '';
@@ -882,6 +1144,7 @@
 
     listings.forEach(listing => {
       const card = document.createElement('div');
+      card.dataset.record = listing.id;
       card.className = 'listing';
 
       const photos = document.createElement('div');
@@ -897,8 +1160,8 @@
       const info = document.createElement('div');
       info.className = 'info';
       const deliveryMeta = listing.delivery_area === 'katsina_only'
-        ? `${Amana.deliveryAreaLabel(listing.delivery_area)} · ${Amana.deliveryZoneLabel(listing.delivery_zone)} (${fmtNaira(listing.delivery_fee_ngn || 0)} rider fee)`
-        : Amana.deliveryAreaLabel(listing.delivery_area);
+        ? `${KasuwarAmana.deliveryAreaLabel(listing.delivery_area)} · ${KasuwarAmana.deliveryZoneLabel(listing.delivery_zone)} (${fmtNaira(listing.delivery_fee_ngn || 0)} rider fee)`
+        : KasuwarAmana.deliveryAreaLabel(listing.delivery_area);
       info.innerHTML = `
         <div class="item">${escapeHtml(listing.item_name)}</div>
         <div class="desc">${escapeHtml(listing.description)}</div>
@@ -915,6 +1178,18 @@
       badge.className = 'badge ' + listing.review_status;
       badge.textContent = listing.review_status.replace('_', ' ');
       controls.appendChild(badge);
+
+      // Bulk-select checkbox — only on pending listings, since bulk
+      // approve/reject only makes sense for the review queue (same scope
+      // as the single-item approve/reject buttons right below it).
+      if (listing.review_status === 'pending_review' && listingsBulkSelection) {
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'admin-select-checkbox';
+        checkbox.checked = listingsBulkSelection.has(listing.id);
+        checkbox.onchange = () => listingsBulkSelection.toggle(listing.id, checkbox.checked);
+        controls.insertBefore(checkbox, badge);
+      }
 
       if (listing.review_status === 'pending_review') {
         const row = document.createElement('div');
@@ -947,6 +1222,47 @@
         controls.appendChild(row);
       }
 
+      // Take down / restore — for listings that already made it live and
+      // now need pulling (or un-pulling). Separate from the
+      // approve/reject pair above, which only applies pre-approval. See
+      // PATCH /listings/:id/takedown and /:id/restore in the backend.
+      if (listing.review_status === 'approved') {
+        const takedownBtn = document.createElement('button');
+        takedownBtn.className = 'reject small';
+        takedownBtn.textContent = 'Take down';
+        takedownBtn.onclick = () => {
+          if (card.querySelector('.note-input')) return;
+          const note = document.createElement('textarea');
+          note.className = 'note-input';
+          note.placeholder = 'Optional reason (shown to seller)…';
+          const confirmBtn = document.createElement('button');
+          confirmBtn.className = 'reject small';
+          confirmBtn.style.marginTop = '6px';
+          confirmBtn.textContent = 'Confirm take down';
+          confirmBtn.onclick = () => takedownListing(listing.id, note.value.trim() || null, card);
+          controls.appendChild(note);
+          controls.appendChild(confirmBtn);
+        };
+        controls.appendChild(takedownBtn);
+      }
+
+      if (listing.review_status === 'removed') {
+        const restoreBtn = document.createElement('button');
+        restoreBtn.className = 'ghost small';
+        restoreBtn.textContent = 'Restore';
+        restoreBtn.onclick = () => restoreListing(listing.id, card);
+        controls.appendChild(restoreBtn);
+      }
+
+      // Edit — available regardless of status, so admin can fix a wrong
+      // price/name/description/category on the spot rather than waiting
+      // on the seller. See PATCH /listings/:id/admin-edit.
+      const editBtn = document.createElement('button');
+      editBtn.className = 'ghost small';
+      editBtn.textContent = 'Edit';
+      editBtn.onclick = () => openListingEditForm(listing, card, controls);
+      controls.appendChild(editBtn);
+
       card.appendChild(photos);
       card.appendChild(info);
       card.appendChild(controls);
@@ -969,14 +1285,118 @@
     }
   }
 
+  async function takedownListing(id, reviewNote, card) {
+    const buttons = card.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    try {
+      await api(`/listings/${id}/takedown`, {
+        method: 'PATCH',
+        body: JSON.stringify({ reviewNote }),
+      });
+      loadListings();
+    } catch (err) {
+      alert(err.message);
+      buttons.forEach(b => b.disabled = false);
+    }
+  }
+
+  async function restoreListing(id, card) {
+    const buttons = card.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    try {
+      await api(`/listings/${id}/restore`, { method: 'PATCH' });
+      loadListings();
+    } catch (err) {
+      alert(err.message);
+      buttons.forEach(b => b.disabled = false);
+    }
+  }
+
+  // Inline edit form — swaps the card's info block for editable fields.
+  // Kept minimal on purpose (name/description/price/category only, no
+  // photos/variants/stock) to match what PATCH /:id/admin-edit accepts.
+  function openListingEditForm(listing, card, controls) {
+    if (card.querySelector('.edit-form')) return;
+
+    const form = document.createElement('div');
+    form.className = 'edit-form';
+    form.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-top:10px; width:100%;';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.value = listing.item_name;
+    nameInput.style.cssText = 'padding:8px 10px; font-size:14px;';
+
+    const descInput = document.createElement('textarea');
+    descInput.value = listing.description;
+    descInput.style.cssText = 'padding:8px 10px; font-size:13px; min-height:70px; width:100%;';
+
+    const priceInput = document.createElement('input');
+    priceInput.type = 'number';
+    priceInput.value = listing.price_ngn;
+    priceInput.style.cssText = 'padding:8px 10px; font-size:14px; width:140px;';
+
+    const categorySelect = document.createElement('select');
+    KasuwarAmana.CATEGORIES.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.value;
+      opt.textContent = c.label;
+      if (c.value === listing.category) opt.selected = true;
+      categorySelect.appendChild(opt);
+    });
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'small';
+    saveBtn.textContent = 'Save changes';
+    saveBtn.onclick = async () => {
+      saveBtn.disabled = true;
+      try {
+        await api(`/listings/${listing.id}/admin-edit`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            itemName: nameInput.value.trim(),
+            description: descInput.value.trim(),
+            priceNgn: Number(priceInput.value),
+            category: categorySelect.value,
+          }),
+        });
+        loadListings();
+      } catch (err) {
+        alert(err.message);
+        saveBtn.disabled = false;
+      }
+    };
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'ghost small';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = () => form.remove();
+
+    form.appendChild(nameInput);
+    form.appendChild(descInput);
+    form.appendChild(priceInput);
+    form.appendChild(categorySelect);
+    const btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex; gap:8px;';
+    btnRow.appendChild(saveBtn);
+    btnRow.appendChild(cancelBtn);
+    form.appendChild(btnRow);
+
+    controls.appendChild(form);
+  }
+
   async function loadListings() {
+    if (currentTab !== 'listings' || !adminKey) return;
+    const version = ++queueVersion;
     renderFilters();
     el.countLabel.textContent = 'Loading…';
     try {
       const query = currentReviewFilter ? `?status=${currentReviewFilter}` : '';
       const { listings } = await api('/listings/admin/queue' + query);
+      if (version !== queueVersion) return;
       renderListings(listings);
     } catch (err) {
+      if (version !== queueVersion) return;
       el.listingsList.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
       el.countLabel.textContent = '';
     }
@@ -997,6 +1417,91 @@
     }
   }
 
+  // Surfaces open disputes on the Orders tab itself, so admin sees them
+  // without having to think to click the Disputed filter first — a
+  // dispute sitting unseen is exactly the failure mode this exists to
+  // prevent (see routes/orders.js POST /:id/dispute — previously there
+  // was no UI signal at all that one had been raised).
+  async function checkDisputedCount() {
+    try {
+      const { orders } = await api('/orders?disputed=true');
+      if (orders.length) {
+        el.disputedCount.textContent = orders.length;
+        el.disputedCount.style.display = 'inline-block';
+      } else {
+        el.disputedCount.style.display = 'none';
+      }
+    } catch (err) {
+      // silent — badge is a nice-to-have, not critical path
+    }
+  }
+
+  // Expands/collapses the full-detail panel inline under a seller's card
+  // in the review queue. Fetches lazily (only on first open) and caches
+  // nothing across loadSellers() re-renders — the queue re-fetches from
+  // scratch on every approve/reject anyway, so there's no stale-data risk
+  // worth the complexity of caching this separately.
+  async function toggleSellerDetail(email, panel) {
+    const isOpen = panel.style.display !== 'none';
+    if (isOpen) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+    if (panel.dataset.loaded === 'true') return;
+    panel.innerHTML = '<div class="meta">Loading…</div>';
+    try {
+      const data = await api(`/sellers/${encodeURIComponent(email)}/admin-detail`);
+      renderSellerDetail(panel, data);
+      panel.dataset.loaded = 'true';
+    } catch (err) {
+      panel.innerHTML = `<div class="meta" style="color:#b33;">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderSellerDetail(panel, data) {
+    const { seller, contact, listings, orderStats } = data;
+
+    const contactHtml = contact
+      ? `${escapeHtml(contact.name)} · ${escapeHtml(contact.phone || 'no phone on file')} · ${escapeHtml(contact.address)}`
+      : '<span style="color:#b33;">No delivery contact on file</span>';
+
+    const logoHtml = seller.logo_url
+      ? `<img src="${escapeHtml(seller.logo_url)}" alt="" style="width:48px; height:48px; border-radius:8px; object-fit:cover; vertical-align:middle; margin-right:8px;">`
+      : '';
+
+    const listingsHtml = listings.length
+      ? listings.map(l => `
+          <div style="padding:6px 0; border-bottom:1px solid var(--line, #333);">
+            ${escapeHtml(l.item_name)} — ${fmtNaira(l.price_ngn)}
+            <span class="badge ${l.review_status === 'approved' ? 'approved' : l.review_status === 'rejected' ? 'rejected' : 'pending'}">${escapeHtml(l.review_status)}</span>
+            <span style="color:var(--text-dim); font-size:12px;">
+              · ${l.always_in_stock ? 'always in stock' : (l.stock_qty > 0 ? l.stock_qty + ' in stock' : 'sold out')}
+              · posted ${fmtDate(l.created_at)}
+            </span>
+          </div>
+        `).join('')
+      : '<div class="meta">No listings posted yet.</div>';
+
+    panel.innerHTML = `
+      <div style="margin-bottom:10px;">
+        ${logoHtml}<strong>${escapeHtml(seller.display_name)}</strong>
+        <span style="color:var(--text-dim); font-size:12px;">· seller since ${fmtDate(seller.created_at)}</span>
+      </div>
+      <div class="meta" style="margin-bottom:6px;"><strong>Delivery contact:</strong> ${contactHtml}</div>
+      <div class="meta" style="margin-bottom:6px;">
+        <strong>Orders:</strong> ${orderStats.totalOrders} total ·
+        ${fmtNaira(orderStats.paidOutNgn)} paid out ·
+        ${fmtNaira(orderStats.heldNgn)} held in escrow
+        ${orderStats.disputedOrders ? ` · <span class="badge rejected">${orderStats.disputedOrders} disputed</span>` : ''}
+      </div>
+      <div style="margin-top:10px;">
+        <strong>Listings (${listings.length}):</strong>
+        ${listingsHtml}
+      </div>
+    `;
+  }
+
   function renderSellers(applications) {
     el.sellersList.innerHTML = '';
     el.countLabel.textContent = applications.length
@@ -1010,12 +1515,14 @@
 
     applications.forEach(app => {
       const card = document.createElement('div');
+      card.dataset.record = app.email;
       card.className = 'listing';
 
       const info = document.createElement('div');
       info.className = 'info';
+      info.style.cursor = 'pointer';
       info.innerHTML = `
-        <div class="item">${escapeHtml(app.display_name)}</div>
+        <div class="item">${escapeHtml(app.display_name)} <span style="font-weight:400; font-size:12px; color:var(--text-dim);">(tap for full details)</span></div>
         <div class="meta">${escapeHtml(app.email)} · applied ${fmtDate(app.applied_at)}</div>
         <div class="desc">
           ${escapeHtml(app.bank_name)} · ${escapeHtml(app.account_number)} · ${escapeHtml(app.account_name)}
@@ -1025,11 +1532,20 @@
         </div>
         <div class="desc">
           ID: ${app.id_type ? escapeHtml(app.id_type.toUpperCase()) + ' ' + escapeHtml(app.id_number || '') : '<span style="color:#b33;">Not on file</span>'}
-          ${app.id_photo_url ? ` · <a href="${escapeHtml(app.id_photo_url)}" target="_blank" rel="noopener">view photo</a>` : ''}
           ${app.id_type ? (app.id_verified ? ' · <span class="badge approved">ID verified</span>' : ' · <span class="badge pending">ID not yet verified</span>') : ''}
         </div>
+        ${app.id_photo_url ? `
+        <div class="desc" style="margin-top:6px;">
+          <img src="${escapeHtml(app.id_photo_url)}" alt="Live face photo" style="width:96px; height:96px; object-fit:cover; border-radius:8px; border:1px solid var(--line, #333); cursor:zoom-in;" onclick="window.open('${escapeHtml(app.id_photo_url)}', '_blank')">
+        </div>` : ''}
         ${app.application_note ? `<div class="meta">Note: ${escapeHtml(app.application_note)}</div>` : ''}
+        <div class="seller-detail-panel" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--line, #333);"></div>
       `;
+      const detailPanel = info.querySelector('.seller-detail-panel');
+      info.addEventListener('click', (e) => {
+        if (e.target.tagName === 'A' || e.target.tagName === 'IMG') return; // let links and the face photo work normally
+        toggleSellerDetail(app.email, detailPanel);
+      });
 
       const controls = document.createElement('div');
       controls.className = 'controls';
@@ -1129,13 +1645,17 @@
   }
 
   async function loadSellers() {
+    if (currentTab !== 'sellers' || !adminKey) return;
+    const version = ++queueVersion;
     renderFilters();
     el.countLabel.textContent = 'Loading…';
     try {
       const query = currentApplicationFilter ? `?status=${currentApplicationFilter}` : '';
       const { applications } = await api('/sellers/admin/queue' + query);
+      if (version !== queueVersion) return;
       renderSellers(applications);
     } catch (err) {
+      if (version !== queueVersion) return;
       el.sellersList.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
       el.countLabel.textContent = '';
     }
@@ -1160,8 +1680,14 @@
       const info = document.createElement('div');
       info.className = 'info';
       info.innerHTML = `
-        <div class="item">${escapeHtml(rider.name)}</div>
-        <div class="meta">${escapeHtml(rider.phone)} · ${rider.currentLoad} active ${rider.currentLoad === 1 ? 'delivery' : 'deliveries'} · ${fmtNaira(rider.owedNgn || 0)} owed</div>
+        <div class="item" style="display:flex; align-items:center; gap:8px;">
+          ${rider.photo_url
+            ? `<img src="${escapeHtml(rider.photo_url)}" alt="" style="width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">`
+            : `<div style="width:32px; height:32px; border-radius:50%; background:var(--line, #333); flex-shrink:0;"></div>`
+          }
+          <span>${escapeHtml(rider.name)}</span>
+        </div>
+        <div class="meta">${escapeHtml(rider.phone)}${rider.email ? ' · ' + escapeHtml(rider.email) : ' · no email on file'} · ${rider.currentLoad} active ${rider.currentLoad === 1 ? 'delivery' : 'deliveries'} · ${fmtNaira(rider.owedNgn || 0)} owed</div>
       `;
 
       const controls = document.createElement('div');
@@ -1210,6 +1736,83 @@
         setTimeout(() => { copyLinkBtn.textContent = 'Copy delivery link'; }, 1500);
       };
       controls.appendChild(copyLinkBtn);
+
+      // Existing riders predate the email column (or simply skipped it
+      // at apply-time) — this lets admin backfill one without needing a
+      // separate full edit form, so they can start getting email alerts
+      // (see sendRiderAssignedEmail's role:'rider' branch) going forward.
+      const emailBtn = document.createElement('button');
+      emailBtn.className = 'ghost small';
+      emailBtn.textContent = rider.email ? 'Edit email' : 'Add email';
+      emailBtn.onclick = async () => {
+        const newEmail = window.prompt("Rider's email address:", rider.email || '');
+        if (newEmail === null) return; // cancelled
+        emailBtn.disabled = true;
+        try {
+          await api(`/riders/${rider.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ email: newEmail.trim() }),
+          });
+          loadRiders();
+        } catch (err) {
+          alert(err.message);
+          emailBtn.disabled = false;
+        }
+      };
+      controls.appendChild(emailBtn);
+
+      // Sets the photo shown as the rider's marker on the buyer's live
+      // tracking map (frontend status.html) instead of the generic bike
+      // icon. Riders have no account of their own to upload one through,
+      // so this is done from the admin panel — as an actual image upload
+      // (POST /riders/:id/photo), same as seller logos and buyer avatars,
+      // rather than pasting in a URL.
+      const photoInput = document.createElement('input');
+      photoInput.type = 'file';
+      photoInput.accept = 'image/*';
+      photoInput.style.display = 'none';
+      const photoBtn = document.createElement('button');
+      photoBtn.className = 'ghost small';
+      photoBtn.textContent = rider.photo_url ? 'Edit photo' : 'Add photo';
+      photoBtn.onclick = () => photoInput.click();
+      photoInput.onchange = async () => {
+        const file = photoInput.files[0];
+        if (!file) return;
+        photoBtn.disabled = true;
+        photoBtn.textContent = 'Uploading…';
+        try {
+          await uploadRiderPhoto(rider.id, file);
+          loadRiders();
+        } catch (err) {
+          alert(err.message);
+          photoBtn.disabled = false;
+          photoBtn.textContent = rider.photo_url ? 'Edit photo' : 'Add photo';
+        } finally {
+          photoInput.value = '';
+        }
+      };
+      controls.appendChild(photoBtn);
+      controls.appendChild(photoInput);
+
+      if (rider.photo_url) {
+        const removePhotoBtn = document.createElement('button');
+        removePhotoBtn.className = 'ghost small';
+        removePhotoBtn.textContent = 'Remove photo';
+        removePhotoBtn.onclick = async () => {
+          removePhotoBtn.disabled = true;
+          try {
+            await api(`/riders/${rider.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ photoUrl: '' }),
+            });
+            loadRiders();
+          } catch (err) {
+            alert(err.message);
+            removePhotoBtn.disabled = false;
+          }
+        };
+        controls.appendChild(removePhotoBtn);
+      }
 
       card.appendChild(info);
       card.appendChild(controls);
@@ -1264,36 +1867,87 @@
   }
 
   async function loadRiders() {
+    if (currentTab !== 'riders' || !adminKey) return;
+    const version = ++queueVersion;
     el.filters.innerHTML = '';
     el.countLabel.textContent = 'Loading…';
     loadRiderApplications();
     try {
       const { riders } = await api('/riders');
+      if (version !== queueVersion) return;
       renderRiders(riders);
     } catch (err) {
+      if (version !== queueVersion) return;
       el.ridersList.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
       el.countLabel.textContent = '';
     }
   }
 
+  // The photo file picked for a not-yet-created rider in the "Add a rider"
+  // form. Held here (rather than uploaded immediately) because the upload
+  // endpoint is per-rider (/riders/:id/photo) and this rider has no id
+  // until the POST /riders call below succeeds.
+  let newRiderPhotoFile = null;
+
+  el.newRiderPhotoBtn.onclick = () => el.newRiderPhotoInput.click();
+  el.newRiderPhotoInput.onchange = () => {
+    const file = el.newRiderPhotoInput.files[0];
+    if (!file) return;
+    newRiderPhotoFile = file;
+    el.newRiderPhotoPreview.src = URL.createObjectURL(file);
+    el.newRiderPhotoPreview.style.display = 'inline-block';
+    el.newRiderPhotoBtn.textContent = 'Change photo';
+  };
+
+  // Uploads a rider's profile photo as a file (not a URL) — same
+  // FormData-to-a-dedicated-endpoint pattern as seller logos and buyer
+  // avatars. Returns the resulting hosted photoUrl.
+  async function uploadRiderPhoto(riderId, file) {
+    const form = new FormData();
+    form.append('photo', file);
+    const res = await fetch(`${API_BASE}/riders/${riderId}/photo`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + adminKey },
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not upload photo.');
+    return data.photoUrl;
+  }
+
   el.addRiderBtn.onclick = async () => {
     const name = el.newRiderName.value.trim();
     const phone = el.newRiderPhone.value.trim();
+    const email = el.newRiderEmail.value.trim();
     const bankName = el.newRiderBankName.value.trim();
     const accountNumber = el.newRiderAccountNumber.value.trim();
     const accountName = el.newRiderAccountName.value.trim();
     if (!name || !phone) { alert('Enter both a name and phone number.'); return; }
     el.addRiderBtn.disabled = true;
     try {
-      await api('/riders', {
+      const { rider } = await api('/riders', {
         method: 'POST',
-        body: JSON.stringify({ name, phone, bankName, accountNumber, accountName }),
+        body: JSON.stringify({ name, phone, email, bankName, accountNumber, accountName }),
       });
+      if (newRiderPhotoFile && rider && rider.id) {
+        try {
+          await uploadRiderPhoto(rider.id, newRiderPhotoFile);
+        } catch (photoErr) {
+          // Rider was created fine; only the photo failed — surface it
+          // separately rather than losing the whole submission.
+          alert('Rider added, but the photo upload failed: ' + photoErr.message);
+        }
+      }
       el.newRiderName.value = '';
       el.newRiderPhone.value = '';
+      el.newRiderEmail.value = '';
       el.newRiderBankName.value = '';
       el.newRiderAccountNumber.value = '';
       el.newRiderAccountName.value = '';
+      newRiderPhotoFile = null;
+      el.newRiderPhotoInput.value = '';
+      el.newRiderPhotoPreview.style.display = 'none';
+      el.newRiderPhotoBtn.textContent = 'Add photo (optional)';
       loadRiders();
     } catch (err) {
       alert(err.message);
@@ -1316,44 +1970,371 @@
     }
   }
 
+  // --- Customers tab -------------------------------------------------
+  // Purely read-only, mirroring the sellers/riders admin.js response
+  // shape: { customers, count }. See backend routes/admin.js for the
+  // query — each row is a signup joined against their own orders for
+  // orderCount / totalSpendNgn / lastOrderAt, so admin isn't just
+  // looking at a bare signup list.
+  let customerSearchDebounce = null;
+  let currentCustomerSearch = '';
+
+  function renderCustomers(customers) {
+    el.customersList.innerHTML = '';
+    el.countLabel.textContent = customers.length
+      ? `${customers.length} customer${customers.length === 1 ? '' : 's'}`
+      : 'No customers found.';
+
+    const searchInput = document.createElement('input');
+    searchInput.setAttribute('aria-label','Search customers');
+    searchInput.type = 'text';
+    searchInput.className = 'customer-search';
+    searchInput.placeholder = 'Search by name, email, or phone…';
+    searchInput.value = currentCustomerSearch;
+    searchInput.oninput = () => {
+      clearTimeout(customerSearchDebounce);
+      const val = searchInput.value.trim();
+      customerSearchDebounce = setTimeout(() => {
+        currentCustomerSearch = val;
+        loadCustomers(true);
+      }, 300);
+    };
+    el.customersList.appendChild(searchInput);
+
+    if (!customers.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'Nothing here yet.';
+      el.customersList.appendChild(empty);
+      return;
+    }
+
+    customers.forEach(c => {
+      const card = document.createElement('div');
+      card.dataset.record = c.email;
+      card.className = 'listing';
+
+      const info = document.createElement('div');
+      info.className = 'info';
+      info.innerHTML = `
+        <div class="item">${escapeHtml(c.name)}${c.isSeller ? ' <span class="badge approved" style="font-size:10px;">seller</span>' : ''}${c.banned ? ' <span class="badge rejected" style="font-size:10px;">suspended</span>' : ''}</div>
+        <div class="meta">${escapeHtml(c.email)}${c.phone ? ' · ' + escapeHtml(c.phone) : ''} · joined ${fmtDate(c.created_at)}</div>
+        <div class="desc">${escapeHtml(c.address)}</div>
+        <div class="meta">${c.orderCount} order${c.orderCount === 1 ? '' : 's'} · ${fmtNaira(c.totalSpendNgn)} total spend${c.lastOrderAt ? ' · last order ' + fmtDate(c.lastOrderAt) : ''}</div>
+        ${c.banned && c.ban_reason ? `<div class="meta" style="color:#a3372e;">Suspended${c.banned_at ? ' ' + fmtDate(c.banned_at) : ''}: ${escapeHtml(c.ban_reason)}</div>` : ''}
+      `;
+      card.appendChild(info);
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+
+      const banBtn = document.createElement('button');
+      banBtn.className = c.banned ? 'ghost small' : 'reject small';
+      banBtn.textContent = c.banned ? 'Unsuspend' : 'Suspend';
+      banBtn.onclick = async () => {
+        if (c.banned) {
+          if (!confirm(`Lift suspension for ${c.name} (${c.email})?`)) return;
+          banBtn.disabled = true;
+          try {
+            await api(`/admin/customers/${encodeURIComponent(c.email)}/unban`, { method: 'PATCH' });
+            if (typeof showAdminToast === 'function') showAdminToast(`${c.name} unsuspended.`, 'success');
+            loadCustomers(true);
+          } catch (err) {
+            alert(err.message);
+            banBtn.disabled = false;
+          }
+        } else {
+          const reason = window.prompt(`Reason for suspending ${c.name} (${c.email})? Shown to them on their next login attempt. Leave blank if none.`);
+          if (reason === null) return; // cancelled
+          banBtn.disabled = true;
+          try {
+            await api(`/admin/customers/${encodeURIComponent(c.email)}/ban`, {
+              method: 'PATCH',
+              body: JSON.stringify({ reason: reason.trim() || null }),
+            });
+            if (typeof showAdminToast === 'function') showAdminToast(`${c.name} suspended.`, 'warning');
+            loadCustomers(true);
+          } catch (err) {
+            alert(err.message);
+            banBtn.disabled = false;
+          }
+        }
+      };
+      controls.appendChild(banBtn);
+
+      card.appendChild(controls);
+      el.customersList.appendChild(card);
+    });
+  }
+
+  async function loadCustomers(skipCountReset) {
+    if (currentTab !== 'customers' || !adminKey) return;
+    const version = ++queueVersion;
+    if (!skipCountReset) el.countLabel.textContent = 'Loading…';
+    try {
+      const query = currentCustomerSearch ? `?q=${encodeURIComponent(currentCustomerSearch)}` : '';
+      const { customers } = await api('/admin/customers' + query);
+      if (version !== queueVersion) return;
+      renderCustomers(customers);
+    } catch (err) {
+      if (version !== queueVersion) return;
+      el.customersList.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
+      el.countLabel.textContent = '';
+    }
+  }
+
+  // --- Stats tab -------------------------------------------------------
+  // Falls back to the plain card if admin-enhancements.js didn't load for
+  // some reason, so the Stats tab never breaks outright.
+  function statCard(label, value, subValue, icon, trend) {
+    if (typeof renderEnhancedStatCard === 'function') {
+      return renderEnhancedStatCard(label, value, icon, subValue, trend);
+    }
+    return `
+      <div class="stat-card">
+        <div class="label">${escapeHtml(label)}</div>
+        <div class="value">${value}</div>
+        ${subValue ? `<div class="sub-value">${subValue}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderStats(stats) {
+    const g = stats.gmv;
+    const p = stats.payouts;
+    const t = stats.timeToPayout;
+
+    // Rough day-over-day trend: today's average order value vs. the
+    // 7-day window's average — not a true "yesterday" comparison (the
+    // API doesn't expose a yesterday-only window), but enough to give
+    // the trend arrow real, non-fabricated data rather than a hardcoded
+    // placeholder.
+    const todayAvg = g.today.orderCount ? g.today.gmvNgn / g.today.orderCount : 0;
+    const week7Avg = g.last7Days.orderCount ? g.last7Days.gmvNgn / g.last7Days.orderCount : 0;
+    const avgTrend = typeof calculateChange === 'function' ? calculateChange(todayAvg, week7Avg) : null;
+
+    const gmvCards = `
+      <div class="stats-section-title">Gross merchandise value (paid orders)</div>
+      <div class="stats-grid">
+        ${statCard('Today', fmtNaira(g.today.gmvNgn), `${g.today.orderCount} order${g.today.orderCount === 1 ? '' : 's'}`, '📦', avgTrend)}
+        ${statCard('Last 7 days', fmtNaira(g.last7Days.gmvNgn), `${g.last7Days.orderCount} order${g.last7Days.orderCount === 1 ? '' : 's'}`, '💰')}
+        ${statCard('Last 30 days', fmtNaira(g.last30Days.gmvNgn), `${g.last30Days.orderCount} order${g.last30Days.orderCount === 1 ? '' : 's'}`, '📈')}
+      </div>
+    `;
+
+    const listingCards = `
+      <div class="stats-section-title">Listings</div>
+      <div class="stats-grid">
+        ${statCard('Pending review', stats.listings.pending_review, null, '⏳')}
+        ${statCard('Approved', stats.listings.approved, null, '✅')}
+        ${statCard('Rejected', stats.listings.rejected, null, '❌')}
+      </div>
+    `;
+
+    // Real computed alerts (see GET /admin/alerts) now cover this same
+    // "listings pending review" condition, and any load of the Stats tab
+    // is a natural moment to refresh them — refetching here rather than
+    // writing a one-off banner directly avoids this tab's render
+    // clobbering whatever loadAlertsBell() already put in el.adminAlerts.
+    loadAlertsBell();
+
+    const payoutCards = `
+      <div class="stats-section-title">Escrow &amp; payouts</div>
+      <div class="stats-grid">
+        ${statCard('Currently held', fmtNaira(p.heldNgn), `${p.heldCount} order${p.heldCount === 1 ? '' : 's'} — seller liability right now`)}
+        ${statCard('Released (7d)', fmtNaira(p.releasedThisWeekNgn), `${p.releasedThisWeekCount} order${p.releasedThisWeekCount === 1 ? '' : 's'}`)}
+        ${statCard('Refunded (7d)', p.refundedThisWeekCount)}
+        ${statCard('Rider fees held', fmtNaira(p.riderHeldNgn), `${p.riderHeldCount} deliver${p.riderHeldCount === 1 ? 'y' : 'ies'}`)}
+        ${statCard('Avg time to payout', t.avgHours != null ? `${t.avgHours.toFixed(1)}h` : '—', `based on ${t.sampleSize} release${t.sampleSize === 1 ? '' : 's'}, last 30 days`)}
+      </div>
+    `;
+
+    const riderRows = stats.riders.length
+      ? stats.riders.map(r => `
+          <tr>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${r.deliveriesThisWeek}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="2" style="color:var(--muted);">No active riders yet.</td></tr>`;
+
+    const riderTable = `
+      <div class="stats-section-title">Rider performance (last 7 days)</div>
+      <table class="rider-stats-table">
+        <thead><tr><th>Rider</th><th>Deliveries</th></tr></thead>
+        <tbody>${riderRows}</tbody>
+      </table>
+    `;
+
+    el.statsContent.className = '';
+    el.statsContent.innerHTML = gmvCards + listingCards + payoutCards + riderTable;
+  }
+
+  async function loadStats() {
+    if (currentTab !== 'stats' || !adminKey) return;
+    const version = ++queueVersion;
+    el.countLabel.textContent = 'Rolled up across orders, listings, payouts and riders.';
+    try {
+      const stats = await api('/admin/stats');
+      if (version !== queueVersion) return;
+      renderStats(stats);
+    } catch (err) {
+      if (version !== queueVersion) return;
+      el.statsContent.className = 'empty';
+      el.statsContent.textContent = err.message;
+    }
+  }
+
+  // Alert bell — fetched once on load (see GET /admin/alerts), not on the
+  // 30s poll loop (alerts change far less often than orders/activity).
+  // Renders a small dropdown of computed conditions; clicking the bell
+  // again toggles it closed.
+  async function loadAlertsBell() {
+    if (!el.adminAlerts) return;
+    try {
+      const { alerts } = await api('/admin/alerts');
+      if (!alerts.length) { el.adminAlerts.innerHTML = ''; return; }
+      if (typeof renderAdminAlert === 'function') {
+        el.adminAlerts.innerHTML = alerts.map(a => renderAdminAlert(a.severity, a.title, a.message)).join('');
+      }
+    } catch (err) {
+      // Silent — same "don't break the dashboard over a nice-to-have"
+      // treatment as the rest of this file's background fetches.
+    }
+  }
+
+  // Audit log viewer — minimal: a toggleable panel fetched from
+  // GET /admin/audit-log on open, rather than a full tab, since it's a
+  // secondary/occasional-use view. Reuses the same simple show/hide
+  // pattern as the activity feed's collapse toggle.
+  let auditLogEl = null;
+  async function toggleAuditLog() {
+    if (auditLogEl) {
+      auditLogEl.remove();
+      auditLogEl = null;
+      return;
+    }
+    auditLogEl = document.createElement('div');
+    auditLogEl.id = 'adminAuditLogPanel';
+    auditLogEl.style.cssText = 'background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:16px; max-height:400px; overflow-y:auto;';
+    auditLogEl.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">Loading audit log…</div>';
+    el.quickActions.insertAdjacentElement('afterend', auditLogEl);
+    try {
+      const { entries } = await api('/admin/audit-log?limit=50');
+      if (!auditLogEl) return;
+      auditLogEl.innerHTML = entries.length
+        ? entries.map(e => `
+            <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:0.82rem;">
+              <strong>${escapeHtml(e.action)}</strong> — ${escapeHtml(e.resource_type)}${e.resource_id ? ' #' + escapeHtml(e.resource_id) : ''}
+              <span style="color:var(--muted); float:right;">${fmtDate(e.created_at)}</span>
+              ${e.reason ? `<div style="color:var(--muted); margin-top:2px;">${escapeHtml(e.reason)}</div>` : ''}
+            </div>
+          `).join('')
+        : '<div style="color:var(--muted); font-size:0.85rem;">No admin actions logged yet.</div>';
+    } catch (err) {
+      if (!auditLogEl) return;
+      auditLogEl.innerHTML = `<div style="color:var(--red); font-size:0.85rem;">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  const globalSearch = initGlobalSearch(q => api('/admin/search?q=' + encodeURIComponent(q)),
+    async (item, group) => {
+      if (!adminKey) return;
+      currentFilter = currentReviewFilter = currentApplicationFilter = null;
+      disputedOnly = claimedPaidOnly = payoutOnly = false;
+      currentCustomerSearch = '';
+      await switchTab(group);
+      if (currentTab !== group) return;
+      const id = item.id || item.email;
+      const row = Array.from(document.querySelectorAll('#'+group+'Panel [data-record]')).find(el => el.dataset.record === id);
+      if (!row) {
+        const message = document.getElementById('queueMessage');
+        message.textContent = 'This record is no longer in the queue.';
+        message.hidden = false;
+        return;
+      }
+      const details = row.querySelector('details');
+      if (details) details.open = true;
+      row.tabIndex = -1;
+      row.focus({preventScroll:true});
+      row.scrollIntoView({block:'center'});
+    });
+  document.getElementById('adminSearch').onclick = globalSearch.open;
+  document.getElementById('mobileSignOut').onclick = logout;
+  document.getElementById('auditToggle').onclick = () => {
+    toggleAuditLog();
+    document.getElementById('auditToggle').setAttribute('aria-expanded',String(!!auditLogEl));
+  };
+  document.getElementById('refreshQueue').onclick = async () => {
+    const button = document.getElementById('refreshQueue');
+    button.disabled = true;
+    try { await Promise.all([switchTab(currentTab),loadAlertsBell(),adminAutoRefresh?.refresh()]); }
+    finally { button.disabled = false; }
+  };
+
+  let adminAutoRefresh = null;
+
   function showApp() {
     el.login.style.display = 'none';
     el.app.style.display = 'block';
-    loadOrders();
+    switchTab('orders');
     checkPendingSellerCount();
+    loadAlertsBell();
+
+    // 30s auto-refresh for the metrics bar, quick-stats comparison, and
+    // activity feed (see admin-enhancements.js's initAdminAutoRefresh) —
+    // stopped on logout below so a background poll doesn't keep firing
+    // (and 401ing) against a cleared session.
+    if (adminAutoRefresh) adminAutoRefresh.stop();
+    if (typeof initAdminAutoRefresh === 'function') {
+      adminAutoRefresh = initAdminAutoRefresh(
+        path => api(path),
+        { metricsBar: el.adminMetricsBar, quickStats: el.adminQuickStats, activityFeed: el.adminActivityFeed },
+        30000
+      );
+    }
   }
 
   function logout() {
+    queueVersion++;
+    globalSearch.close();
+    if (auditLogEl) { auditLogEl.remove(); auditLogEl = null; }
+    document.getElementById('auditToggle').setAttribute('aria-expanded','false');
+    for (const panel of [el.list, el.listingsList, el.sellersList, el.ridersList, el.customersList,
+         el.statsContent, el.adminActivityFeed, el.adminQuickStats, el.adminAlerts]) panel.replaceChildren();
     adminKey = '';
-    sessionStorage.removeItem('amana_admin_key');
+    sessionStorage.removeItem('kasuwaramana_admin_key');
+    if (adminAutoRefresh) { adminAutoRefresh.stop(); adminAutoRefresh = null; }
     el.app.style.display = 'none';
     el.login.style.display = 'block';
     el.keyInput.value = '';
   }
 
-  el.loginBtn.onclick = async () => {
+  document.getElementById('adminLogin').onsubmit = async event => {
+    event.preventDefault();
     const key = el.keyInput.value.trim();
-    if (!key) return;
+    if (!key || el.loginBtn.disabled) return;
+    el.loginBtn.disabled = true;
+    el.loginBtn.textContent = 'Signing in…';
     adminKey = key;
     el.loginError.textContent = '';
     try {
-      await api('/orders');
-      sessionStorage.setItem('amana_admin_key', adminKey);
+      await api('/admin/quick-stats');
+      sessionStorage.setItem('kasuwaramana_admin_key', adminKey);
+      el.keyInput.value = '';
       showApp();
     } catch (err) {
       el.loginError.textContent = err.message;
       adminKey = '';
+    } finally {
+      el.loginBtn.disabled = false;
+      el.loginBtn.textContent = 'Sign in';
     }
   };
-
-  el.keyInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') el.loginBtn.click();
-  });
-
   el.logoutBtn.onclick = logout;
 
   if (adminKey) {
-    api('/orders').then(() => showApp()).catch(() => logout());
+    api('/admin/quick-stats').then(showApp).catch(err => { logout(); el.loginError.textContent = err.message; });
   }
 </script>
 

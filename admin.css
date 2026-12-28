@@ -1,0 +1,155 @@
+/* The workspace uses the shop's wordmark and type, with quieter controls for long queues. */
+.ka-admin{--border:#e0e5e9;--panel:#fff;--bg:#f6f7f9;--muted:#5e6977;--accent:var(--ochre);--text-dim:var(--muted);padding:0;background:var(--bg);font-size:14px;line-height:1.5;--rail:232px}
+.ka-admin button{font-family:inherit;transition:background .15s}
+.ka-admin button:disabled{opacity:.55;cursor:wait}
+.ka-admin #login{background:transparent;margin:0 auto;text-align:center;min-height:100svh;max-width:488px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;border:0;box-shadow:none;padding:26px 20px}
+.ka-admin #login .ka-brand{font-size:27px}
+#adminLogin{text-align:left;width:100%;background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:0 12px 42px #1022320b;padding:36px}
+#adminLogin .admin-label{display:flex;align-items:center;gap:8px;color:var(--ka-dark);margin-bottom:18px}
+.admin-label{letter-spacing:1.5px;font-size:11px;font-weight:800}
+.ka-admin h1,.ka-admin h2{margin:0;letter-spacing:-.04em;line-height:1.2;font-family:var(--font-body);font-weight:800}
+#login h1{font-size:32px}
+#login .sub{font-size:15px;margin:9px 0 27px}
+#login label{font-size:14px;font-weight:700}
+.ka-admin #keyInput{font-size:16px;height:50px;border-radius:11px;margin:7px 0 14px;border-color:#cbd2da}
+.ka-admin #loginBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:11px;font-size:16px;font-weight:700}
+#loginError:empty{display:none}.back-shop{font-weight:650;text-decoration:none;color:var(--ink-soft)}
+.ka-admin #app{max-width:none;padding-left:var(--rail)}
+.admin-side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#fff;border-right:1px solid var(--border);width:var(--rail);padding:25px 16px 20px;overflow:auto;z-index:20}
+.ka-admin .ka-brand{font-size:21px;gap:6px;letter-spacing:-1.2px}
+.admin-side .ka-brand img{width:35px;height:35px}
+.admin-side .admin-label{padding:42px 14px 14px;color:#647280}
+.ka-admin .tabs{display:flex;flex-direction:column;gap:6px;align-items:stretch;border:0}
+.admin-side .tab,.admin-bottom button,.admin-bottom a{display:flex;line-height:1.3;align-items:center;gap:12px;font-size:14px;font-weight:600;flex:none;text-align:left;padding:13px 14px;border:0;color:#485664;background:transparent;border-radius:10px;text-decoration:none}
+.admin-side .tab:hover,.admin-bottom button:hover,.admin-bottom a:hover{background:#f6f7f9;color:var(--ink)}
+.admin-side .tab.active{background:var(--ka-tint);color:#b93407;font-weight:800;border:0}
+.admin-side .ka-icon{height:20px;width:20px}
+.admin-side .tab-count{font-size:11px;font-weight:700;border-radius:15px;background:var(--ka-dark);color:white;text-align:center;padding:2px 6px;margin-left:auto}
+#disputedCount{background:var(--red)}
+.admin-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--ka-line)}
+.ka-admin .admin-main{max-width:1540px;margin-inline:auto;padding:0 clamp(21px,3vw,54px) 44px}
+.admin-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 0 23px}
+.admin-top button{display:inline-flex;align-items:center;gap:9px;font-size:14px;background:#fff;border:1px solid var(--ka-line);color:#364653;min-height:42px;font-weight:600;border-radius:11px;white-space:nowrap}
+.admin-top button:hover,.toolbar button:hover{background:var(--ka-tint);color:var(--ka-dark)}
+.admin-top #adminSearch{width:min(56%,500px);font-weight:500;color:var(--ink-soft)}
+#adminSearch kbd{font:600 11px var(--font-body);margin-left:auto;padding:2px 7px;border-radius:6px;border:1px solid var(--ka-line);background:#f5f7f9}
+#mobileSignOut{display:none}
+.summary-head,.ka-admin .toolbar>div{display:flex;align-items:center;gap:10px}
+.summary-head{margin-bottom:15px;justify-content:space-between}
+.summary-head h2,.ka-admin .toolbar h1{font-size:23px}
+#metricsTime{font-size:12px;color:var(--muted)}
+#metricsTime:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;vertical-align:1px;margin-right:7px;background:#9aa3a9}
+#metricsTime[data-ready=true]:before{background:#12825d}
+#adminQuickStats .admin-quickstats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+#adminQuickStats .admin-quickstat-card{border-radius:15px;background:white;padding:18px 20px;border:1px solid var(--border);min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;box-shadow:0 2px 5px #13303603}
+#adminQuickStats .admin-quickstat-label{font-size:13px;font-weight:650;letter-spacing:0;text-transform:none;color:#50616e}
+#adminQuickStats .admin-quickstat-value{font:800 clamp(20px,2.25vw,34px)/1.3 var(--font-body);color:var(--ink);letter-spacing:-.05em;overflow-wrap:anywhere}
+#adminQuickStats .admin-quickstat-card:nth-child(2){background:var(--ka-green);border-color:var(--ka-green)}
+#adminQuickStats .admin-quickstat-card:nth-child(2) *{color:#fff}
+.admin-quickstat-delta{font-size:12px;margin-top:3px}
+.ka-admin .ka-worklist{background:white;border:1px solid var(--ka-line);border-radius:17px;padding:22px;min-width:0}
+.ka-admin .toolbar{margin-bottom:14px;flex-wrap:nowrap}
+.ka-admin .toolbar .sub{margin:0;color:var(--muted);font-size:13px}
+#refreshQueue{font-size:13px;padding:8px 13px;font-weight:700;border:1px solid var(--border);color:var(--ink)}
+.ka-admin .filters{gap:6px;padding-bottom:17px;flex-wrap:wrap}
+.ka-admin .filters:empty{display:none}
+.ka-admin .filters button{font-size:12.5px;font-weight:650;letter-spacing:0;border:1px solid #e5e8eb;background:#f8f9fb;padding:8px 13px;border-radius:22px;text-transform:capitalize;color:#465362;margin:0!important}
+.ka-admin .filters button:hover{background:var(--ka-tint)}
+.ka-admin .filters button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.ka-admin .empty{background:#f8f9fa;border-radius:13px;padding:50px 16px;text-align:center}
+.ka-admin .order{display:block;padding:0;margin:0;border-radius:0;border-width:1px 0 0;border-color:var(--ka-line);box-shadow:none;overflow-wrap:anywhere}
+.order-details summary{cursor:pointer;list-style:none;display:grid;align-items:center;gap:14px;grid-template-columns:minmax(160px,2fr) minmax(112px,1.1fr) minmax(75px,1fr) minmax(72px,.72fr) minmax(82px,.75fr) 15px;min-height:74px;padding:12px 5px}
+.order-details summary::-webkit-details-marker{display:none}
+.order-details summary:after{content:"";height:7px;width:7px;border-right:2px solid #73818a;border-bottom:2px solid #73818a;transform:rotate(45deg)}
+.order-details[open] summary:after{transform:rotate(225deg)}
+.order-details summary:hover{background:#fafbfc}
+.order-details summary strong{font-size:15px;display:block;letter-spacing:-.02em}
+.order-details .summary-item span{font-size:12px;font-weight:500;color:var(--muted)}
+.order-details summary .badge{justify-self:start}
+.order-details[open]{padding:0 12px 17px;background:#f8fafb;border-radius:12px}
+.order-details[open] summary{margin-bottom:4px}
+.order-details .info{margin-bottom:14px;min-width:0}
+.order-details .info .item,.order-details .info .price{display:none}
+.ka-admin .badge{border-radius:7px;font:650 12px/1.3 var(--font-body);text-transform:capitalize;padding:5px 9px;letter-spacing:0}
+.ka-admin .badge.paid,.ka-admin .badge.approved,.ka-admin .badge.arrived{color:#086049;background:#ddf5e9}
+.ka-admin .badge.ordered,.ka-admin .badge.shipped{color:#174f91;background:#e1edfd}
+.ka-admin .badge.unpaid,.ka-admin .badge.pending{color:#834f04;background:#fff2d3}
+.ka-admin .disputed summary .badge:last-of-type,.ka-admin .badge.cancelled,.ka-admin .badge.rejected{color:#a02a3b;background:#fce4e8}
+.ka-admin .listing{border-color:var(--ka-line);box-shadow:none;background:#fff;gap:16px;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+.ka-admin .listing .info{min-width:min(235px,100%);overflow-wrap:anywhere}
+.ka-admin .listing .row{flex-wrap:wrap}
+.ka-admin .order :is(input,select,button),.ka-admin .listing :is(input,select,button),.ka-admin .customer-search{max-width:100%;font-family:var(--font-body);border-radius:9px}
+.ka-admin .listing .controls,.ka-admin .listing>div{max-width:100%}
+.ka-admin .listing:focus,.ka-admin .order:focus{outline:2px solid var(--ka-accent);outline-offset:3px}
+.ka-admin #adminActivityFeed{margin:20px 0}
+.ka-admin #adminActivityFeedWrap,.ka-admin .admin-stat-card,.ka-admin .stat-card,.ka-admin .rider-stats-table{background:white;color:var(--ink);border:1px solid var(--ka-line);border-radius:14px}
+.ka-admin .admin-activity-item{overflow-wrap:anywhere}
+.ka-admin .admin-activity-header{cursor:pointer}
+.ka-admin .admin-activity-header:hover{background:#f5f7fa}
+.ka-admin .admin-search-modal{max-width:min(90vw,600px);background:#fff}
+.ka-admin .admin-search-modal input{font-family:var(--font-body);font-size:16px}
+.ka-admin .admin-search-result{overflow-wrap:anywhere}
+.ka-admin .admin-search-result.selected{background:var(--ka-tint)}
+#adminAuditLogPanel,#queueMessage{overflow-wrap:anywhere}
+@media(max-width:1100px){
+ .ka-admin{--rail:202px}
+ .admin-side{padding-inline:10px}
+ .admin-side .ka-brand{font-size:19px}
+ .admin-side .ka-brand img{width:31px;height:31px}
+ .admin-top button{font-size:13px}
+ #adminQuickStats .admin-quickstat-card{padding:15px 12px}
+ .ka-admin .ka-worklist{padding:16px}
+ .order-details summary{gap:10px;grid-template-columns:1.65fr 1fr 1fr 78px 81px 15px}
+}
+@media(max-width:860px){
+ .ka-admin #app{padding:0}
+ .ka-admin .admin-main{padding:0 16px 36px}
+ .admin-side{position:static;width:100%;padding:14px 16px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;border-right:0;border-bottom:1px solid var(--border)}
+ .admin-side .tabs{grid-column:1/-1;flex-direction:row;overflow:auto;padding:0 0 11px;margin:0;scrollbar-width:none}
+ .admin-side .tab{font-size:13px;gap:6px;padding:10px 12px;min-height:40px}
+ .admin-side .admin-label,.admin-bottom button{display:none}
+ .admin-bottom{margin:0;padding:0;border:0}
+ .admin-bottom a{font-size:13px;padding:5px;gap:6px}
+ .admin-side .ka-icon{width:17px;height:17px}
+ #mobileSignOut{display:inline-flex}
+ #adminSearch kbd{display:none}
+ .admin-top{padding:14px 0 19px;gap:9px}
+ #adminSearch{flex:1;min-width:0}
+ #adminSearch span{overflow:hidden;text-overflow:ellipsis}
+ .admin-top button{padding:9px 12px}
+}
+@media(max-width:700px){
+ .ka-admin .admin-main{padding-inline:12px}
+ .summary-head h2,.ka-admin .toolbar h1{font-size:20px}
+ .summary-head{margin-bottom:10px}
+ #metricsTime{font-size:11px}
+ #adminQuickStats .admin-quickstats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+ #adminQuickStats .admin-quickstat-card{padding:12px 14px;border-radius:13px}
+ #adminQuickStats .admin-quickstat-value{font-size:23px}
+ #adminQuickStats .admin-quickstat-delta{font-size:11px;line-height:1.3}
+ .ka-admin .toolbar>div{flex-wrap:wrap;gap:4px 9px}
+ .ka-admin .filters{overflow:auto;flex-wrap:nowrap;padding-bottom:12px;scrollbar-width:thin}
+ .ka-admin .filters button{flex:none}
+ .ka-admin .ka-worklist{padding:13px;border-radius:14px}
+ .order-details summary{display:grid;grid-template-columns:1fr auto 10px;gap:6px 10px;padding:13px 0}
+ .order-details summary .summary-item{grid-column:1/2;grid-row:1}
+ .order-details summary>span:nth-child(2){font-size:13px;grid-column:1;grid-row:2;color:var(--muted)}
+ .order-details summary>strong{grid-column:2;grid-row:1;max-width:110px;align-self:start}
+ .order-details summary:after{grid-column:3;grid-row:1}
+ .order-details summary .badge{font-size:11px}
+ .order-details summary>span:nth-child(4){grid-column:1;grid-row:3}
+ .order-details summary>span:nth-child(5){grid-column:2;grid-row:3}
+ .ka-admin .listing{padding:12px}
+ .ka-admin .listing .controls{align-items:stretch;width:100%}
+ .ka-admin .listing .photos{flex-wrap:wrap}
+ .ka-admin .order .info{min-width:0}
+ .ka-admin .stats-grid{grid-template-columns:1fr}
+ .ka-admin .listing .info .item{overflow-wrap:anywhere}
+ .ka-admin .admin-search-result{flex-wrap:wrap;gap:3px}
+ .ka-admin .admin-search-result-sub{text-align:left}
+ .ka-admin #adminLogin{padding:24px}
+}
+@media(max-width:370px){
+ .admin-side{padding-inline:10px}.admin-bottom a{font-size:12px;gap:2px}.admin-bottom svg{display:none}
+ .admin-top button{font-size:12px}.summary-head h2{font-size:18px}
+}

@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amana — Delivery</title>
+<title>Kasuwar Amana — Delivery</title>
 <meta name="description" content="Rider delivery status.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Mobile UX Enhancements -->
+<link rel="stylesheet" href="mobile-ux-enhancements.css">
 <style>
   /* Same design tokens as status.html / index.html — this page is meant
-     to look like it belongs to Amana even though a rider never logs in. */
+     to look like it belongs to Kasuwar Amana even though a rider never logs in. */
   :root{
     --indigo-950:#141B33;
     --parchment:#F1E9D8;
@@ -59,7 +59,7 @@
   .fee{ font-family:var(--font-mono); font-size:15px; margin-top:10px; color:var(--ochre-dark); font-weight:600; }
 
   /* ---- compact order-stage strip (Placed → Ordered → Shipped →
-     Arrived) — built by Amana.orderStageStripHTML, same four stages the
+     Arrived) — built by KasuwarAmana.orderStageStripHTML, same four stages the
      buyer's tracking page shows, so the rider can see where the overall
      order stands, not just their own pickup/en-route/delivered pings. ---- */
   #orderStageStrip{ margin-top:14px; padding-top:14px; border-top:1px solid #E1D6BA; }
@@ -209,12 +209,13 @@
   }
   .chat-send-btn:disabled{ opacity:.55; }
 </style>
+<link rel="stylesheet" href="brand.css">
 </head>
-<body>
+<body class="ka-secondary">
 
 <div class="site-header">
-  <div class="logo">Amana<em>.</em></div>
-  <a class="help-link" id="headerHelpLink" href="#" target="_blank" rel="noopener">Need help? WhatsApp Amana</a>
+  <a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
+  <a class="help-link" id="headerHelpLink" href="#" target="_blank" rel="noopener">Need help? WhatsApp Kasuwar Amana</a>
 </div>
 
 <div class="wrap">
@@ -268,7 +269,7 @@
     <button class="issue-toggle" id="issueToggle">Report a problem with this delivery</button>
     <div class="issue-box" id="issueBox">
       <textarea id="issueNote" maxlength="500" placeholder="What's going on? e.g. wrong address, can't reach the buyer, item damaged in transit…"></textarea>
-      <button class="issue-submit" id="issueSubmit">Send to Amana</button>
+      <button class="issue-submit" id="issueSubmit">Send to Kasuwar Amana</button>
     </div>
     <div class="issue-reported" id="issueReported" style="display:none;"></div>
   </div>
@@ -279,12 +280,12 @@
   </div>
 </div>
 
-<script src="amana-shared.js"></script>
+<script src="kasuwaramana-shared.js"></script>
 <script>
-  const API_BASE = window.API_BASE || 'https://amana-backend-ln2p.onrender.com';
+  const API_BASE = window.API_BASE || '/api';
 
   // Same number and wa.me pattern app.html/index.html use for their own
-  // "contact Amana" links (their WHATSAPP_NUMBER/waLink) — this page just
+  // "contact Kasuwar Amana" links (their WHATSAPP_NUMBER/waLink) — this page just
   // didn't have one before, even though a rider is just as likely to get
   // stuck (bad link, wrong phone, a delivery question) as a buyer or
   // seller and had no way to reach anyone from here.
@@ -302,12 +303,12 @@
   const phone = params.get('phone');
 
   document.getElementById('headerHelpLink').href = waLink(
-    'Hi Amana, I\'m a rider' + (orderId ? ' with a question about order ' + orderId : '') + '.'
+    'Hi Kasuwar Amana, I\'m a rider' + (orderId ? ' with a question about order ' + orderId : '') + '.'
   );
 
-  // Now the shared source of truth (Amana.RIDER_STEPS in amana-shared.js)
+  // Now the shared source of truth (KasuwarAmana.RIDER_STEPS in kasuwaramana-shared.js)
   // so the dashboard badge below and these step buttons can't drift apart.
-  const STEPS = Amana.RIDER_STEPS;
+  const STEPS = KasuwarAmana.RIDER_STEPS;
 
   const el = {
     loading: document.getElementById('loadingState'),
@@ -358,7 +359,7 @@
       '<div>' + escapeHtmlLite(message) + '</div>' +
       '<div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap;">' +
         '<a href="#" id="errorRetryLink">Try again</a>' +
-        '<a href="' + waLink('Hi Amana, my delivery link isn\'t working — ' + message) + '" target="_blank" rel="noopener">Message Amana on WhatsApp</a>' +
+        '<a href="' + waLink('Hi Kasuwar Amana, my delivery link isn\'t working — ' + message) + '" target="_blank" rel="noopener">Message Kasuwar Amana on WhatsApp</a>' +
       '</div>';
     var retryLink = document.getElementById('errorRetryLink');
     if (retryLink) {
@@ -432,7 +433,7 @@
 
     // Issue-report state: if this rider already sent one for this order,
     // show it read-only instead of the form (one report per order — a
-    // second complaint means calling Amana directly, not resubmitting).
+    // second complaint means calling Kasuwar Amana directly, not resubmitting).
     if (order.riderIssueNote) {
       el.issueToggle.style.display = 'none';
       el.issueBox.style.display = 'none';
@@ -518,7 +519,7 @@
     } catch (err) {
       alert(err.message);
       el.issueSubmit.disabled = false;
-      el.issueSubmit.textContent = 'Send to Amana';
+      el.issueSubmit.textContent = 'Send to Kasuwar Amana';
     }
   });
 
@@ -572,7 +573,7 @@
 
   // ---- notify-me (web push) toggle ----------------------------------
   async function refreshNotifyToggle() {
-    const subscribed = await Amana.isPushSubscribed();
+    const subscribed = await KasuwarAmana.isPushSubscribed();
     el.notifySwitch.classList.toggle('on', subscribed);
     el.notifySub.textContent = subscribed
       ? "You'll be notified here for new messages."
@@ -583,9 +584,9 @@
     const currentlyOn = el.notifySwitch.classList.contains('on');
     el.notifySwitch.disabled = true;
     if (currentlyOn) {
-      await Amana.disablePush(API_BASE);
+      await KasuwarAmana.disablePush(API_BASE);
     } else {
-      const ok = await Amana.enablePush(API_BASE, '/push/subscribe/rider', { orderId, phone });
+      const ok = await KasuwarAmana.enablePush(API_BASE, '/push/subscribe/rider', { orderId, phone });
       if (!ok) el.notifySub.textContent = "Couldn't turn on notifications — check your browser's notification permission.";
     }
     el.notifySwitch.disabled = false;
@@ -733,7 +734,7 @@
 
       const zone = document.createElement('div');
       zone.className = 'meta-row';
-      zone.textContent = order.deliveryZone ? Amana.deliveryZoneLabel(order.deliveryZone) : 'Delivery';
+      zone.textContent = order.deliveryZone ? KasuwarAmana.deliveryZoneLabel(order.deliveryZone) : 'Delivery';
 
       const idLine = document.createElement('div');
       idLine.className = 'meta-row';
@@ -742,9 +743,9 @@
       const badge = document.createElement('span');
       badge.className = 'dash-badge ' + (order.active ? 'active' : 'delivered');
       // Same short vocabulary as the step buttons on this rider's own
-      // single-order screen (Amana.RIDER_STEPS) — a small uppercase pill
+      // single-order screen (KasuwarAmana.RIDER_STEPS) — a small uppercase pill
       // badge isn't the place for the buyer-facing full sentence.
-      var stepDef = Amana.RIDER_STEPS.find(function(s){ return s.key === order.riderStatus; });
+      var stepDef = KasuwarAmana.RIDER_STEPS.find(function(s){ return s.key === order.riderStatus; });
       badge.textContent = stepDef ? stepDef.label : 'not started';
 
       a.appendChild(name);
@@ -839,10 +840,10 @@
       lastOrder = order;
 
       el.itemName.textContent = order.itemName;
-      el.zoneLine.textContent = order.deliveryZone ? Amana.deliveryZoneLabel(order.deliveryZone) : 'Delivery';
+      el.zoneLine.textContent = order.deliveryZone ? KasuwarAmana.deliveryZoneLabel(order.deliveryZone) : 'Delivery';
       el.orderIdLine.textContent = 'Order ' + order.id;
       el.feeLine.textContent = order.deliveryFeeNgn ? 'Delivery fee: ₦' + Number(order.deliveryFeeNgn).toLocaleString() : '';
-      el.orderStageStrip.innerHTML = Amana.orderStageStripHTML(order.status);
+      el.orderStageStrip.innerHTML = KasuwarAmana.orderStageStripHTML(order.status);
 
       renderSteps(order);
 
@@ -859,7 +860,7 @@
 
   function load() {
     if (!phone) {
-      showError('This link is missing information. Ask Amana to resend your delivery link.');
+      showError('This link is missing information. Ask Kasuwar Amana to resend your delivery link.');
       return;
     }
     if (orderId) {
@@ -871,6 +872,8 @@
 
   load();
 </script>
+<!-- Mobile UX Enhancements -->
+<script src="mobile-ux-enhancements.js"></script>
 
 </body>
 </html>
