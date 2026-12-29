@@ -58,7 +58,8 @@
 .ka-admin .filters button.active{background:var(--ink);border-color:var(--ink);color:#fff}
 .ka-admin .empty{background:#f8f9fa;border-radius:13px;padding:50px 16px;text-align:center}
 .ka-admin .order{display:block;padding:0;margin:0;border-radius:0;border-width:1px 0 0;border-color:var(--ka-line);box-shadow:none;overflow-wrap:anywhere}
-.order-details summary{cursor:pointer;list-style:none;display:grid;align-items:center;gap:14px;grid-template-columns:minmax(160px,2fr) minmax(112px,1.1fr) minmax(75px,1fr) minmax(72px,.72fr) minmax(82px,.75fr) 15px;min-height:74px;padding:12px 5px}
+.order-details summary{cursor:pointer;list-style:none}
+.order-headings,.order-details summary{display:grid;align-items:center;gap:14px;grid-template-columns:minmax(160px,2fr) minmax(112px,1.1fr) minmax(75px,1fr) minmax(72px,.72fr) minmax(82px,.75fr) 15px;min-height:74px;padding:12px 5px}
 .order-details summary::-webkit-details-marker{display:none}
 .order-details summary:after{content:"";height:7px;width:7px;border-right:2px solid #73818a;border-bottom:2px solid #73818a;transform:rotate(45deg)}
 .order-details[open] summary:after{transform:rotate(225deg)}
@@ -99,13 +100,17 @@
  .admin-top button{font-size:13px}
  #adminQuickStats .admin-quickstat-card{padding:15px 12px}
  .ka-admin .ka-worklist{padding:16px}
- .order-details summary{gap:10px;grid-template-columns:1.65fr 1fr 1fr 78px 81px 15px}
+ .order-headings,.order-details summary{gap:10px;grid-template-columns:1.65fr 1fr 1fr 78px 81px 15px}
 }
 @media(max-width:860px){
  .ka-admin #app{padding:0}
  .ka-admin .admin-main{padding:0 16px 36px}
  .admin-side{position:static;width:100%;padding:14px 16px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;border-right:0;border-bottom:1px solid var(--border)}
- .admin-side .tabs{grid-column:1/-1;flex-direction:row;overflow:auto;padding:0 0 11px;margin:0;scrollbar-width:none}
+ .admin-side .tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding-bottom:10px;margin:0}
+ .admin-side .tab{justify-content:center;position:relative}
+ .admin-side .tab-count{position:absolute;top:-2px;right:0}
+ .admin-side .tab[aria-current=page]{box-shadow:inset 0 0 0 1px #f8dfce}
+ .admin-bottom{grid-row:1;grid-column:2;justify-self:end}
  .admin-side .tab{font-size:13px;gap:6px;padding:10px 12px;min-height:40px}
  .admin-side .admin-label,.admin-bottom button{display:none}
  .admin-bottom{margin:0;padding:0;border:0}
@@ -128,8 +133,14 @@
  #adminQuickStats .admin-quickstat-value{font-size:23px}
  #adminQuickStats .admin-quickstat-delta{font-size:11px;line-height:1.3}
  .ka-admin .toolbar>div{flex-wrap:wrap;gap:4px 9px}
- .ka-admin .filters{overflow:auto;flex-wrap:nowrap;padding-bottom:12px;scrollbar-width:thin}
- .ka-admin .filters button{flex:none}
+ .ka-admin .filters{padding-bottom:12px;gap:6px;flex-wrap:wrap}
+ .ka-admin .filters button{font-size:12px;padding:8px 11px}
+ .order-headings{display:none}
+ .admin-side .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin-side .tab{background:#f6f7f9;min-height:38px;padding:8px 5px}
+ .admin-bottom a{white-space:nowrap}
+ .admin-top .search-detail{display:none}
+
  .ka-admin .ka-worklist{padding:13px;border-radius:14px}
  .order-details summary{display:grid;grid-template-columns:1fr auto 10px;gap:6px 10px;padding:13px 0}
  .order-details summary .summary-item{grid-column:1/2;grid-row:1}
@@ -150,6 +161,54 @@
  .ka-admin #adminLogin{padding:24px}
 }
 @media(max-width:370px){
- .admin-side{padding-inline:10px}.admin-bottom a{font-size:12px;gap:2px}.admin-bottom svg{display:none}
+ .admin-side{padding-inline:10px;gap:10px}.admin-bottom a{font-size:12px;gap:2px}.admin-bottom svg{display:none}
+ .admin-side .tabs .tab{font-size:12px;gap:4px}
+ .admin-side .tab-count{font-size:10px;padding:1px 4px;top:-5px}
+ .ka-admin .ka-worklist{padding:12px}
+ .ka-admin .ka-brand{font-size:18px}
+ .ka-admin .filters button{padding-inline:9px}
+ .ka-admin #adminSearch{gap:6px}
+ .ka-admin .toolbar .sub{font-size:12px}
  .admin-top button{font-size:12px}.summary-head h2{font-size:18px}
 }
+
+/* Keep the status and payment columns aligned with the order details. */
+.order-headings{min-height:39px;background:#f5f7f8;border-radius:8px 8px 0 0;color:#5c6975;font-weight:700;font-size:12px}
+.order-headings span:first-child,.order-details:not([open]) summary .summary-item{padding-left:7px}
+.ka-admin .order-details summary{font-variant-numeric:tabular-nums}
+.ka-admin .order-details .summary-item{overflow-wrap:anywhere}
+.ka-admin .order-details summary>span:nth-child(2){overflow-wrap:anywhere;color:#425362}
+.ka-admin .order-details summary .badge{font-weight:650}
+.ka-admin #refreshQueue{display:flex;gap:7px;align-items:center;min-height:38px}
+#refreshQueue .ka-icon{width:16px;height:16px}
+#refreshQueue:disabled .ka-icon{animation:admin-reload 1.3s linear infinite}
+@keyframes admin-reload{to{transform:rotate(360deg)}}
+.ka-admin .clear-filters{margin-top:10px;background:white;color:var(--ink);border:1px solid var(--border);min-height:38px;font-weight:650}
+#adminQuickStats .admin-quickstat-label{display:flex;align-items:center;gap:8px}
+#adminQuickStats .admin-quickstat-label .ka-icon{width:18px;height:18px;stroke-width:1.75}
+#adminQuickStats .admin-quickstat-delta{font-family:inherit;font-size:12px;font-weight:550}
+.ka-admin .admin-activity-header{width:100%;color:var(--ink);background:white;border:0;border-radius:14px}
+.ka-admin .admin-activity-item{gap:8px;padding:11px 18px}
+.ka-admin .admin-activity-item>span:first-child{display:flex;gap:9px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.ka-admin .admin-activity-icon{display:grid;place-items:center;flex-shrink:0;margin:0;width:30px;height:30px;border-radius:50%;background:#f1f5f7;color:var(--ink-soft)}
+.ka-admin .admin-activity-icon .ka-icon{width:16px;height:16px}
+.ka-admin .admin-activity-time{white-space:nowrap}
+@media(max-width:700px){
+ .ka-admin #adminQuickStats .admin-quickstat-label{font-size:12px;gap:6px}
+ #adminQuickStats .admin-quickstat-delta{font-size:11px}
+ .ka-admin .admin-activity-item{padding:9px 12px}
+ .ka-admin .order-details .summary-item{padding-left:0!important}
+ .ka-admin .order-details summary>span:nth-child(2){font-size:13px}
+ .ka-admin .order-details summary>span:nth-child(5){justify-self:end}
+ .ka-admin .admin-side .tabs .tab-count{top:1px;right:2px;padding:1px 4px;font-size:10px}
+ .ka-admin #adminSearch{justify-content:flex-start}
+ .ka-admin .order-details summary>strong{overflow-wrap:anywhere;max-width:35vw}
+ .ka-admin .order-details summary{grid-template-columns:minmax(0,1fr) auto 11px}
+}
+@media(max-width:370px){
+ .ka-admin .admin-side .tabs .tab-count{top:-4px;right:-2px}
+ .ka-admin .admin-side .tabs .tab{font-size:11.5px}
+ .ka-admin .summary-head h2{font-size:18px}
+ .ka-admin #adminQuickStats .admin-quickstat-label .ka-icon{display:none}
+}
+@media(prefers-reduced-motion:reduce){#refreshQueue:disabled .ka-icon{animation:none}}

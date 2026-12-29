@@ -583,34 +583,112 @@
     if (!entry || !entry.token) return null;
     var expiresAt = jwtExpiry(entry.token);
     if (expiresAt === null || expiresAt < Date.now() + 5 * 60 * 1000) {
-      delete store[key];
-      writeSessionStore(store);
+      // Do not discard the refresh credential when the access token expires.
+      // Keep the pair so an async caller can exchange it; no stale access JWT
+      // is ever returned to a synchronous caller.
+      if (!entry.refreshToken) {
+        delete store[key];
+        writeSessionStore(store);
+      }
       return null;
     }
     return entry.token;
   }
 
-  // Called right after a successful /auth/verify-otp — remembers the
-  // token so every later action for this email skips straight past the
-  // OTP step for as long as the token stays valid.
-  function saveSessionToken(email, token) {
+  function saveSessionToken(email, token, refreshToken) {
     var key = normalizeEmailKey(email);
     if (!key || !token) return;
     var store = readSessionStore();
-    store[key] = { token: token, savedAt: Date.now() };
+    var existing = store[key] || {};
+    // A new login must never accidentally inherit an older session's refresh
+    // token. Re-saving the very same access token can preserve its pair.
+    store[key] = { token: token, savedAt: Date.now(), refreshToken: refreshToken || (existing.token === token ? existing.refreshToken : undefined) };
     writeSessionStore(store);
   }
 
-  // Called on a 401/403 from the backend (token rejected server-side —
-  // expired, or signature no longer valid e.g. JWT_SECRET rotated) so the
-  // next attempt for this email falls back to asking for a fresh OTP
-  // instead of retrying a dead token forever.
+  var refreshInFlight = Object.create(null);
+
+  function getValidSessionToken(email, apiBase) {
+    var key = normalizeEmailKey(email);
+    if (!key) return Promise.resolve(null);
+    var existingToken = getSessionToken(key);
+    if (existingToken) return Promise.resolve(existingToken);
+    if (refreshInFlight[key]) return refreshInFlight[key];
+
+    function refreshOnce() {
+      // Re-read after acquiring a cross-tab lock: another tab may have
+      // already exchanged the credential while this tab was waiting.
+      var cached = getSessionToken(key);
+      if (cached) return Promise.resolve(cached);
+      var entry = readSessionStore()[key];
+      var refreshToken = entry && entry.refreshToken;
+      if (!refreshToken) return Promise.resolve(null);
+
+      return fetch((apiBase || '') + '/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: refreshToken })
+      }).then(function(res) {
+        if (!res.ok) {
+          // A failed/network-throttled refresh is not evidence that the
+          // session was revoked. Preserve it for a later retry.
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            var latest = readSessionStore();
+            if (latest[key] && latest[key].refreshToken === refreshToken) {
+              delete latest[key];
+              writeSessionStore(latest);
+            }
+          }
+          return null;
+        }
+        return res.json();
+      }).then(function(data) {
+        if (!data || !data.ok || !data.token || !data.refreshToken) {
+          return getSessionToken(key);
+        }
+        // Do not resurrect a signed-out browser or overwrite a newer login.
+        var latest = readSessionStore()[key];
+        if (!latest || latest.refreshToken !== refreshToken) return getSessionToken(key);
+        saveSessionToken(key, data.token, data.refreshToken);
+        return data.token;
+      }).catch(function() { return getSessionToken(key); });
+    }
+
+    var run = (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request)
+      ? navigator.locks.request('kasuwaramana-refresh:' + key, refreshOnce)
+      : refreshOnce();
+    refreshInFlight[key] = Promise.resolve(run).catch(function() { return null; }).finally(function() {
+      delete refreshInFlight[key];
+    });
+    return refreshInFlight[key];
+  }
+
+  // Clear local credentials on a definitive authorization failure.
   function clearSessionToken(email) {
     var key = normalizeEmailKey(email);
     if (!key) return;
     var store = readSessionStore();
     delete store[key];
     writeSessionStore(store);
+  }
+
+  // Explicit sign-out also asks the server to revoke the entire device
+  // session. Clear local state immediately so in-flight refresh can't restore
+  // it. The boolean return allows the UI to warn about an offline logout.
+  function logoutSession(email, apiBase, accessToken) {
+    var key = normalizeEmailKey(email);
+    if (!key) return Promise.resolve(true);
+    var entry = readSessionStore()[key] || {};
+    clearSessionToken(key);
+    var access = entry.token || accessToken;
+    if (!entry.refreshToken && !access) return Promise.resolve(true);
+    var headers = { 'Content-Type': 'application/json' };
+    if (access) headers.Authorization = 'Bearer ' + access;
+    return fetch((apiBase || '') + '/auth/logout', {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({ refreshToken: entry.refreshToken || '' }),
+      keepalive: true
+    }).then(function(res) { return res.ok || res.status === 401; }).catch(function() { return false; });
   }
 
   // ---- remembering *which* email to look a session up for ----
@@ -982,8 +1060,10 @@
     timeAgo: timeAgo,
     formatRateDate: formatRateDate,
     getSessionToken: getSessionToken,
+    getValidSessionToken: getValidSessionToken,
     saveSessionToken: saveSessionToken,
     clearSessionToken: clearSessionToken,
+    logoutSession: logoutSession,
     rememberLastEmail: rememberLastEmail,
     getLastEmail: getLastEmail,
     clearLastEmail: clearLastEmail,

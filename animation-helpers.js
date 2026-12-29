@@ -18,6 +18,8 @@
   function initCardEntranceObserver(root){
     root = root || document.body;
     if(!('IntersectionObserver' in global)) return;
+    // When animations are disabled, adding anim-in would leave content at opacity:0.
+    if(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 
     var seen = new WeakSet();
     var io = new IntersectionObserver(function(entries){

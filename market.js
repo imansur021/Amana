@@ -70,6 +70,7 @@ function showFilters() {
 function resetStoreFilters() {
   selectedMarketCategory = '';
   selectedMarketSubcategory = '';
+  KABuyerExplore.clearDelivery();
   ['marketSearchInput','marketMinPrice','marketMaxPrice'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('marketCategoryPills').scrollLeft = 0;
   renderMarketCategoryPills();
@@ -82,7 +83,7 @@ function resetStoreFilters() {
 function updateMarketHeading() {
   const query = document.getElementById('marketSearchInput').value.trim();
   const filters = KAEnhancements.collectActiveFilters();
-  const filterCount = filters.condition.length + Number(filters.inStockOnly) + Number(Boolean(filters.sort)) +
+  const filterCount = filters.condition.length + Number(filters.inStockOnly) + Number(Boolean(filters.sort)) + Number(Boolean(KABuyerExplore.delivery())) +
       ['marketMinPrice','marketMaxPrice'].filter(id => document.getElementById(id).value).length;
   const lang = KasuwaramanaI18n.getLang();
   const category = selectedMarketCategory && KasuwarAmana.categoryLabelForLang(selectedMarketCategory,lang);
@@ -91,16 +92,97 @@ function updateMarketHeading() {
   document.getElementById('resetSearch').hidden = !category && !query && !filterCount;
   document.getElementById('filterTotal').textContent = filterCount ? '('+filterCount+')' : '';
   document.querySelector('.ka-lead').hidden = !!(query || category || filterCount);
+  KABuyerExplore.updateChips();
+}
+
+function updateMarketplaceResultCount(value) {
+  const count=document.getElementById('marketResultCount');
+  if (!count) return;
+  if (value===null) { delete count.dataset.resultCount; count.textContent=''; return; }
+  if (typeof value==='number') count.dataset.resultCount=String(value);
+  if (!Object.hasOwn(count.dataset,'resultCount')) return;
+  const total=Number(count.dataset.resultCount);
+  count.textContent=total===1 ? KasuwaramanaI18n.t('oneResult') : total+' '+KasuwaramanaI18n.t('resultSuffix');
 }
 
 function marketLoadFailed() {
-  document.getElementById('marketGrid').innerHTML = '<div class="ka-empty" role="alert"><h3>We couldn’t load the marketplace</h3>' +
+  updateMarketplaceResultCount(null);
+  document.getElementById('marketGrid').innerHTML = '<div class="ka-empty" role="alert">'+marketIcon('refresh')+'<h3>We couldn’t load the marketplace</h3>' +
     '<p>The store may take a moment to wake up. Check your connection and try again.</p>' +
     '<button class="ka-solid" onclick="loadMarketplace()">Try again</button></div>';
 }
 
+function productPriceLabel(item) {
+  return KAItemUI.moneyDescription(item,null).price;
+}
+
+// A single search result has room for the seller's options and a direct action.
+function productSummary(item) {
+  const ha = KasuwaramanaI18n.getLang() === 'ha';
+  const category = item.subcategory
+    ? KasuwarAmana.subcategoryLabelForLang(item.subcategory,ha?'ha':'en')
+    : KasuwarAmana.categoryLabelForLang(item.category,ha?'ha':'en');
+  const choices = KAItemUI.variants(item).length ? KAItemUI.variants(item).filter(v=>KAItemUI.stock(v.stock_qty)>0).map(v=>KAItemUI.attrEntries(v.attributes).map(([,value])=>value).join(' / ')) : KAItemUI.visualVariants(item).map(v=>v.color);
+  const options = [...new Set(choices.filter(Boolean))];
+  const delivery = item.delivery_area === 'katsina_only' ? (ha?'Isarwa a Katsina':'Delivery in Katsina') :
+    item.delivery_area === 'nationwide' ? (ha?'Isarwa a Najeriya':'Nationwide delivery') :
+    (ha?'Tambayi mai sayarwa':'Ask about delivery');
+  return {
+    caption:'<span class="ka-caption">'+marketEscape(category)+'</span>',
+    options:options.length ? '<span class="ka-option-preview">'+options.slice(0,4).map(label=>'<span>'+marketEscape(label)+'</span>').join('')+
+      (options.length>4?'<span>+'+(options.length-4)+'</span>':'')+'</span>' : '',
+    delivery:'<span class="ka-delivery-preview">'+marketIcon('truck')+delivery+'</span>'
+  };
+}
+
+// Catalog presentation only; all prices, stocks, choices, delivery and seller
+// ratings come from the existing public listing response. No fabricated
+// product rating, popularity, discount or delivery promise is displayed.
+function catalogPricePresentation(label,sale) {
+  const parts=String(label||'').split(' – ');
+  return '<span class="ka-catalog-price-main">'+marketEscape(parts.length===2?parts[0]:label)+'</span>'+
+    (parts.length===2?' <span class="ka-catalog-price-end">– '+marketEscape(parts[1])+'</span>':'')+sale;
+}
+function catalogCardFacts(item,ha,available) {
+  const rows=KAItemUI.variants(item), visual=KAItemUI.visualVariants(item);
+  const count=available&&rows.length?rows.filter(v=>KAItemUI.stock(v.stock_qty)>0).length:0;
+  const styles=!rows.length?visual.length:0;
+  const optionLabel=count?(ha?'Zaɓuɓɓuka '+count:count+' '+(count===1?'option':'options')+' in stock'):
+    styles?(ha?'Salon '+styles:styles+' '+(styles===1?'style':'styles')+' listed'):'';
+  const area=item.delivery_area==='nationwide'?(ha?'Isarwa a Najeriya':'Nationwide delivery'):
+    item.delivery_area==='katsina_only'?(ha?'Isarwa a Katsina':'Katsina only'):'';
+  const seller=item.seller||{},avg=Number(seller.avg_rating),n=Number(seller.rating_count);
+  const hasRating=seller.avg_rating!=null&&seller.avg_rating!==''&&Number.isFinite(avg)&&avg>=1&&avg<=5&&Number.isSafeInteger(n)&&n>0;
+  const rating=hasRating?'<span class="ka-catalog-seller-rating" aria-label="'+marketEscape((ha?'Ƙimar mai sayarwa: ':'Seller rating: ')+avg.toFixed(1)+' / 5 ('+n+')')+'"><span class="ka-seller-star" aria-hidden="true">★</span><strong>'+avg.toFixed(1)+'</strong><span>('+n.toLocaleString('en-NG')+')</span><span>'+ (ha?'mai sayarwa':'seller')+'</span></span>':'';
+  return {
+    option:optionLabel?'<span class="ka-card-option-cue">'+marketEscape(optionLabel)+'</span>':'',
+    delivery:area?'<span class="ka-card-delivery">'+marketIcon('truck')+marketEscape(area)+'</span>':'',
+    rating
+  };
+}
+function catalogSellerPresentation(item) {
+  const seller=item.seller||{},verified=seller.verified===true;
+  const name=String(seller.display_name||KasuwarAmana.listingLocationLabel(item)||'').trim().replace(/,+$/,'');
+  return '<span class="ka-seller"><span class="ka-seller-symbol"'+(verified?' data-verified="true" role="img" aria-label="'+KasuwaramanaI18n.t('shop.verified')+'" title="'+KasuwaramanaI18n.t('shop.verified')+'"':'')+'>'+marketIcon(verified?'shield':'store')+'</span><span class="ka-seller-name" title="'+marketEscape(name)+'">'+marketEscape(name)+'</span></span>';
+}
+
+function productAction(item, inCart) {
+  if (inCart) return KasuwaramanaI18n.t('cart.view');
+  if (!KADiscovery.available(item)) return KasuwaramanaI18n.t('stock.out');
+  return KasuwaramanaI18n.t(item.variants?.length || item.stock_variants?.length ? 'item.choose' : 'cart.add');
+}
+
+function productPhoto(item, color, variant) {
+  const photos = KAItemUI.galleryPhotos(item, color, variant);
+  const picture = src => !/\.(mp4|mov|webm)(\?|$)/i.test(src);
+  return photos.find(picture) || KAItemUI.safePhotos(item.photo_urls).find(picture) ||
+    KAItemUI.visualVariants(item).flatMap(v => KAItemUI.safePhotos(v.photos)).find(picture) ||
+    KAItemUI.variants(item).flatMap(v => KAItemUI.safePhotos(v.photo_urls)).find(picture);
+}
+
 function renderMarketplace(listings) {
   const grid = document.getElementById('marketGrid');
+  updateMarketplaceResultCount(listings.length);
   if (!listings.length) {
     const filtered = !document.getElementById('resetSearch').hidden;
     grid.innerHTML = '<div class="ka-empty">'+marketIcon(filtered?'search':'store')+
@@ -108,93 +190,97 @@ function renderMarketplace(listings) {
         '<h3>No listings yet</h3><p>Have something to sell in Katsina?</p><button class="ka-solid" onclick="switchTab(\'sell\')">List an item</button>')+'</div>';
     return;
   }
-  grid.innerHTML = listings.map(item => {
-    const realPhoto = item.photo_urls?.find(url => /^https?:\/\//i.test(url) && !/\.(mp4|mov|webm)(\?|$)/i.test(url));
+  const cartIDs = new Set(readCart());
+  grid.innerHTML = listings.map((item, index) => {
+    const realPhoto = productPhoto(item);
+    const action = productAction(item,cartIDs.has(item.id));
+    const solo = listings.length === 1;
+    const summary = solo ? productSummary(item) : {};
+    const ha = KasuwaramanaI18n.getLang() === 'ha';
     const saved = isSavedLocally(item.id);
-    const seller = item.seller || {};
-    const available = item.stock_variants?.length ? item.stock_variants.some(v => v.stock_qty > 0) : item.in_stock !== false;
-    const img = realPhoto ? '<img src="'+marketEscape(realPhoto)+'" alt="" loading="lazy">' : '';
-    const sale = item.on_sale && item.compare_at_price_ngn ? '<s>'+formatNGN(item.compare_at_price_ngn)+'</s>' : '';
-    const stock = !available ? 'Sold out' : (!item.stock_variants?.length && !item.always_in_stock && item.stock_qty > 0 && item.stock_qty <= 3 ? 'Only '+item.stock_qty+' left' : '');
-    return '<article class="ka-item" data-id="'+marketEscape(item.id)+'">' +
-      '<button class="ka-item-open" data-action="open"><span class="ka-product-photo">'+marketIcon('bag')+img+
-      (stock ? '<span class="ka-stock">'+stock+'</span>' : '') + '</span>'+
-      '<span class="ka-item-title">'+marketEscape(item.item_name)+'</span>'+
-      '<span class="ka-price">'+formatNGN(item.price_ngn)+sale+'</span>'+
-      '<span class="ka-seller">'+(seller.verified ? marketIcon('shield') : marketIcon('store'))+marketEscape(seller.display_name || KasuwarAmana.listingLocationLabel(item))+'</span></button>'+
-      '<button type="button" class="ka-save save-heart'+(saved?' saved':'')+'" data-action="save" data-listing-id="'+marketEscape(item.id)+'" aria-pressed="'+saved+'" aria-label="'+(saved?'Remove from saved items':'Save this item')+'">'+marketIcon('heart')+'</button>'+
-      '<button type="button" class="ka-add" data-action="add" aria-label="'+(isInCart(item.id)?'View cart':'Add to cart')+'" '+(!available?'disabled':'')+'>'+marketIcon(isInCart(item.id)?'cart':'plus')+'</button></article>';
+    const availability = KAItemUI.availability(item,null);
+    const available = KADiscovery.available(item);
+    const img = realPhoto ? '<img src="'+marketEscape(realPhoto)+'" alt="" loading="'+(index<2?'eager':'lazy')+'" decoding="async">' : '<span class="ka-photo-missing">'+(ha?'Babu hoto':'No photo')+'</span>';
+    const variantPrice=productPriceLabel(item);
+    const sale = !item.stock_variants?.length && item.on_sale && Number(item.compare_at_price_ngn) > Number(item.price_ngn) ? '<s>'+formatNGN(item.compare_at_price_ngn)+'</s>' : '';
+    const stock = !available ? (KasuwaramanaI18n.t(availability.tone==='out'?'stock.out':'stock.check')) : (!item.stock_variants?.length && !item.always_in_stock && item.stock_qty > 0 && item.stock_qty <= 3 ? KasuwaramanaI18n.t('stock.few',{count:Number(item.stock_qty)}) : '');
+    const condition = item.condition ? KasuwaramanaI18n.condition(item.condition) : '';
+    const conditionHtml=condition ? '<span class="ka-condition">'+marketEscape(condition)+'</span>' : '';
+    const title='<span class="ka-item-title" title="'+marketEscape(item.item_name)+'">'+marketEscape(item.item_name)+'</span>';
+    const price='<span class="ka-price'+(item.stock_variants?.length?' ka-range':'')+'">'+catalogPricePresentation(variantPrice,sale)+'</span>';
+    const facts=catalogCardFacts(item,ha,available),sellerHtml=catalogSellerPresentation(item);
+    const body=solo?'<span class="ka-feature-info">'+summary.caption+conditionHtml+title+price+KABuyerExplore.cardBudget(item)+(summary.options || '')+'</span>'+
+      '<span class="ka-fulfilment">'+sellerHtml+summary.delivery+facts.rating+'<span class="ka-view-item">'+(ha?'Duba kaya':'View item')+marketIcon('arrow')+'</span></span>':
+      '<span class="ka-card-content">'+((conditionHtml||facts.option)?'<span class="ka-card-kickers">'+conditionHtml+facts.option+'</span>':'')+
+      title+price+KABuyerExplore.cardBudget(item)+'<span class="ka-card-meta">'+sellerHtml+((facts.delivery||facts.rating)?'<span class="ka-card-facts">'+facts.delivery+facts.rating+'</span>':'')+'</span></span>';
+    return '<article class="ka-item ka-catalog-card'+(solo?' ka-feature':'')+'" data-id="'+marketEscape(item.id)+'">' +
+      '<button type="button" class="ka-item-open" data-action="open"><span class="ka-product-photo">'+marketIcon('bag')+img+
+      (stock ? '<span class="ka-stock'+(!available?' ka-sold-out':' ka-stock-low')+'">'+marketEscape(stock)+'</span>' : '') + '</span>'+
+      body+'</button>'+
+      '<button type="button" class="ka-save save-heart'+(saved?' saved':'')+'" data-action="save" data-listing-id="'+marketEscape(item.id)+'" aria-pressed="'+saved+'" aria-label="'+KasuwaramanaI18n.t(saved?'saved.remove':'saved.add')+'">'+marketIcon('heart')+'</button>'+
+      '<div class="ka-card-actions">'+KADiscovery.compareButton(item.id)+
+      (solo?'':'<button type="button" class="ka-add" data-action="add" aria-label="'+action+'" '+(!available&&!cartIDs.has(item.id)?'disabled':'')+'>'+action+'</button>')+'</div></article>';
   }).join('');
+  KADiscovery.updateToggles();
 }
 
-const cartVariantKey = 'kasuwaramana_cart_variants';
-function cartVariants() {
-  try {
-    const map = JSON.parse(localStorage.getItem(cartVariantKey) || '{}');
-    if (map && typeof map === 'object' && !Array.isArray(map)) return map;
-  } catch {}
-  return {};
-}
-function rememberCartVariant(id, value) {
-  const map = cartVariants();
-  if (value) map[id] = value;
-  else delete map[id];
-  localStorage.setItem(cartVariantKey, JSON.stringify(map));
-}
-function pruneCartOptions(ids) {
-  for (const key of [cartVariantKey, CART_COLORS_STORAGE_KEY]) {
-    const map = key === cartVariantKey ? cartVariants() : readCartColors();
-    for (const id of Object.keys(map)) if (!ids.includes(id)) delete map[id];
-    localStorage.setItem(key,JSON.stringify(map));
-  }
-  for (const id of Object.keys(cartSelection)) if (!ids.includes(id)) delete cartSelection[id];
-  updateCartShortcuts();
+function cartRows(){return KACartLines.read(localStorage);}
+function readCart(){return [...new Set(cartRows().map(row=>row.listingId))];}
+function cartCount(){return cartRows().reduce((sum,row)=>sum+row.quantity,0);}
+function writeCartRows(rows){
+  KACartLines.write(localStorage,rows);
+  const keys=new Set(rows.map(r=>r.key));
+  for(const k of Object.keys(cartSelection))if(!keys.has(k))delete cartSelection[k];
+  updateCartShortcuts();updateCartBadge();
 }
 function updateCartShortcuts() {
-  const ids = readCart();
-  const cart = document.querySelector('#listingDetailFooter [aria-label="View cart"]');
-  if (cart) cart.innerHTML=marketIcon('cart')+(ids.length?'<span class="footer-icon-badge">'+cartCount()+'</span>':'');
-  document.querySelectorAll('.ka-item').forEach(el => {
-    const inCart = ids.includes(el.dataset.id);
-    const button = el.querySelector('.ka-add');
-    button.setAttribute('aria-label',inCart?'View cart':'Add to cart');
-    button.innerHTML = marketIcon(inCart?'cart':'plus');
+  const ids=readCart();
+  const cart=document.querySelector('#listingDetailFooter [data-view-cart]');
+  if(cart)cart.innerHTML=marketIcon('cart')+(ids.length?'<span class="footer-icon-badge">'+cartCount()+'</span>':'');
+  document.querySelectorAll('.ka-item').forEach(el=>{
+    const button=el.querySelector('.ka-add');if(!button)return;
+    const inCart=ids.includes(el.dataset.id);
+    const item=marketListingCache[el.dataset.id];
+    if(!item)return;
+    button.disabled=!inCart&&!KADiscovery.available(item);
+    button.textContent=productAction(item,inCart);
+    button.setAttribute('aria-label',button.textContent);
   });
 }
 function invalidatePurchasedStock(lines) {
-  for (const line of lines) {
-    if (!line.variant && line.item.always_in_stock) continue;
-    const stock = line.variant || line.item;
-    stock.stock_qty = Math.max(0,stock.stock_qty-line.quantity);
-    line.item.in_stock = line.variant ? line.options.some(v=>v.stock_qty>0) : stock.stock_qty>0;
+  for(const line of lines){
+    if(!line.variant&&line.item.always_in_stock)continue;
+    const stock=line.variant||line.item;
+    stock.stock_qty=Math.max(0,stock.stock_qty-line.quantity);
+    line.item.in_stock=line.variant?line.options.some(v=>v.stock_qty>0):stock.stock_qty>0;
   }
   loadMarketplace();
 }
-function removePurchasedItems(ids) {
-  writeCart(readCart().filter(id => !ids.includes(id)));
-  if (document.getElementById('cartSection').style.display !== 'none') renderCart();
+function removePurchasedItems(keys) {
+  writeCartRows(cartRows().filter(row=>!keys.includes(row.key)));
+  if(document.getElementById('cartSection').style.display!=='none')renderCart();
 }
-// Both generations of the storefront share this key. Convert a legacy list of
-// IDs to quantities in memory and persist the map on the next cart change.
-function cartQuantities() {
-  const quantities = Object.create(null);
-  try {
-    const stored = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '{}');
-    const rows = Array.isArray(stored) ? stored.map(id => [id,1]) : Object.entries(stored);
-    for (const [id, count] of rows) {
-      if (typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id) && Number.isSafeInteger(Number(count)) && Number(count)>0) {
-        quantities[id] = Number(count);
-      }
-    }
-  } catch {}
-  return quantities;
+function saveCartLine(key,changes){
+  const rows=cartRows(),old=rows.find(r=>r.key===key);
+  if(!old)return;
+  const next=KACartLines.normalized({...old,...changes});if(!next)return;
+  const revised=KACartLines.revise(rows,key,changes);
+  if(revised===rows){toast.error('Choose up to 20 units per option.');return renderCart();}
+  const selected=cartSelection[key]||cartSelection[next.key];
+  delete cartSelection[key];cartSelection[next.key]=!!selected;
+  writeCartRows(revised);renderCart();
 }
-function readCart() { return Object.keys(cartQuantities()); }
-function cartCount() { return Object.values(cartQuantities()).reduce((a,b)=>a+b,0); }
-function writeCart(ids, quantities = cartQuantities()) {
-  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(Object.fromEntries(ids.map(id=>[id, quantities[id] || 1]))));
-  pruneCartOptions(ids);
-  updateCartBadge();
+function addCartLine(id,quantity,color,variantId){
+  const proposed=KACartLines.normalized({listingId:id,quantity,color,variantId});
+  if(!proposed)return false;
+  const rows=cartRows(),previous=rows.find(r=>r.key===proposed.key);
+  const amount=proposed.quantity+(previous?.quantity||0);
+  const check=checkoutItem(id,amount,proposed.color,proposed.variantId);
+  if(!check||check.warning){toast.error(check?.warning||'Item unavailable');return false;}
+  if(previous)previous.quantity=amount;else rows.push(proposed);
+  cartSelection[proposed.key]=true;writeCartRows(rows);
+  if(document.getElementById('cartSection').style.display!=='none')renderCart();
+  return true;
 }
 
 function checkoutItem(id, quantity, color, variantId) {
@@ -212,96 +298,90 @@ function checkoutItem(id, quantity, color, variantId) {
   else if (colors.length && !colors.some(v=>v.color===color)) warning = 'Select a style';
   else if (color && variant?.attributes?.color && variant.attributes.color !== color) warning = 'Choose matching colours';
   else if (limit < 1 || item.in_stock === false) warning = 'Sold out';
-  else if (quantity > limit) warning = 'Select up to '+limit;
-  else if (!(price > 0)) warning = 'Price unavailable';
+  else if (!Number.isSafeInteger(quantity)||quantity<1||quantity>limit) warning = 'Select up to '+limit;
+  else if (!Number.isFinite(price) || !(price > 0)) warning = 'Price unavailable';
   return {item, quantity, color, variant, options, colors, limit, choices:[...choices].join(' / '), price, amount:price*quantity, warning};
 }
 
 function selectedCartLines() {
-  const quantities = cartQuantities(), colors = readCartColors(), variants = cartVariants();
-  return Object.keys(quantities).map(id=>checkoutItem(id,quantities[id],colors[id],variants[id]));
+  return cartRows().map(row=>{
+    const line=checkoutItem(row.listingId,row.quantity,row.color,row.variantId);
+    return line?{...line,key:row.key}:null;
+  });
 }
-
 function cartLineHtml(line) {
-  const {item,variant,price,quantity,limit,warning,colors,color} = line;
-  const id = marketEscape(item.id), name = marketEscape(item.item_name);
-  const checked = !!cartSelection[item.id];
-  const photo = item.photo_urls?.[0];
-  const image = photo ? '<img class="cart-product-thumb" alt="" src="'+marketEscape(photo)+'">' : marketIcon('bag');
-  const label = marketEscape(KasuwarAmana.itemDetailSchemaFor(item.category, item.subcategory).variantLabel || 'Colour');
-  const colorChoice = colors.length ? '<select class="ka-stock-choice" aria-label="'+label+'" data-color-id="'+id+'"><option value="">'+label+'</option>'+
-    colors.map(v => '<option value="'+marketEscape(v.color)+'" '+(color===v.color?'selected':'')+'>'+marketEscape(v.color)+'</option>').join('')+'</select>' : '';
+  const {item,variant,price,quantity,limit,warning,colors,color}=line;
+  const id=marketEscape(line.key),name=marketEscape(item.item_name),checked=!!cartSelection[line.key];
+  const photo=KAItemUI.safePhotos(item.photo_urls).find(url=>!/\.(mp4|mov|webm)(\?|$)/i.test(url));
+  const image=photo?'<img class="cart-product-thumb" alt="" src="'+marketEscape(photo)+'">':marketIcon('bag');
+  const label=marketEscape(KasuwarAmana.itemDetailSchemaFor(item.category,item.subcategory).variantLabel||'Colour');
+  const colorChoice=colors.length?'<select class="ka-stock-choice" aria-label="'+label+'" data-color-id="'+id+'"><option value="">'+label+'</option>'+
+    colors.map(v=>'<option value="'+marketEscape(v.color)+'" '+(color===v.color?'selected':'')+'>'+marketEscape(v.color)+'</option>').join('')+'</select>':'';
+  const stockValue=variant?.stock_qty ?? (!item.stock_variants?.length&&!item.always_in_stock?item.stock_qty:null);
+  const stockKnown=stockValue!==null&&stockValue!==undefined&&stockValue!==''&&Number.isSafeInteger(Number(stockValue))&&Number(stockValue)>=0;
+  const selectionSummary=(line.choices?'<span class="ka-cart-selected-option">Selected: '+marketEscape(line.choices)+'</span>':'')+
+    (!warning&&stockKnown?'<span class="ka-cart-stock-fact">'+marketEscape(String(stockValue))+' in stock</span>':'');
   return '<div class="cart-product-card" data-line="'+id+'">'+
-    '<button type="button" class="cart-product-check'+(checked?' checked':'')+'" data-check="'+id+'" aria-pressed="'+checked+'" aria-label="Select '+name+'"></button>'+
+    '<button type="button" class="cart-product-check'+(checked?' checked':'')+'" data-check="'+id+'" aria-pressed="'+checked+'" aria-label="Select '+name+' '+marketEscape(line.choices)+'"></button>'+
     '<div class="cart-product-thumb-wrap">'+image+'</div>'+
     '<div class="cart-product-body"><div class="cart-product-name">'+name+'</div>'+
-    '<div class="cart-product-price">'+formatNGN(price)+'</div>'+colorChoice+stockChoiceHtml({...item,chosenVariant:variant})+
-    (checked && warning ? '<small class="inline-error">'+marketEscape(warning)+'</small>' : '')+
+    '<div class="cart-product-price">'+(Number.isFinite(price)&&price>0?formatNGN(price)+' / item':'Price unavailable')+
+    '<small class="ka-cart-line-total">'+(!warning?formatNGN(line.amount)+' for '+quantity:'Choose a valid option')+'</small></div>'+(selectionSummary?'<div class="ka-cart-selection-summary">'+selectionSummary+'</div>':'')+colorChoice+stockChoiceHtml({...item,chosenVariant:variant},line.key)+
+    (warning?'<small class="inline-error">'+marketEscape(warning)+'</small>':'')+
     '<div class="ka-line-actions"><div class="ka-stepper">'+
     '<button aria-label="Decrease quantity" data-step="-1" '+(quantity<=1?'disabled':'')+'>−</button><span>'+quantity+'</span>'+
     '<button aria-label="Increase quantity" data-step="1" '+(quantity>=limit?'disabled':'')+'>+</button></div>'+
     '<button class="cart-product-remove" data-remove="'+id+'">Remove</button></div></div></div>';
 }
 function renderCart() {
-  const ids = readCart(), list = document.getElementById('cartList');
-  const count = cartCount();
-  if (!list) return;
-  document.getElementById('cartPageCount').textContent = count ? '('+count+')' : '';
-  document.body.classList.toggle('cart-footer-visible', !!count);
-  if (!count) {
-    list.innerHTML = '<div class="ka-empty-cart">'+marketIcon('cart')+'<h3>Your cart is empty</h3><p>Browse the marketplace to find your next item.</p><button class="btn btn-ochre" onclick="handleBottomNavClick(\'home\')">Shop now</button></div>';
-    return;
-  }
-  const groups = new Map();
-  const selected = ids.filter(id=>cartSelection[id]);
-  let total = 0, units = 0, invalid = false;
-  selectedCartLines().forEach((line,i) => {
-    const id = ids[i];
-    if (line) {
-      const key = line.item.seller_email;
-      if (!groups.has(key)) groups.set(key,[]);
-      groups.get(key).push(line);
-    }
-    if (!cartSelection[id]) return;
-    if (!line || line.warning) invalid = true;
-    if (!line) return;
-    total += line.amount;
-    units += line.quantity;
-  });
-  const all = selected.length === ids.length;
-  const rows = [...groups.values()].map(lines => {
-    const seller = lines[0].item.seller;
-    return '<div class="cart-seller-group"><div class="cart-seller-group-header">'+marketIcon('store')+
-      marketEscape(seller?.display_name || seller?.storeName || 'Marketplace seller')+'</div>'+lines.map(cartLineHtml).join('')+'</div>';
+  const rows=cartRows(),ids=rows.map(r=>r.key),list=document.getElementById('cartList'),count=cartCount();
+  if(!list)return;
+  document.getElementById('cartPageCount').textContent=count?'('+count+')':'';
+  document.body.classList.toggle('cart-footer-visible',!!count);
+  if(!count){list.innerHTML='<div class="ka-empty-cart">'+marketIcon('cart')+'<h3>Your cart is empty</h3><p>Browse the marketplace to find your next item.</p><button class="btn btn-ochre" onclick="handleBottomNavClick(\'home\')">Shop now</button></div>';return;}
+  const groups=new Map(),lines=selectedCartLines();
+  lines.forEach(line=>{if(!line)return;const key=line.item.seller_email;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(line);});
+  const summary=KAOrders.checkoutSummary(ids,lines,cartSelection);
+  const selectedLines=lines.filter((l,i)=>cartSelection[ids[i]]);
+  const sharedIssue=KACartLines.sharedStockIssue(selectedLines);
+  const invalid=!summary.complete||sharedIssue||!summary.units||summary.units>20;
+  const all=ids.every(id=>cartSelection[id]);
+  const blocks=[...groups.values()].map(group=>{
+    const seller=group[0].item.seller;
+    const name=marketEscape(seller?.display_name||seller?.storeName||'Marketplace seller');
+    const selected=group.filter(l=>cartSelection[l.key]);
+    const valid=selected.every(l=>!l.warning);
+    return '<div class="cart-seller-group"><div class="cart-seller-group-header">'+
+      '<label class="ka-cart-seller-toggle"><input type="checkbox" data-cart-seller aria-label="Select all items from '+name+'"></label>'+marketIcon('store')+
+      '<span class="ka-cart-seller-name">'+name+'</span><span class="ka-cart-seller-subtotal">'+(valid?formatNGN(selected.reduce((n,l)=>n+l.amount,0))+' selected':'Check options')+'</span></div>'+
+      group.map(cartLineHtml).join('')+'</div>';
   }).join('');
-  list.innerHTML = '<div class="cart-select-all-row"><button type="button" aria-label="Select all" aria-pressed="'+all+'" class="cart-product-check'+(all?' checked':'')+'" onclick="toggleCartSelectAll()"></button>Select all</div>'+
-    rows+missingCartRows(ids)+
-    '<p class="ka-fee-info">'+(units>20?'Select up to 20 items per order.':'Review delivery costs for your address before placing your order.')+'</p>'+
+  list.innerHTML='<div class="cart-select-all-row"><button type="button" aria-label="Select all" aria-pressed="'+all+'" class="cart-product-check'+(all?' checked':'')+'" onclick="toggleCartSelectAll()"></button>Select all</div>'+
+    blocks+missingCartRows(rows)+
+    '<p class="ka-fee-info" role="status">'+(sharedIssue?'Selected options share stock. Reduce quantity to available stock.':summary.units>20?'Select up to 20 items per order.':!summary.complete?'Some selected items need attention before checkout.':'Review delivery costs for your address before placing your order.')+'</p>'+
     '<div class="cart-page-footer"><div class="cart-page-footer-row"><div class="cart-page-footer-total">'+
-    '<span class="label">Subtotal · '+units+' selected</span><span class="amount">'+formatNGN(total)+'</span></div>'+
-    '<button class="btn btn-ochre" onclick="startCartCheckout()" id="cartCheckoutBtn" '+(invalid || !units || units>20?'disabled':'')+'>Checkout</button></div></div>';
+    '<span class="label">Subtotal · '+summary.units+' units · '+summary.rows+' selected options · excludes delivery</span><span class="amount">'+(summary.complete?formatNGN(summary.total):'Check selected items')+'</span></div>'+
+    '<button class="btn btn-ochre" onclick="startCartCheckout()" id="cartCheckoutBtn" '+(invalid?'disabled':'')+'>Checkout</button></div></div>';
+  KAOrders.syncCartGroups(list,cartSelection);
 }
-function startCartCheckout() {
-  const ids = readCart(), lines = selectedCartLines().filter((line,i)=>cartSelection[ids[i]]);
-  if (!lines.length || lines.some(line => !line || line.warning)) return renderCart();
-  if (lines.reduce((sum,x)=>sum+x.quantity,0)>20) return;
+function startCartCheckout(){
+  const ids=cartRows().map(r=>r.key),all=selectedCartLines(),lines=all.filter((l,i)=>cartSelection[ids[i]]);
+  if(!lines.length||lines.some(l=>!l||l.warning)||KACartLines.sharedStockIssue(lines)||lines.reduce((n,l)=>n+l.quantity,0)>20)return renderCart();
   beginMarketCheckout(lines,true);
 }
 
-function openMarketOrder(id, color) {
-  const line = checkoutItem(id,1,color,KAEnhancements.getSelectedStockVariantId(id));
+function openMarketOrder(id, color, quantity=1) {
+  const line = checkoutItem(id,quantity,color,KAEnhancements.getSelectedStockVariantId(id));
   if (!line || line.warning) return toast.error(line?.warning || 'Item unavailable');
   beginMarketCheckout([line], false);
 }
 
 function beginMarketCheckout(lines, fromCart) {
   const group = lines.length>1 || lines[0].quantity>1;
-  const map = getter => Object.fromEntries(lines.map(line=>[line.item.id,getter(line)]));
   currentOrder = {
     marketplace:true, cart:group, lines, fromCart, otpPurpose:'signup',
     listingId:lines[0].item.id, variantId:lines[0].variant?.id, variantColor:lines[0].color,
-    listingIds:lines.map(line=>line.item.id), quantities:map(x=>x.quantity),
-    variantIds:map(x=>x.variant?.id), variantColors:map(x=>x.color)
+    cartLineKeys:lines.map(line=>line.key).filter(Boolean), items:KACartLines.payload(lines)
   };
   showCheckoutIdentity();
 }
@@ -356,17 +436,18 @@ function reviewMarketOrder() {
   document.getElementById('placeOrderBtn').addEventListener('click',finalizeMarketOrder,{once:true});
 }
 
-function stockChoiceHtml(item) {
+function stockChoiceHtml(item, rowKey=item.id) {
   if (!item.stock_variants?.length) return '';
-  return '<select class="ka-stock-choice" aria-label="Choose option" data-id="'+marketEscape(item.id)+'"><option value="">Select option</option>'+
+  return '<select class="ka-stock-choice" aria-label="Choose option" data-id="'+marketEscape(rowKey)+'"><option value="">Select option</option>'+
     item.stock_variants.map(v => '<option value="'+marketEscape(v.id)+'" '+(item.chosenVariant?.id === v.id?'selected':'')+' '+(v.stock_qty < 1?'disabled':'')+'>'+
       marketEscape(Object.values(v.attributes).join(' / ') || v.sku) + ' · ' + formatNGN(v.price_ngn ?? item.price_ngn) + '</option>').join('')+'</select>';
 }
 const loadingCartItems = new Set();
-function missingCartRows(ids) {
-  return ids.filter(id => !marketListingCache[id]).map(id => '<div class="ka-cart-unavailable">'+
-     (loadingCartItems.has(id)?'Loading item…':'This item couldn’t be loaded. <button onclick="loadCartDetails()">Retry</button>')+
-     '<button data-remove="'+marketEscape(id)+'">Remove</button></div>').join('');
+function missingCartRows(rows) {
+  return rows.filter(row=>!marketListingCache[row.listingId]).map(row=>'<div class="ka-cart-unavailable">'+
+    '<button type="button" class="cart-product-check'+(cartSelection[row.key]?' checked':'')+'" aria-label="Select unavailable option" aria-pressed="'+!!cartSelection[row.key]+'" data-check="'+marketEscape(row.key)+'"></button>'+
+     (loadingCartItems.has(row.listingId)?'Loading item…':'This item couldn’t be loaded. <button onclick="loadCartDetails()">Retry</button>')+
+     '<button data-remove="'+marketEscape(row.key)+'">Remove</button></div>').join('');
 }
 async function loadCartDetails() {
   for (const id of readCart()) {
@@ -386,9 +467,8 @@ async function loadCartDetails() {
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('cartList').addEventListener('change', event => {
     if (!event.target.matches('.ka-stock-choice')) return;
-    if (event.target.dataset.colorId) return setCartItemColor(event.target.dataset.colorId,event.target.value);
-    rememberCartVariant(event.target.dataset.id, event.target.value);
-    renderCart();
+    if(event.target.dataset.colorId)return saveCartLine(event.target.dataset.colorId,{color:event.target.value});
+    saveCartLine(event.target.dataset.id,{variantId:event.target.value});
   });
   document.getElementById('cartList').addEventListener('click',event => {
     const {remove,check,step} = event.target.dataset;
@@ -396,14 +476,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (check) return toggleCartSelection(check);
     if (step) {
       const id = event.target.closest('[data-line]').dataset.line;
-      const amounts = cartQuantities();
-      amounts[id] = Math.max(1,amounts[id]+Number(step));
-      writeCart(Object.keys(amounts),amounts);
-      renderCart();
+      const row=cartRows().find(r=>r.key===id);
+      if(row)saveCartLine(id,{quantity:Math.max(1,row.quantity+Number(step))});
     }
   });
   const grid = document.getElementById('marketGrid');
-  grid.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+  grid.addEventListener('error', e => {
+    if (!e.target.matches('.ka-product-photo img')) return;
+    const missing = document.createElement('span');
+    missing.className = 'ka-photo-missing';
+    missing.textContent = KasuwaramanaI18n.t('item.noPhoto');
+    e.target.replaceWith(missing);
+  }, true);
   grid.addEventListener('click', e => {
     const card = e.target.closest('[data-id]');
     const control = e.target.closest('[data-action]');
@@ -413,8 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (control.dataset.action === 'add') {
       if (isInCart(id)) return handleBottomNavClick('cart');
       if (!item.variants?.length && !item.stock_variants?.length) {
-        toggleCartItem(id);
-        toast.success('Added to cart');
+        if(toggleCartItem(id))toast.success('Added to cart');
         return;
       }
     }

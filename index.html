@@ -1100,36 +1100,56 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="stylesheet" href="listing-enhancements.css">
 <link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="help-centre.css">
+<link rel="stylesheet" href="after-sales.css">
 <link rel="stylesheet" href="market.css">
+<link rel="stylesheet" href="market-v2.css">
+<link rel="stylesheet" href="home-brand.css">
+<link rel="stylesheet" href="item-detail-ui.css">
+<link rel="stylesheet" href="discovery.css">
+<link rel="stylesheet" href="smart-search.css">
+<link rel="stylesheet" href="seller-store.css">
+<link rel="stylesheet" href="item-feedback.css">
+<link rel="stylesheet" href="seller-inventory.css">
+<link rel="stylesheet" href="seller-quality.css">
+<link rel="stylesheet" href="order-centre.css">
+<link rel="stylesheet" href="buyer-explore.css">
+<link rel="stylesheet" href="watchlist.css">
+<link rel="stylesheet" href="catalog-pager.css">
+<link rel="stylesheet" href="catalog-ui-polish.css">
+<link rel="stylesheet" href="console-ui.css">
+<link rel="stylesheet" href="detail-polish.css">
 </head>
 <body class="ka-shop">
 <a href="#products" class="ka-skip">Skip to products</a>
 <div class="ka-utilities"><div class="ka-container">
   <span><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#location"/></svg> Katsina, Nigeria</span>
   <span class="ka-pay-note"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg> <span data-i18n="protected">Buyer protection</span></span>
-  <button onclick="switchTab('market');toggleMyStore()">My store</button>
-  <button onclick="toggleBot()">Help centre</button>
-  <a id="headerWhatsapp" target="_blank" rel="noopener">WhatsApp support</a>
+  <button onclick="switchTab('market');toggleMyStore()" data-i18n="nav.store">My store</button>
+  <button onclick="toggleBot()" data-i18n-aria-label="nav.chat" aria-label="Open chat assistant" data-i18n="nav.chat">Chat assistant</button>
+  <button type="button" class="ka-help-link" data-ka-help-open="all"><span data-help-launch-text>Help centre</span></button>
+  <a id="headerWhatsapp" target="_blank" rel="noopener" data-i18n="nav.whatsapp">WhatsApp support</a>
   <span id="kaLanguage"></span>
 </div></div>
 <header class="site-header">
   <div class="ka-container ka-header">
-    <a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
+    <a class="ka-brand" href="./" data-i18n-aria-label="nav.home" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
     <form role="search" id="storeSearch" class="ka-search">
-      <input type="search" id="marketSearchInput" placeholder="Search for products, shops and more" autocomplete="off" aria-label="Search marketplace">
-      <button aria-label="Search" type="submit"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#search"/></svg></button>
+      <input type="search" id="marketSearchInput" maxlength="120" data-i18n-placeholder="search.shop" placeholder="Search products &amp; shops" autocomplete="off" data-i18n-aria-label="search.label" aria-label="Search marketplace" role="combobox" aria-autocomplete="list" aria-controls="kaSearchOptions" aria-expanded="false">
+      <button data-i18n-aria-label="search.go" aria-label="Search" type="submit"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#search"/></svg></button>
+      <div id="kaSearchOptions" role="listbox" data-i18n-aria-label="search.options" aria-label="Marketplace search suggestions" class="ka-search-options" hidden></div><button type="button" id="kaSearchHistoryClear" hidden data-i18n="search.clear">Clear history</button>
     </form>
     <div class="ka-actions">
-      <button id="accountMenuToggle" onclick="handleBottomNavClick('profile')"><span id="accountMenuIcon"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#user"/></svg></span><span id="accountMenuLabel">My account</span></button>
-      <button id="savedShortcut" onclick="switchTab('market');toggleSavedItems()" aria-label="Saved items"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><span data-i18n="saved">Saved</span></button>
-      <button id="cartToggle" onclick="handleBottomNavClick('cart')" aria-label="Open cart"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#cart"/></svg><span data-i18n="cart">Cart</span><b id="cartBadgeCount" style="display:none">0</b></button>
+      <button id="accountMenuToggle" onclick="handleBottomNavClick('profile')"><span id="accountMenuIcon"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#user"/></svg></span><span id="accountMenuLabel" data-i18n="nav.myAccount">My account</span></button>
+      <button id="savedShortcut" onclick="switchTab('market');toggleSavedItems()" data-i18n-aria-label="saved.items" aria-label="Saved items"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><span data-i18n="saved">Saved</span></button>
+      <button id="cartToggle" onclick="handleBottomNavClick('cart')" data-i18n-aria-label="cart.open" aria-label="Open cart"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#cart"/></svg><span data-i18n="cart">Cart</span><b id="cartBadgeCount" style="display:none">0</b></button>
     </div>
   </div>
-  <div class="ka-container ka-navbar">
+  <div class="ka-container ka-navbar" role="navigation" aria-label="Marketplace navigation">
     <button id="tabBtnMarket" class="active" onclick="goShopHome()"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#grid"/></svg><span data-i18n="marketplace">Marketplace</span></button>
     <button id="sellerSearchToggle" onclick="handleBottomNavClick('sellersearch')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#store"/></svg><span data-i18n="findSeller">Find a seller</span></button>
     <button onclick="handleBottomNavClick('messages')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#message"/></svg><span data-i18n="messages">Messages</span><b id="kaInboxCount" hidden></b></button>
-    <button onclick="switchTab('market');toggleMyOrders()"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#package"/></svg><span id="trackOrderLink">Track your order</span></button>
+    <button onclick="switchTab('market');toggleMyOrders()"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#package"/></svg><span id="trackOrderLink" data-i18n="trackShortcut">Track your order</span></button>
     <button id="tabBtnSell" onclick="handleBottomNavClick('sell')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg><span data-i18n="sellItem">Sell an item</span></button>
   </div>
 </header>
@@ -1140,10 +1160,10 @@
       <div class="tab-panel active" id="panelMarket">
         <div class="my-listings" id="cartSection" style="display:none;">
           <div class="cart-page-header">
-            <div class="cart-page-title">Your cart <span class="cart-page-count" id="cartPageCount"></span></div>
+            <div class="cart-page-title"><span data-i18n="cart.title">Your cart</span> <span class="cart-page-count" id="cartPageCount"></span></div>
             <div class="cart-page-actions">
-              <button type="button" class="cart-page-icon-btn" title="Find a seller" aria-label="Find a seller" onclick="toggleSellerSearch()"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg></button>
-              <button type="button" class="cart-page-icon-btn" title="Clear cart" aria-label="Clear cart" onclick="clearCart()"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg></button>
+              <button type="button" class="cart-page-icon-btn" data-i18n-title="findSeller" title="Find a seller" data-i18n-aria-label="findSeller" aria-label="Find a seller" onclick="toggleSellerSearch()"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg></button>
+              <button type="button" class="cart-page-icon-btn" data-i18n-title="cart.clear" title="Clear cart" data-i18n-aria-label="cart.clear" aria-label="Clear cart" onclick="clearCart()"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg></button>
             </div>
           </div>
           <div id="cartList"></div>
@@ -1151,16 +1171,20 @@
         <div class="my-listings" id="accountHubSection" style="display:none;">
           <small id="rememberedEmailNote" hidden></small><button id="signOutLink" hidden onclick="handleSignOut()">Sign out</button>
           <div class="account-hub-header">
-            <span class="account-hub-avatar" id="accountHubAvatar">&#128100;</span>
-            <span class="account-hub-name" id="accountHubName">My account</span>
+            <span class="account-hub-avatar" id="accountHubAvatar" aria-hidden="true">&#128100;</span>
+            <div class="ka-account-greeting"><small>YOUR ACCOUNT</small><span class="account-hub-name" id="accountHubName">My account</span><p>Your shopping and selling, all in one place.</p></div>
           </div>
-          <button type="button" class="account-hub-row" onclick="toggleMyOrders()"><span class="icon">&#128230;</span>My orders<span class="chev">&#8250;</span></button>
-          <button type="button" class="account-hub-row" onclick="toggleMyOffers()"><span class="icon">&#129309;</span>My offers<span class="chev">&#8250;</span></button>
-          <button type="button" class="account-hub-row" onclick="toggleMyStore()"><span class="icon">&#127978;</span>My store<span class="unread-badge" id="accountHubStoreBadge" style="display:none;"></span><span class="chev">&#8250;</span></button>
-          <button type="button" class="account-hub-row" onclick="toggleMyMessages()"><span class="icon">&#128172;</span>Messages<span class="unread-badge" id="accountHubMessagesBadge" style="display:none;"></span><span class="chev">&#8250;</span></button>
-          <button type="button" class="account-hub-row" onclick="toggleSavedItems()"><span class="icon">&#9825;</span>Saved items<span class="chev">&#8250;</span></button>
-          <button type="button" class="account-hub-row" onclick="toggleMyProfile()"><span class="icon">&#9881;</span>My profile<span class="chev">&#8250;</span></button>
-          <button type="button" class="account-hub-row signout" id="accountHubSignOut" style="display:none;" onclick="handleSignOut()"><span class="icon">&#128682;</span>Sign out</button>
+          <div class="ka-account-tiles">
+            <button type="button" class="account-hub-row" onclick="toggleMyOrders()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#package"/></svg></span><span class="ka-account-tile-copy">My orders<small aria-hidden="true">Purchases & tracking</small></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" onclick="toggleMyOffers()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#tag"/></svg></span><span class="ka-account-tile-copy">My offers<small aria-hidden="true">Offers & negotiations</small></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" onclick="toggleMyStore()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#store"/></svg></span><span class="ka-account-tile-copy">My store<small aria-hidden="true">Your seller dashboard</small></span><span class="unread-badge" id="accountHubStoreBadge" style="display:none;"></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" onclick="toggleMyMessages()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#message"/></svg></span><span class="ka-account-tile-copy">Messages<small aria-hidden="true">Chats with buyers & sellers</small></span><span class="unread-badge" id="accountHubMessagesBadge" style="display:none;"></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" onclick="toggleSavedItems()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#heart"/></svg></span><span class="ka-account-tile-copy">Saved items<small aria-hidden="true">Your saved favourites</small></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" data-watch-open><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#clock"/></svg></span><span class="ka-account-tile-copy">Price watchlist<small aria-hidden="true">Prices you are watching</small></span><span data-watch-count></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" onclick="toggleMyProfile()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#user"/></svg></span><span class="ka-account-tile-copy">My profile<small aria-hidden="true">Your details & addresses</small></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row" data-ka-help-open="all"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#help"/></svg></span><span class="ka-account-tile-copy"><span data-help-launch-text>Help centre</span><small aria-hidden="true">Answers & order support</small></span><span class="chev" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="account-hub-row signout" id="accountHubSignOut" style="display:none;" onclick="handleSignOut()"><span class="icon" aria-hidden="true"><svg class="ka-icon"><use href="assets/icons.svg#out"/></svg></span><span class="ka-account-tile-copy">Sign out<small aria-hidden="true">Sign out of this device</small></span></button>
+          </div>
         </div>
         <div class="my-listings" id="myOrdersSection" style="display:none;">
           <h3 style="font-size:16px; margin-bottom:12px;" id="myOrdersHeading">Your orders</h3>
@@ -1172,7 +1196,11 @@
         </div>
         <div class="my-listings" id="myStoreSection" style="display:none;">
           <button type="button" class="small-link" style="margin-bottom:12px; display:inline-block;" onclick="hideMarketSidePanels(); toggleAccountHub();">← Back</button>
-          <h3 style="font-size:16px; margin:0 0 12px;">My store</h3>
+          <header class="ka-store-console-head"><span class="ka-console-eyebrow">SELLER CENTRE</span><h3>My store</h3><p>Manage your listings, stock and customer activity.</p></header>
+          <div class="ka-seller-workbench">
+            <section id="kaInventoryDesk" class="ka-inv" aria-label="Inventory desk" hidden></section>
+            <section id="kaListingStudio" class="ka-quality" aria-label="Listing studio" hidden></section>
+          </div>
 
           <div class="my-listings" id="sellerApplicationSection" style="display:none; padding:0; border:none;">
             <h3 style="font-size:16px; margin-bottom:4px;" id="sellerApplicationHeading">Become a seller</h3>
@@ -1326,41 +1354,64 @@
             <section class="ka-hero">
               <div>
                 <span class="ka-kicker" data-i18n="kicker">THE KATSINA MARKETPLACE</span>
-                <h1 data-i18n="headline">Local finds.<br>Delivered.</h1>
-                <button class="ka-solid" onclick="scrollToId('products')"><span data-i18n="shopNow">Shop now</span> <svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+                <h1><span data-i18n="heroHeadOne">Your market.</span><span data-i18n="heroHeadTwo">Your city.</span></h1>
+
+                <div class="ka-hero-actions">
+                  <button type="button" class="ka-solid" onclick="scrollToId('products')"><span data-i18n="shopLocal">Shop in Katsina</span><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button>
+
+                </div>
               </div>
             </section>
             <aside class="ka-side">
               <div class="ka-side-head"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg> <span data-i18n="protected">Buyer protection</span></div>
               <h2 data-i18n="shopSafe">Shop with confidence</h2>
-              <p data-i18n="trust">Your payment stays with Amana until you receive and check your order.</p>
+
               <a href="terms.html#escrow"><span data-i18n="how">How it works</span> <svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#forward"/></svg></a>
             </aside>
+            <div class="ka-journey" aria-label="Marketplace shortcuts">
+
+              <button type="button" onclick="switchTab('market');toggleMyOrders()"><span class="ka-journey-icon"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#package"/></svg></span><span class="ka-journey-copy"><strong data-i18n="trackShortcut">Track your order</strong><small data-i18n="trackShortcutSub">View your order status</small></span><svg class="ka-icon ka-journey-arrow" aria-hidden="true"><use href="assets/icons.svg#forward"/></svg></button>
+              <a href="terms.html#escrow"><span class="ka-journey-icon"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg></span><span class="ka-journey-copy"><strong data-i18n="protected">Buyer protection</strong><small data-i18n="how">How it works</small></span><svg class="ka-icon ka-journey-arrow" aria-hidden="true"><use href="assets/icons.svg#forward"/></svg></a>
+            </div>
           </div>
-          <section class="ka-categories" id="categories">
+          <section class="ka-categories" id="categories" aria-labelledby="categoryHeading">
             <div class="ka-heading">
-              <h2 data-i18n="categories">Shop by category</h2>
+              <h2 id="categoryHeading" data-i18n="categories">Shop by category</h2>
               <div class="ka-scroll"><button aria-label="Previous categories" onclick="slideCategories(-1)"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#forward"/></svg></button><button aria-label="More categories" onclick="slideCategories(1)"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#forward"/></svg></button></div>
             </div>
             <div id="marketCategoryPills" role="group" aria-label="Filter by category"></div>
             <div class="subcategory-pills" id="marketSubcategoryPills" role="group" aria-label="Filter by subcategory" style="display:none"></div>
           </section>
+          <section id="kaContinueShopping" class="ka-continue" hidden><div class="ka-continue-head"><div><small>PICK UP WHERE YOU LEFT OFF</small><h2>Continue shopping</h2></div><button type="button" id="kaContinueClear">Clear history</button></div><div class="ka-continue-row"></div></section>
           <section id="products" tabindex="-1" aria-labelledby="productHeading">
             <div class="ka-heading">
-              <h2 id="productHeading">Latest finds</h2>
+              <div class="ka-product-heading"><h2 id="productHeading">Latest finds</h2><span id="marketResultCount" aria-live="polite"></span></div>
               <div class="ka-tools">
-                <button class="ka-text" id="resetSearch" onclick="resetStoreFilters()" hidden>Clear all</button>
+                <button type="button" id="kaCompareHead" data-compare-open disabled hidden>Compare</button>
+                <button class="ka-text" id="resetSearch" onclick="resetStoreFilters()" hidden data-i18n="filter.clear">Clear all</button>
                 <button id="filterToggle" aria-expanded="false" aria-controls="filterPanel" onclick="showFilters()"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#filter"/></svg> <span data-i18n="filters">Filters</span><span id="filterTotal"></span></button>
               </div>
             </div>
             <div id="filterPanel" hidden>
+              <div class="ka-filter-intro"><strong data-i18n="filter.refine">Refine products</strong><small data-i18n="filter.auto">Changes apply automatically</small></div>
               <div class="ka-prices">
-                <label>Min price (₦)<input type="number" id="marketMinPrice" placeholder="0" min="0" oninput="handleMarketFilterChange()"></label>
-                <label>Max price (₦)<input type="number" id="marketMaxPrice" placeholder="Any" min="0" oninput="handleMarketFilterChange()"></label>
+                <label><span data-i18n="filter.min">Min price (₦)</span><input type="number" id="marketMinPrice" placeholder="0" min="0" oninput="handleMarketFilterChange()"></label>
+                <label><span data-i18n="filter.max">Max price (₦)</span><input type="number" id="marketMaxPrice" data-i18n-placeholder="filter.any" placeholder="Any" min="0" oninput="handleMarketFilterChange()"></label>
               </div>
+              <label for="kaExploreDelivery" class="ka-explore-delivery"><span data-i18n="filter.area">Seller delivery area</span>
+                <select id="kaExploreDelivery"><option value="" data-i18n="filter.anywhere">Any delivery area</option><option value="nationwide" data-i18n="filter.nationwide">Nationwide</option><option value="katsina_only" data-i18n="filter.local">Katsina only</option></select>
+              </label>
               <div id="marketAdvancedFilters"></div>
             </div>
+            <section class="ka-explore-bar" hidden aria-label="Search shortcuts">
+              <div id="kaExploreChips" class="ka-explore-chips" hidden></div>
+              <div class="ka-explore-save-row" hidden><button type="button" class="ka-explore-save" id="kaExploreSave" disabled data-i18n="search.save">Save this search</button><span id="kaExploreStatus" class="ka-explore-status" role="status"></span></div>
+              <details hidden class="ka-explore-saved" id="kaExploreSaved"><summary><span data-i18n="search.saved">Saved searches</span> (<span id="kaExploreSavedCount">0</span>)</summary><p id="kaExploreSavedScope"></p><div id="kaExploreSavedList"></div><button type="button" id="kaExploreClearSaved" class="ka-explore-delete" hidden data-i18n="search.forget">Clear saved searches</button></details>
+            </section>
+            <div id="kaCompareShelf" class="ka-compare-shelf" hidden><div class="ka-compare-shelf-copy"><div data-compare-thumbs class="ka-compare-thumbs"></div><div><strong>Compare products</strong><small data-compare-count></small></div></div><div class="ka-compare-shelf-actions"><button type="button" data-compare-clear>Clear</button><button type="button" data-compare-open>Compare now</button></div></div>
             <div class="market-grid" id="marketGrid" aria-live="polite"></div>
+            <nav id="kaCatalogPager" class="ka-catalog-pager" aria-label="Product pagination" hidden><button type="button" id="kaMoreProducts" onclick="loadMarketplaceMore()">Load more products</button><p id="kaMoreStatus" role="status" tabindex="-1"></p></nav>
+            <section id="kaSmartMatches" class="ka-continue" hidden><div class="ka-continue-head"><div><small>NO EXACT MATCH · THIS VISIT</small><h2>Try these related products</h2><p class="ka-search-empty">Previously loaded listings matching your words or specifications. Open an item for its latest details.</p></div></div><div class="ka-continue-row"></div></section>
           </section>
         </div>
       </div>
@@ -1376,6 +1427,7 @@
           <p class="section-sub" style="margin-bottom:20px; max-width:none;">Post something you'd like to sell. Kasuwar Amana reviews every listing before it goes live — usually within a day.</p>
           <p class="section-sub" style="margin:-10px 0 20px; max-width:none; font-size:13px;">Already sell here? Find your listings, offers, and sales under <a href="#" onclick="event.preventDefault(); toggleMyStore();" style="color:var(--ochre-dark);">My store</a> in your profile.</p>
 
+          <p class="section-sub"><a href="seller-drafts.html">Check a stock sheet</a> before you list. Preview rows on your device without updating your store.</p>
           <div class="sell-step-track">
             <div class="sell-step-dot active" id="sellStepDot1"><span class="circ">1</span>What you're selling</div>
             <div class="sell-step-line"></div>
@@ -1411,18 +1463,24 @@
               <button type="button" class="add-photo-link" onclick="document.getElementById('photoFileInput').click()">+ Add photos</button>
               <p style="font-size:12px; color:var(--ink-soft); margin-top:6px;">Take or choose photos of the actual item — up to 8MB each. The first photo is what buyers see on the marketplace grid.</p>
             </div>
-            <div class="field">
+            <div class="ka-seller-item-grid">
+            <div class="field ka-seller-info-block">
+              <div class="ka-seller-section-label">VARIATIONS &amp; PHOTOS</div>
               <label><span id="sellVariantsLabel">Colors</span> <span style="font-weight:normal; color:var(--ink-soft);">(optional)</span></label>
               <p id="sellVariantsHint" style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">If this item comes in more than one color, add each one with its own photo so buyers know exactly what they're getting before they buy.</p>
               <div id="sellVariantsList"></div>
               <button type="button" class="add-photo-link" onclick="addSellVariant()" id="sellVariantsAddBtn">+ Add a color</button>
             </div>
-            <div class="field">
+            <div class="field ka-seller-info-block">
+              <div class="ka-seller-section-label">PRODUCT SPECIFICATIONS</div>
               <label>Item details <span style="font-weight:normal; color:var(--ink-soft);">(optional)</span></label>
               <p style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">Add whatever a buyer would ask about this specific item — flavor and serving size for a cake, storage and battery health for a phone, fabric for clothing, whatever's relevant. These show right on your listing.</p>
               <div id="sellAttributesList"></div>
               <button type="button" class="add-photo-link" onclick="addSellAttribute()">+ Add a detail</button>
               <button type="button" class="add-photo-link" id="sellAddSuggestedBtn" style="display:none; margin-left:12px;" onclick="addMissingSuggestedAttributes()">+ Add suggested fields for this category</button>
+              <div id="kaSellerInfoPreview" class="ka-seller-info-preview" aria-label="Preview of complete item details"></div>
+              <p class="ka-seller-variant-note">After your listing is created, open My store → Stock options to assign stock and prices to each genuine combination.</p>
+            </div>
             </div>
             <div id="sellStep1Error"></div>
             <button type="button" class="btn btn-ochre" style="width:100%; justify-content:center; margin-top:6px;" onclick="goToSellStep(2)">Continue →</button>
@@ -1472,7 +1530,7 @@
 </main>
 
 <footer class="ka-footer">
- <div class="ka-container"><a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a><span>Katsina, Nigeria</span><a href="status.html">Track an order</a><a href="rider-apply.html">Become a rider</a><a href="terms.html">Terms &amp; conditions</a><a id="floatWhatsapp" target="_blank" rel="noopener">WhatsApp <span id="footerPhoneText"></span></a></div>
+ <div class="ka-container"><a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a><span>Katsina, Nigeria</span><a href="status.html">Track an order</a><a href="rider-apply.html">Become a rider</a><button type="button" class="ka-help-link" data-ka-help-open="all"><span data-help-launch-text>Help centre</span></button><a href="terms.html">Terms &amp; conditions</a><a id="floatWhatsapp" target="_blank" rel="noopener">WhatsApp <span id="footerPhoneText"></span></a></div>
 </footer>
 <div class="float-stack">
   <div class="bot-panel" id="botPanel">
@@ -1490,6 +1548,11 @@
 </div>
 
 <!-- ============ ORDER MODAL ============ -->
+<dialog id="kaCompareDialog" class="ka-compare-dialog" aria-labelledby="kaCompareTitle">
+  <header class="ka-compare-dialog-header"><div><small>KASUWAR AMANA · SHOP SMART</small><h2 id="kaCompareTitle">Compare products</h2><p id="kaCompareCount"></p></div><button type="button" data-compare-close aria-label="Close comparison">&times;</button></header>
+  <div class="ka-compare-dialog-controls"><label><input type="checkbox" id="kaDifferencesOnly"> Show differences only</label><button type="button" data-compare-clear>Clear comparison</button></div>
+  <div id="kaCompareContent"></div>
+</dialog>
 <div class="overlay" id="orderOverlay">
   <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-label="Kasuwar Amana" tabindex="-1">
     <button class="modal-close" aria-label="Close dialog" onclick="closeModal()">&times;</button>
@@ -1499,9 +1562,23 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="kasuwaramana-shared.js"></script>
+<script src="after-sales.js"></script>
+<script src="help-centre.js"></script>
 <script src="i18n.js"></script>
 <script src="listing-enhancements.js"></script>
 <script src="market.js"></script>
+<script src="item-detail-ui.js"></script>
+<script src="discovery.js"></script>
+<script src="smart-search.js"></script>
+<script src="seller-store.js"></script>
+<script src="item-feedback.js"></script>
+<script src="seller-inventory.js"></script>
+<script src="seller-quality.js"></script>
+<script src="cart-lines.js"></script>
+<script src="order-centre.js"></script>
+<script src="buyer-explore.js"></script>
+<script src="watchlist.js"></script>
+<script src="catalog-pager.js"></script>
 <script>
 /* ================= EDIT ME — business config ================= */
 var WHATSAPP_NUMBER = '2348060001731';       // real WhatsApp number, no + or spaces
@@ -1567,7 +1644,7 @@ var CATEGORIES = KasuwarAmana.CATEGORIES;
 var FAQ = [
   { q:'How does delivery work?', a:'Once your order is confirmed, you and the seller sort out the handoff directly — Kasuwar Amana just handles the payment and the guarantee.' },
   { q:'Is my money safe?', a:"You pay once, upfront — and from there you get a photo when your order is placed and updates the whole way. You're never left wondering." },
-  { q:"What if my item doesn't match?", a:"Send a photo or video within 24 hours of receiving it. If it genuinely doesn't match what you ordered, the item cost is refunded. No proof, no claim." },
+  { q:"What if my item doesn't match?", a:"Open Help with this order to see if issue reporting is available and check the order-specific cutoff if shown. Explain what happened, keep your evidence, and contact support promptly if the form is unavailable. Refunds depend on review; never confirm delivery that has not occurred." },
   { q:'How does the price get calculated?', a:'Your order review shows item prices and rider fees before you place the order. For nationwide items, arrange delivery with the seller.' }
 ];
 
@@ -1639,7 +1716,7 @@ async function refreshSellTabGate(){
   // mirrors the very first field the item form used to open with, just
   // moved ahead of the item fields instead of alongside them.
   var lastEmail = KasuwarAmana.getLastEmail('seller');
-  var cachedToken = lastEmail ? KasuwarAmana.getSessionToken(lastEmail) : null;
+  var cachedToken = lastEmail ? await KasuwarAmana.getValidSessionToken(lastEmail, API_BASE) : null;
   if(!lastEmail || !cachedToken){
     formPanel.style.display = 'none';
     gateSection.style.display = 'block';
@@ -1686,7 +1763,7 @@ async function refreshSellTabGate(){
   renderSellerApplicationInto('sellGateSection', 'sellGateHeading', 'sellGateSub', 'sellGateBody', app);
 }
 
-function handleSellGateEmailContinue(){
+async function handleSellGateEmailContinue(){
   var email = document.getElementById('sellGateEmail').value.trim();
   var errEl = document.getElementById('sellGateEmailError');
   if(!/\S+@\S+\.\S+/.test(email)){
@@ -1696,7 +1773,7 @@ function handleSellGateEmailContinue(){
   errEl.innerHTML = '';
   sellSession.email = email; KasuwarAmana.rememberLastEmail('seller', email);
 
-  var cachedToken = KasuwarAmana.getSessionToken(email);
+  var cachedToken = await KasuwarAmana.getValidSessionToken(email, API_BASE);
   if(cachedToken){
     sellSession.sessionToken = cachedToken;
     refreshSellTabGate();
@@ -1744,7 +1821,7 @@ async function handleSellGateVerify(){
     if(!res.ok){ throw new Error(data.error || "That code doesn't match — try again."); }
     sellSession.email = email; KasuwarAmana.rememberLastEmail('seller', email);
     sellSession.sessionToken = data.token;
-    KasuwarAmana.saveSessionToken(email, data.token);
+    KasuwarAmana.saveSessionToken(email, data.token, data.refreshToken);
     refreshSellTabGate();
   }catch(err){
     errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
@@ -1769,7 +1846,7 @@ async function handleGoogleCredentialForSellGate(response){
     if(!res.ok){ throw new Error(data.error || 'Could not sign in with Google.'); }
     sellSession.email = data.email; KasuwarAmana.rememberLastEmail('seller', data.email);
     sellSession.sessionToken = data.token;
-    KasuwarAmana.saveSessionToken(data.email, data.token);
+    KasuwarAmana.saveSessionToken(data.email, data.token, data.refreshToken);
     refreshSellTabGate();
   }catch(err){
     gateBody.insertAdjacentHTML('beforeend', '<p class="inline-error">' + friendlyError(err) + '</p>');
@@ -1897,8 +1974,8 @@ var marketFilterDebounce = null;
 // same layout as a real card (photo block + two text lines) so nothing
 // jumps when results arrive.
 function skeletonCardsHtml(count){
-  var card = '<div class="skeleton-card"><div class="skeleton-photo"></div><div class="skeleton-line w60"></div><div class="skeleton-line w40"></div></div>';
-  return new Array(count).fill(card).join('');
+  var card = '<div class="skeleton-card" aria-hidden="true"><div class="skeleton-photo"></div><div class="skeleton-line w60"></div><div class="skeleton-line w40"></div><div class="skeleton-line w80"></div><div class="skeleton-line wactions"></div></div>';
+  return '<p class="ka-catalog-loadnote" role="status">Loading products…</p>'+new Array(count).fill(card).join('');
 }
 
 // Bumped on every call so an in-flight request that's no longer the
@@ -1928,8 +2005,13 @@ function checkDeepLinkedItem(){
 }
 
 var marketLoadToken = 0;
+var marketResultsToken = -1;
 async function loadMarketplace(){
   var thisLoad = ++marketLoadToken;
+  KACatalogPager.clear();
+  KABuyerExplore.clearResults();
+  KASearch.clearCatalog();
+  updateMarketplaceResultCount(null);
   updateMarketHeading();
   var grid = document.getElementById('marketGrid');
   if(!API_BASE){
@@ -1940,12 +2022,18 @@ async function loadMarketplace(){
   var minPrice = document.getElementById('marketMinPrice').value;
   var maxPrice = document.getElementById('marketMaxPrice').value;
   var q = document.getElementById('marketSearchInput').value.trim();
+  var delivery = KABuyerExplore.delivery();
+  if(q.length>120 || (q&&q.split(/\s+/u).length>8)){
+    grid.innerHTML='<p class="market-empty">Use up to 120 characters and 8 words to search.</p>'; return;
+  }
 
   if(minPrice && maxPrice && Number(minPrice) > Number(maxPrice)){
     grid.innerHTML = '<p class="market-empty">Min price is higher than max price — adjust the range.</p>';
+    KASearch.noteCatalog(q,[],true);
     return;
   }
 
+    document.getElementById('kaSmartMatches').hidden=true;
     grid.innerHTML = skeletonCardsHtml(6);
   try{
     var params = [];
@@ -1954,19 +2042,43 @@ async function loadMarketplace(){
     if(minPrice) params.push('minPrice=' + encodeURIComponent(minPrice));
     if(maxPrice) params.push('maxPrice=' + encodeURIComponent(maxPrice));
     if(q) params.push('q=' + encodeURIComponent(q));
-    var url = API_BASE + '/listings' + (params.length ? '?' + params.join('&') : '');
+    if(delivery) params.push('deliveryArea=' + encodeURIComponent(delivery));
+    var filters=KAEnhancements.collectActiveFilters();
+    params.push('limit='+KACatalogPager.PAGE_SIZE);
+    params.push('sort='+encodeURIComponent(filters.sort||(q?'relevance':'newest')));
+    if(filters.condition.length)params.push('condition='+encodeURIComponent(filters.condition.join(',')));
+    var url = API_BASE + '/listings?' + params.join('&');
     var res = await fetch(url, {signal: AbortSignal.timeout(55000)});
     var data = await res.json();
     if(thisLoad !== marketLoadToken) return; // a newer filter/search fired while this was in flight — discard
     if(!res.ok){ throw new Error(data.error || 'Could not load the marketplace.'); }
-    lastMarketListings = data.listings || [];
+    lastMarketListings = KACatalogPager.begin(url,data);
+    marketResultsToken = thisLoad;
     lastMarketListings.forEach(cacheMarketItem);
+    KASearch.remember(lastMarketListings);
     if(document.getElementById('cartSection').style.display !== 'none') renderCart();
     renderMarketWithAdvancedFilters();
   }catch(err){
     if(thisLoad !== marketLoadToken) return;
+    KASearch.noteCatalog(q,[],true);
     marketLoadFailed();
   }
+}
+
+// Only one next-page request may be active. Filter changes advance the
+// generation and clear the cursor immediately, so stale pages never merge.
+async function loadMarketplaceMore(){
+  var token=marketLoadToken;
+  if(marketResultsToken!==token)return;
+  var request=KACatalogPager.more();if(!request)return;
+  try{
+    var res=await fetch(request.url,{signal:AbortSignal.timeout(55000)});
+    var data=await res.json();if(token!==marketLoadToken)return;
+    if(!res.ok||!data||!Array.isArray(data.listings))throw Error('Could not load more products.');
+    var items=KACatalogPager.finish(request,data);if(!items)return;
+    lastMarketListings=items;lastMarketListings.forEach(cacheMarketItem);KASearch.remember(lastMarketListings);
+    renderMarketWithAdvancedFilters();
+  }catch(error){if(token===marketLoadToken)KACatalogPager.fail(request);}
 }
 
 // Holds the last set of listings fetched from the API for this
@@ -1975,6 +2087,7 @@ async function loadMarketplace(){
 // re-render instantly without another round trip.
 var lastMarketListings = [];
 function renderMarketWithAdvancedFilters(){
+  if(marketResultsToken!==marketLoadToken){updateMarketHeading();return;}
   var panel = document.getElementById('marketAdvancedFilters');
   if(panel && !panel.dataset.built){
     panel.innerHTML = KAEnhancements.renderAdvancedFilters();
@@ -1983,13 +2096,21 @@ function renderMarketWithAdvancedFilters(){
   var filters = KAEnhancements.collectActiveFilters();
   updateMarketHeading();
   var listings = KAEnhancements.filterListings(lastMarketListings, filters);
-  listings = KAEnhancements.sortListings(listings, filters.sort);
-  renderMarketplace(listings);
+  if(!KACatalogPager.state().paged)listings = KAEnhancements.sortListings(listings, filters.sort);
+  var visibleListings=KABuyerExplore.apply(listings);
+  renderMarketplace(visibleListings);
+  KASearch.noteCatalog(document.getElementById('marketSearchInput').value.trim(),visibleListings);
+  KACatalogPager.update('');
+  KASearch.renderHub();
+  if(KABuyerExplore.delivery()) document.getElementById("kaSmartMatches").hidden=true;
 }
-window.onKAFiltersChanged = function(){ renderMarketWithAdvancedFilters(); };
+window.onKAFiltersChanged = function(){ handleMarketFilterChange(); updateMarketHeading(); };
 
 function handleMarketFilterChange(){
   marketLoadToken++;
+  KACatalogPager.clear();
+  KABuyerExplore.clearResults();
+  KASearch.clearCatalog();
   clearTimeout(marketFilterDebounce);
   marketFilterDebounce = setTimeout(loadMarketplace, 300);
 }
@@ -2068,7 +2189,7 @@ async function handleGoogleCredentialForOrder(response){
     currentOrder.sessionToken = data.token;
     KasuwarAmana.saveSessionToken(currentOrder.email, data.token, data.refreshToken);
     KasuwarAmana.rememberLastEmail('buyer', data.email);
-    KasuwarAmana.saveSessionToken(data.email, data.token);
+    KasuwarAmana.saveSessionToken(data.email, data.token, data.refreshToken);
     if(data.googleName){ currentOrder.googleName = data.googleName; }
     await proceedToCheckoutProfile();
   }catch(err){
@@ -2218,6 +2339,8 @@ async function handleMarketSetPassword(){
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save that password.'); }
+    currentOrder.sessionToken = data.token || currentOrder.sessionToken;
+    KasuwarAmana.saveSessionToken(currentOrder.email, currentOrder.sessionToken, data.refreshToken);
     await proceedToCheckoutProfile();
   }catch(err){
     document.getElementById('modalBody').insertAdjacentHTML('beforeend', '<p class="inline-error">' + friendlyError(err) + '</p>');
@@ -2371,7 +2494,7 @@ async function finalizeMarketOrder(){
     if(!orderRes.ok){ throw new Error(orderData.error || 'Could not complete the purchase.'); }
 
     var order = orderData.order;
-    if(order && currentOrder.fromCart) removePurchasedItems([currentOrder.listingId]);
+    if(order && currentOrder.fromCart) removePurchasedItems(currentOrder.cartLineKeys||[]);
     invalidatePurchasedStock(currentOrder.lines);
     var deliveryFeeLine = order.delivery_fee_ngn
       ? '<p style="font-size:12.5px; color:var(--ink-soft); margin:-6px 0 12px;">Includes ' + formatNGN(order.delivery_fee_ngn) + ' rider delivery fee' + (order.delivery_zone ? ' (' + KasuwarAmana.deliveryZoneLabel(order.delivery_zone) + ')' : '') + '.</p>'
@@ -2419,14 +2542,14 @@ async function finalizeCartOrder(){
   var orderRes = await fetch(API_BASE + '/orders/marketplace/cart', {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + currentOrder.sessionToken },
-    body: JSON.stringify({ email: currentOrder.email, listingIds: currentOrder.listingIds, variantColors: currentOrder.variantColors || {}, variantIds:currentOrder.variantIds, quantities:currentOrder.quantities, expectedTotal:currentOrder.expectedTotal })
+    body: JSON.stringify({ email: currentOrder.email, items:currentOrder.items, expectedTotal:currentOrder.expectedTotal })
   });
   var orderData = await orderRes.json();
   if(!orderRes.ok){ throw new Error(orderData.error || 'Could not complete the purchase.'); }
 
   var group = orderData.group;
   var orders = orderData.orders;
-  removePurchasedItems(currentOrder.listingIds);
+  if(currentOrder.fromCart)removePurchasedItems(currentOrder.cartLineKeys||[]);
   invalidatePurchasedStock(currentOrder.lines);
 
   var bySeller = {};
@@ -2596,59 +2719,53 @@ function fallbackCopy(text, onDone){
 // Renders "More from this seller" and "Similar items" as horizontal
 // scroll strips beneath the seller card, fetched after the main detail
 // content so they never block or slow down showing the listing itself.
+// Recently viewed products stay in memory for this visit. No account
+// history, tracking request, or persistent storage is needed.
+var recentItemIds = [];
 function loadListingStrips(l){
-  if(!API_BASE) return;
   var container = document.getElementById('listingStripsContainer');
   if(!container) return;
-
+  recentItemIds = [l.id,...recentItemIds.filter(id=>id!==l.id)].slice(0,9);
+  var recent=recentItemIds.filter(id=>id!==l.id).map(id=>marketListingCache[id]).filter(Boolean);
+  renderListingStrip('Recently viewed · this visit',recent,'stripRecent',container);
+  if(!API_BASE) return;
+  function stillActive(){return container.isConnected&&document.getElementById('listingStripsContainer')===container&&document.getElementById('listingDetailSection').style.display==='block';}
   if(l.seller_email){
     fetch(API_BASE + '/sellers/' + encodeURIComponent(l.seller_email))
-      .then(function(res){ return res.ok ? res.json() : null; })
-      .then(function(data){
-        if(!data || !data.listings) return;
-        var others = data.listings.filter(function(x){ return x.id !== l.id; }).slice(0, 8);
-        renderListingStrip('More from ' + escapeHtml(data.seller.displayName || 'this seller'), others, 'stripSeller');
-      })
-      .catch(function(){});
+      .then(res=>res.ok?res.json():null)
+      .then(data=>{
+        if(!stillActive()||!Array.isArray(data?.listings))return;
+        var others=data.listings.filter(x=>x.id!==l.id).slice(0,8);
+        renderListingStrip('More from '+(data.seller?.displayName||'this seller'),others,'stripSeller',container);
+      }).catch(()=>{});
   }
-
-  fetch(API_BASE + '/listings?category=' + encodeURIComponent(l.category))
-    .then(function(res){ return res.ok ? res.json() : null; })
-    .then(function(data){
-      if(!data || !data.listings) return;
-      var others = data.listings.filter(function(x){ return x.id !== l.id; }).slice(0, 8);
-      renderListingStrip('Similar items', others, 'stripSimilar');
-    })
-    .catch(function(){});
+  if(l.category)fetch(API_BASE + '/listings?category=' + encodeURIComponent(l.category))
+    .then(res=>res.ok?res.json():null)
+    .then(data=>{
+      if(!stillActive()||!Array.isArray(data?.listings))return;
+      renderListingStrip('Similar items',data.listings.filter(x=>x.id!==l.id).slice(0,8),'stripSimilar',container);
+    }).catch(()=>{});
 }
-
-function renderListingStrip(title, listings, domId){
-  if(!listings.length) return;
-  var container = document.getElementById('listingStripsContainer');
-  if(!container) return; // panel closed / navigated away before this resolved
-
-  var cardsHtml = listings.map(function(x){
+function renderListingStrip(title,listings,domId,container){
+  if(!container?.isConnected||!listings.length)return;
+  var cardsHtml=listings.filter(x=>x&&typeof x.id==='string').map(x=>{
     cacheMarketItem(x);
-    var photo = (x.photo_urls && x.photo_urls[0]) || '';
-    return '<div class="strip-card" onclick="openListingDetail(\'' + x.id + '\')">' +
-      '<div class="strip-card-photo">' +
-        (photo ? '<img src="' + photo + '" alt="" loading="lazy">' : PHOTO_PLACEHOLDER_SVG) +
-      '</div>' +
-      '<div class="strip-card-name">' + escapeHtml(x.item_name) + '</div>' +
-      '<div class="strip-card-price">' + formatNGN(x.price_ngn) + '</div>' +
-    '</div>';
+    var photo=KAItemUI.safePhotos(x.photo_urls)[0]||'';
+    var availability=KAItemUI.availability(x,null);
+    return '<button type="button" class="strip-card" data-strip-item="'+escapeHtml(x.id)+'">'+
+      '<div class="strip-card-photo">'+(photo?'<img src="'+escapeHtml(photo)+'" alt="" loading="lazy">':PHOTO_PLACEHOLDER_SVG)+'</div>'+
+      '<div class="strip-card-name">'+escapeHtml(x.item_name)+'</div>'+
+      '<div class="strip-card-price">'+escapeHtml(KAItemUI.moneyDescription(x,null).price)+'</div>'+
+      (availability.tone==='out'?'<small class="ka-strip-sold">Sold out</small>':'')+'</button>';
   }).join('');
-
-  var block = document.createElement('div');
-  block.id = domId;
-  block.className = 'listing-strip-block';
-  block.innerHTML =
-    '<h3 style="font-size:14px; margin:18px 0 10px;">' + title + '</h3>' +
-    '<div class="listing-strip-row">' + cardsHtml + '</div>';
-
-  var existing = document.getElementById(domId);
-  if(existing) existing.replaceWith(block);
-  else container.appendChild(block);
+  if(!cardsHtml)return;
+  var block=document.createElement('section');
+  block.id=domId;block.className='listing-strip-block';
+  block.innerHTML='<div class="ka-strip-heading"><h3>'+escapeHtml(title)+'</h3>'+(domId==='stripRecent'?'<button type="button" data-clear-recent>Clear</button>':'')+'</div><div class="listing-strip-row">'+cardsHtml+'</div>';
+  block.querySelectorAll('[data-strip-item]').forEach(btn=>btn.addEventListener('click',()=>openListingDetail(btn.dataset.stripItem)));
+  block.querySelector('[data-clear-recent]')?.addEventListener('click',()=>{recentItemIds=recentItemIds.slice(0,1);block.remove();});
+  var existing=container.querySelector('#'+domId);
+  if(existing)existing.replaceWith(block);else container.appendChild(block);
 }
 
 // Public Q&A block beneath the seller card. Loaded async after the main
@@ -2656,43 +2773,31 @@ function renderListingStrip(title, listings, domId){
 // delays showing the listing itself, and guards every render against the
 // buyer having navigated away by the time it resolves.
 function loadListingQa(listingId){
-  if(!API_BASE) return;
-  fetch(API_BASE + '/listings/' + encodeURIComponent(listingId) + '/questions')
-    .then(function(res){ return res.ok ? res.json() : null; })
-    .then(function(data){
-      if(!data) return;
-      renderListingQa(listingId, data.questions || []);
-    })
-    .catch(function(){
-      var el = document.getElementById('listingQaContent');
-      if(el) el.innerHTML = '<p class="qa-empty">Couldn\'t load questions right now.</p>';
-    });
+  if(!API_BASE)return;listingId=String(listingId);
+  const panel=document.getElementById('listingQaContent'),section=document.getElementById('listingDetailSection');
+  if(!panel||!section)return;
+  const active=()=>panel.isConnected&&section.dataset.activeListing===listingId&&section.style.display!=='none';
+  fetch(API_BASE + '/listings/' + encodeURIComponent(listingId) + '/questions',{signal:AbortSignal.timeout(12000)})
+    .then(res=>{if(!res.ok)throw Error();return res.json();})
+    .then(data=>{if(!Array.isArray(data.questions))throw Error();if(active())renderListingQa(listingId,data.questions);})
+    .catch(()=>{if(active()){const retry=document.createElement('button');retry.type='button';retry.className='small-link';retry.textContent='Try again';retry.onclick=()=>{panel.textContent='Loading questions…';loadListingQa(listingId);};const message=document.createElement('p');message.className='qa-empty';message.setAttribute('role','status');message.textContent='Questions are unavailable right now.';panel.replaceChildren(message,retry);}});
 }
 
-function renderListingQa(listingId, questions){
-  var el = document.getElementById('listingQaContent');
-  if(!el) return; // panel closed / navigated away before this resolved
-
-  var listHtml = questions.length
-    ? '<div class="qa-list">' +
-        questions.map(function(q){
-          return '<div class="qa-item">' +
-            '<div class="qa-question"><span class="qa-q-mark">Q.</span><span>' + escapeHtml(q.question) + '</span></div>' +
-            '<div class="qa-meta">Asked by ' + escapeHtml(q.askedBy) + ' &middot; ' + KasuwarAmana.timeAgo(q.createdAt) + '</div>' +
-            (q.answer
-              ? '<div class="qa-answer"><span class="qa-a-mark">A.</span><span>' + escapeHtml(q.answer) + '</span></div>'
-              : '<div class="qa-meta" style="margin-top:4px;">Not answered yet</div>') +
-          '</div>';
-        }).join('') +
-      '</div>'
-    : '<p class="qa-empty">No questions yet — be the first to ask.</p>';
-
-  el.innerHTML = listHtml +
-    '<div class="qa-ask-row">' +
-      '<textarea id="qaAskInput" maxlength="500" placeholder="Ask the seller a question about this item…"></textarea>' +
-      '<button type="button" class="btn btn-ghost" style="align-self:flex-end;" onclick="handleAskQuestion(\'' + listingId + '\', this)">Ask</button>' +
-    '</div>' +
-    '<div class="inline-error" id="qaAskError"></div>';
+function renderListingQa(listingId,questions){
+  var el=document.getElementById('listingQaContent');
+  if(!el||document.getElementById('listingDetailSection').dataset.activeListing!==String(listingId))return;
+  var answered=questions.filter(q=>q.answer).length;
+  el.innerHTML='<p class="ka-fb-sub">Ask about the item before buying. Only the listing’s seller can answer.</p>'+
+    (questions.length?'<div class="ka-qa-filter" role="group" aria-label="Filter questions"><button type="button" data-qa-mode="all">All ('+questions.length+')</button><button type="button" data-qa-mode="answered">Answered ('+answered+')</button><button type="button" data-qa-mode="open">Unanswered ('+(questions.length-answered)+')</button></div>':'')+
+    '<div class="qa-list"></div><div class="qa-ask-row"><label for="qaAskInput">Ask the seller</label><textarea id="qaAskInput" maxlength="500" placeholder="For example: What are the dimensions?"></textarea><small class="ka-fb-muted">Public question. Don’t include your phone number or address.</small><button type="button" class="btn btn-ghost" data-qa-ask>Ask</button></div><div class="inline-error" id="qaAskError" role="status"></div>';
+  const draw=mode=>{
+    el.querySelectorAll('[data-qa-mode]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.qaMode)));
+    const shown=questions.filter(q=>mode==='all'||(mode==='answered'?q.answer:!q.answer));const list=el.querySelector('.qa-list');
+    list.innerHTML=shown.length?shown.map(q=>'<div class="qa-item"><div class="qa-question"><span class="qa-q-mark">Q.</span><span>'+escapeHtml(q.question)+'</span></div><div class="qa-meta">Buyer question</div>'+
+      (q.answer?'<div class="qa-answer"><span class="qa-a-mark">A.</span><span><strong>Seller answer</strong><br>'+escapeHtml(q.answer)+'</span></div>':'<div class="qa-meta">Waiting for the seller</div>')+'</div>').join(''):'<p class="qa-empty">'+(questions.length?'No questions match this filter.':'No questions yet. Ask the first one.')+'</p>';
+  };
+  el.querySelector('[data-qa-ask]').addEventListener('click',event=>handleAskQuestion(listingId,event.currentTarget));
+  el.querySelectorAll('[data-qa-mode]').forEach(b=>b.onclick=()=>draw(b.dataset.qaMode));draw('all');
 }
 
 function handleAskQuestion(listingId, btnEl){
@@ -2899,7 +3004,7 @@ async function handleWishlistVerify(email, listingId){
     buyerSession.email = email; KasuwarAmana.rememberLastEmail('buyer', email);
     buyerSession.sessionToken = data.token;
     updateTrackOrderLink();
-    KasuwarAmana.saveSessionToken(email, data.token);
+    KasuwarAmana.saveSessionToken(email, data.token, data.refreshToken);
     closeModal();
     var btnEl = window._pendingWishlistBtn;
     window._pendingWishlistBtn = null;
@@ -2936,10 +3041,8 @@ async function performWishlistToggle(listingId, btnEl){
     document.querySelectorAll('[data-listing-id="' + listingId + '"]').forEach(function(el){
       if(!el.classList.contains('gallery-heart') && !el.classList.contains('save-heart')) return;
       el.classList.toggle('saved', saving);
-      if(el.classList.contains('ka-save')) el.setAttribute('aria-pressed', String(saving));
-      else el.textContent = el.classList.contains('gallery-heart')
-        ? (saving ? '♥' : '♡')
-        : (saving ? '♥ Saved' : '♡ Save this item');
+      el.setAttribute('aria-pressed', String(saving));
+      if (!el.querySelector('svg')) el.textContent = el.classList.contains('gallery-heart') ? (saving ? '♥' : '♡') : (saving ? '♥ Saved' : '♡ Save this item');
       el.setAttribute('aria-label', saving ? 'Remove from saved items' : 'Save this item');
     });
     if(document.getElementById('savedItemsSection').style.display !== 'none'){
@@ -3036,26 +3139,9 @@ var marketListingCache = {};
 // resets to "everything selected" each time the cart is opened, same as
 // most marketplace carts default to, rather than remembering a stale
 // partial selection from a previous visit.
-var cartSelection = {};
+var cartSelection = Object.create(null);
 
 function isInCart(listingId){ return readCart().indexOf(listingId) !== -1; }
-
-function readCartColors(){
-  try{
-    var raw = window.localStorage.getItem(CART_COLORS_STORAGE_KEY);
-    var map = raw ? JSON.parse(raw) : {};
-    return (map && typeof map === 'object') ? map : {};
-  }catch(e){ return {}; }
-}
-function writeCartColors(map){
-  window.localStorage.setItem(CART_COLORS_STORAGE_KEY, JSON.stringify(map));
-}
-function setCartItemColor(listingId, color){
-  var map = readCartColors();
-  if(color){ map[listingId] = color; } else { delete map[listingId]; }
-  writeCartColors(map);
-  renderCart();
-}
 
 function updateCartBadge(){
   var count = cartCount();
@@ -3071,31 +3157,8 @@ function updateCartBadge(){
   }
 }
 
-function toggleCartItem(listingId, btnEl, variantColor){
-  var ids = readCart();
-  var idx = ids.indexOf(listingId);
-  if(idx === -1){
-    ids.push(listingId);
-    if(variantColor){ 
-      var colors = readCartColors();
-      colors[listingId] = variantColor;
-      writeCartColors(colors);
-    }
-  }else{
-    ids.splice(idx, 1);
-    var colors2 = readCartColors();
-    delete colors2[listingId];
-    writeCartColors(colors2);
-  }
-  writeCart(ids);
-  if(btnEl){
-    var nowIn = isInCart(listingId);
-    if (btnEl.closest('#listingDetailFooter')) btnEl.classList.toggle('btn-option', !nowIn);
-    btnEl.textContent = nowIn ? 'Remove from cart' : 'Add to cart';
-    btnEl.classList.toggle('btn-ink', nowIn);
-  }
-  var cartSection = document.getElementById('cartSection');
-  if(cartSection.style.display !== 'none') renderCart();
+function toggleCartItem(listingId, btnEl, variantColor, quantity=1){
+  return addCartLine(listingId,quantity,variantColor,undefined);
 }
 
 /* ================= "My account" hub (orders/offers/saved/profile) ================= */
@@ -3117,40 +3180,27 @@ function toggleCart(){
   if(showing) return;
   section.style.display = 'block';
   loadCartDetails();
-  // Default every item to selected each time the cart is opened.
-  readCart().forEach(function(id){ if(!(id in cartSelection)) cartSelection[id] = true; });
+  // Default each newly seen option to selected when the cart opens.
+  cartRows().forEach(function(row){ if(!(row.key in cartSelection)) cartSelection[row.key]=true; });
   renderCart();
 }
 
-function removeFromCartAndRender(listingId){
-  var ids = readCart().filter(function(id){ return id !== listingId; });
-  writeCart(ids);
-  var colors = readCartColors();
-  delete colors[listingId];
-  writeCartColors(colors);
-  delete cartSelection[listingId];
-  var btn = document.getElementById('cartBtn-' + listingId);
-  if(btn){ btn.textContent = 'Add to cart'; btn.classList.remove('btn-ink'); }
+function removeFromCartAndRender(key){
+  writeCartRows(cartRows().filter(row=>row.key!==key));
   renderCart();
 }
-
-function toggleCartSelection(listingId){
-  cartSelection[listingId] = !cartSelection[listingId];
-  renderCart();
+function toggleCartSelection(key){
+  cartSelection[key]=!cartSelection[key];renderCart();
 }
-
 function toggleCartSelectAll(){
-  var ids = readCart();
-  var allSelected = ids.length > 0 && ids.every(function(id){ return cartSelection[id]; });
-  ids.forEach(function(id){ cartSelection[id] = !allSelected; });
-  renderCart();
+  const ids=cartRows().map(row=>row.key);
+  const all=ids.length>0&&ids.every(key=>cartSelection[key]);
+  ids.forEach(key=>cartSelection[key]=!all);renderCart();
 }
-
 function clearCart(){
-  writeCart([]);
-  writeCartColors({});
-  var section = document.getElementById('cartSection');
-  if(section && section.style.display !== 'none') renderCart();
+  writeCartRows([]);
+  const section=document.getElementById('cartSection');
+  if(section&&section.style.display!=='none')renderCart();
 }
 
 /* ================= buyer order history ("My orders") ================= */
@@ -3852,7 +3902,7 @@ async function handleOrdersViewEmailSubmit(){
     return;
   }
 
-  var cachedToken = KasuwarAmana.getSessionToken(email);
+  var cachedToken = await KasuwarAmana.getValidSessionToken(email, API_BASE);
   if(cachedToken){
     buyerSession.email = email; KasuwarAmana.rememberLastEmail('buyer', email);
     buyerSession.sessionToken = cachedToken;
@@ -3907,7 +3957,7 @@ async function handleOrdersPasswordLogin(){
     if(!res.ok){ throw new Error(data.error || 'Incorrect password.'); }
     buyerSession.sessionToken = data.token;
     updateTrackOrderLink();
-    KasuwarAmana.saveSessionToken(buyerSession.email, data.token);
+    KasuwarAmana.saveSessionToken(buyerSession.email, data.token, data.refreshToken);
     closeModal();
     finishOrdersLoginFlow();
   }catch(err){
@@ -3955,6 +4005,7 @@ async function handleOrdersViewVerify(email){
     if(!res.ok){ throw new Error(data.error || "That code doesn't match — try again."); }
     buyerSession.email = email; KasuwarAmana.rememberLastEmail('buyer', email);
     buyerSession.sessionToken = data.token;
+    KasuwarAmana.saveSessionToken(buyerSession.email, data.token, data.refreshToken);
     updateTrackOrderLink();
 
     // Offer to set a password now so this email/OTP round-trip isn't
@@ -3986,7 +4037,9 @@ async function handleOrdersSetPassword(){
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save that password.'); }
-    KasuwarAmana.saveSessionToken(buyerSession.email, buyerSession.sessionToken);
+    buyerSession.sessionToken = data.token || buyerSession.sessionToken;
+    KasuwarAmana.saveSessionToken(buyerSession.email, buyerSession.sessionToken, data.refreshToken);
+    updateTrackOrderLink();
     closeModal();
     finishOrdersLoginFlow();
   }catch(err){
@@ -4018,46 +4071,29 @@ function miniProgressHtml(status){
   return '<div class="mini-progress" aria-hidden="true">' + dots + '</div>';
 }
 
+var ordersLoadSequence=0;
 async function loadMyOrders(){
-  // This runs right after every buyer login path (OTP verify, password
-  // login, wishlist login, etc all funnel into opening "My orders"), so
-  // it's the one place that reliably catches a freshly-signed-in
-  // buyerSession and syncs the header's "Track your order" link to it —
-  // no need to duplicate this call at each individual login handler.
   updateTrackOrderLink();
-
-  var listEl = document.getElementById('myOrdersList');
-  var heading = document.getElementById('myOrdersHeading');
-  listEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
+  const listEl=document.getElementById('myOrdersList'),heading=document.getElementById('myOrdersHeading');
+  const email=buyerSession.email,token=buyerSession.sessionToken,seq=++ordersLoadSequence;
+  const current=()=>seq===ordersLoadSequence&&email===buyerSession.email&&!!buyerSession.sessionToken;
+  myOrdersCache=Object.create(null);
+  listEl.textContent='Loading orders…';
+  if(!email||!token){listEl.textContent='Sign in to see your orders.';return;}
   try{
-    var res = await fetch(API_BASE + '/orders/mine/' + buyerSession.email, {
-      headers:{ 'Authorization':'Bearer ' + buyerSession.sessionToken }
-    });
-    var data = await res.json();
-    if(!res.ok){ throw new Error(data.error || 'Could not load your orders.'); }
-
-    heading.textContent = 'Your orders (' + data.orders.length + ')';
-    // Cached so tapping a row can open the full tracking detail inline
-    // (openOrderDetail below) without a second round-trip — refreshed
-    // every time this list loads/reloads.
-    myOrdersCache = {};
-    data.orders.forEach(function(o){ myOrdersCache[o.id] = o; });
-
-    if(!data.orders.length){
-      listEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">No orders yet — get a price for something to start your first one.</p>';
-      return;
-    }
-    listEl.innerHTML = data.orders.map(function(o){
-      return '<div class="my-listing-card" style="cursor:pointer;" onclick="openOrderDetail(\'' + o.id + '\')">' +
-        '<div><div class="name">' + escapeHtml(o.item_name || ('Order ' + o.id)) + '</div>' +
-        '<div class="price">' + fmtDate(o.created_at) + (o.total_ngn ? ' · ' + formatNGN(o.total_ngn) : '') + '</div>' +
-        miniProgressHtml(o.status) +
-        '</div>' +
-        '<span class="review-pill">' + String(o.status || '').replace(/_/g,' ') + '</span>' +
-        '</div>';
-    }).join('');
+    const res=await fetch(API_BASE+'/orders/mine/'+encodeURIComponent(email),{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    const data=await res.json();
+    if(!current())return;
+    if(!res.ok)throw new Error(data.error||'Could not load your orders.');
+    if(!Array.isArray(data.orders))throw new Error('Order response unavailable.');
+    const orders=KAOrders.rowsFrom(data.orders);
+    heading.textContent='Your orders ('+orders.length+')';
+    orders.forEach(o=>myOrdersCache[o.id]=o);
+    KAOrders.mount(listEl,orders,id=>{if(current())openOrderDetail(id);},loadMyOrders);
   }catch(err){
-    listEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
+    if(!current())return;
+    listEl.textContent=friendlyError(err);
+    const retry=document.createElement('button');retry.type='button';retry.className='ka-orders-secondary';retry.textContent='Try again';retry.addEventListener('click',loadMyOrders);listEl.appendChild(retry);
   }
 }
 
@@ -4152,6 +4188,8 @@ async function refreshOrderDetail(orderId){
 function renderOrderDetail(o){
   var host = document.getElementById('orderDetailBody-' + o.id);
   if(!host) return;
+  var asDraft=window.KAAfterSales?KAAfterSales.snapshot(host):[];
+  var trackingExpanded = !!host.querySelector('.timeline.open');
   var isMarketplace = o.order_type === 'marketplace';
   var priceLine = isMarketplace
     ? formatNGN(o.total_ngn)
@@ -4166,25 +4204,16 @@ function renderOrderDetail(o){
   }
 
   var disputeBlock = '';
-  if(isMarketplace && o.status === 'arrived'){
-    if(o.disputed_at){
-      disputeBlock = '';
-    }else if(o.payout_status === 'held'){
-      var minutesSinceArrival = o.arrived_at ? (Date.now() - new Date(o.arrived_at + 'Z').getTime()) / 60000 : Infinity;
-      var undoBlock = (!o.auto_confirmed && minutesSinceArrival <= UNDO_ARRIVAL_MINUTES_LABEL)
-        ? '<button class="small-link" onclick="handleUndoConfirmArrival(\'' + o.id + '\', this)">Undo (tapped by mistake)</button>'
-        : '';
-      disputeBlock = undoBlock +
-        '<button class="small-link dispute-link" id="disputeLink-' + o.id + '" onclick="showDisputeForm(\'' + o.id + '\')">This isn\'t as described</button>' +
-        '<div class="dispute-form" id="disputeForm-' + o.id + '" style="display:none;">' +
-          '<textarea id="disputeReason-' + o.id + '" placeholder="What was wrong with the item?" maxlength="1000"></textarea>' +
-          '<div class="inline-error" id="disputeError-' + o.id + '"></div>' +
-          '<div class="dispute-form-actions">' +
-            '<button class="btn btn-ochre" onclick="handleSubmitDispute(\'' + o.id + '\', this)">Send to Kasuwar Amana</button>' +
-            '<button class="btn" onclick="hideDisputeForm(\'' + o.id + '\')">Cancel</button>' +
-          '</div>' +
-        '</div>';
+  if(isMarketplace && o.status === 'arrived' && !o.disputed_at && o.payout_status === 'held'){
+    var minutesSinceArrival = o.arrived_at ? (Date.now() - new Date(o.arrived_at + 'Z').getTime()) / 60000 : Infinity;
+    if(!o.auto_confirmed && minutesSinceArrival >= 0 && minutesSinceArrival <= UNDO_ARRIVAL_MINUTES_LABEL){
+      disputeBlock = '<button class="small-link" onclick="handleUndoConfirmArrival(\'' + o.id + '\', this)">Undo (tapped by mistake)</button>';
     }
+  }
+  if(window.KAAfterSales){
+    disputeBlock += KAAfterSales.render(o, {demo:false,supportHref:waLink('Hi Kasuwar Amana, I need help with an order.')});
+  } else {
+    disputeBlock += '<p>Order support is temporarily unavailable. <a href="terms.html#contact">Contact support</a>.</p>';
   }
 
   var reviewBlock = '';
@@ -4211,6 +4240,12 @@ function renderOrderDetail(o){
   if(o.payment_status === 'paid'){
     paymentLabel = 'Payment received';
     claimBtn = '';
+  }else if(o.status === 'cancelled' || o.payout_status === 'refunded'){
+    paymentLabel = o.payout_status === 'refunded' ? 'Refund recorded' : 'Cancelled';
+    claimBtn = '';
+  }else if(o.order_group_id){
+    paymentLabel = o.claimed_paid_at ? 'Payment claimed — checking' : 'Combined checkout';
+    claimBtn = '<p class="ka-orders-payment-note">This item cannot be paid separately. If you started payment or sent a bank transfer, do not pay again until payment status is confirmed. Contact support with the combined order reference if it remains unclear.</p>';
   }else if(o.claimed_paid_at){
     paymentLabel = 'Payment claimed — checking';
     claimBtn = '';
@@ -4298,15 +4333,17 @@ function renderOrderDetail(o){
     receiptNote +
     claimBtn +
     stampsHTML(o.status) +
-    '<button type="button" class="tracking-toggle" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
+    '<button type="button" class="tracking-toggle" aria-expanded="false" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
       '<span class="chev">&#9656;</span><span class="toggle-label">View tracking details</span>' +
     '</button>' +
     KasuwarAmana.timelineHTML(o) +
-    payoutNote(o) +
+    (window.KAAfterSales && isMarketplace ? '' : payoutNote(o)) +
     confirmBtn +
     disputeBlock +
     reviewBlock +
     '</div>';
+  if(trackingExpanded){ var trackingBtn=host.querySelector('.tracking-toggle'); if(trackingBtn) toggleTrackingTimeline(o.id, trackingBtn); }
+  if(window.KAAfterSales){KAAfterSales.bind(host,function(id){return {apiBase:API_BASE,token:buyerSession.sessionToken,refresh:function(){return refreshOrderDetail(id);}};});KAAfterSales.restore(host,asDraft);}
 
   if(o.rider_status && o.status !== 'arrived' && o.rider_lat && o.rider_lng && riderLocationIsFresh(o.rider_location_updated_at)){
     updateRiderMap(o.id, o.rider_lat, o.rider_lng, o.rider_photo_url);
@@ -4406,47 +4443,6 @@ async function handleOrderDetailPayNow(orderId, btnEl){
     toast.error(friendlyError(err));
     btnEl.disabled = false;
     btnEl.textContent = originalLabel;
-  }
-}
-
-function showDisputeForm(orderId){
-  var el = document.getElementById('disputeForm-' + orderId);
-  if(el) el.style.display = 'block';
-  var btn = document.getElementById('disputeLink-' + orderId);
-  if(btn) btn.style.display = 'none';
-}
-
-function hideDisputeForm(orderId){
-  var el = document.getElementById('disputeForm-' + orderId);
-  if(el) el.style.display = 'none';
-  var btn = document.getElementById('disputeLink-' + orderId);
-  if(btn) btn.style.display = 'block';
-}
-
-async function handleSubmitDispute(orderId, btnEl){
-  var textarea = document.getElementById('disputeReason-' + orderId);
-  var reason = textarea ? textarea.value.trim() : '';
-  var errEl = document.getElementById('disputeError-' + orderId);
-  if(errEl) errEl.textContent = '';
-  if(!reason){
-    if(errEl) errEl.textContent = 'Tell us briefly what was wrong with the item.';
-    return;
-  }
-  btnEl.disabled = true;
-  btnEl.textContent = 'Sending...';
-  try{
-    var res = await fetch(API_BASE + '/orders/' + orderId + '/dispute', {
-      method:'POST',
-      headers:{ 'Authorization':'Bearer ' + buyerSession.sessionToken, 'Content-Type':'application/json' },
-      body: JSON.stringify({ reason: reason })
-    });
-    var data = await res.json();
-    if(!res.ok){ throw new Error(data.error || 'Could not send that right now.'); }
-    refreshOrderDetail(orderId);
-  }catch(err){
-    if(errEl) errEl.textContent = friendlyError(err);
-    btnEl.disabled = false;
-    btnEl.textContent = 'Send to Kasuwar Amana';
   }
 }
 
@@ -4754,7 +4750,7 @@ async function handleSavedViewVerify(email){
     buyerSession.email = email; KasuwarAmana.rememberLastEmail('buyer', email);
     buyerSession.sessionToken = data.token;
     updateTrackOrderLink();
-    KasuwarAmana.saveSessionToken(email, data.token);
+    KasuwarAmana.saveSessionToken(email, data.token, data.refreshToken);
     closeModal();
     document.getElementById('savedItemsSection').style.display = 'block';
     loadSavedItems();
@@ -5557,60 +5553,8 @@ async function runSellerSearch(q){
   }
 }
 
-async function viewSellerProfile(email){
-  hideMarketSidePanels();
-  var section = document.getElementById('sellerProfileSection');
-  var contentEl = document.getElementById('sellerProfileContent');
-  section.style.display = 'block';
-  contentEl.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
-  try{
-    var res = await fetch(API_BASE + '/sellers/' + email);
-    var data = await res.json();
-    if(!res.ok){ throw new Error(data.error || 'Could not load this seller.'); }
-    var s = data.seller;
-    var itemsHtml = data.listings.length
-      ? data.listings.map(function(l){
-          cacheMarketItem(l);
-          var photo = (l.photo_urls && l.photo_urls[0]) || '';
-          var saved = isSavedLocally(l.id);
-          var inCart = isInCart(l.id);
-          return '<div class="market-card" style="cursor:pointer;" onclick="openListingDetail(\'' + l.id + '\')">' +
-            '<div class="photo-wrap">' +
-              (photo
-                ? '<img src="' + photo + '" alt="" loading="lazy" onerror="this.parentElement.innerHTML=&#39;' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '&#39;">'
-                : PHOTO_PLACEHOLDER_SVG) +
-            '</div>' +
-            '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="event.stopPropagation(); toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
-            '<div class="body">' +
-              '<span class="cond">' + (l.subcategory ? KasuwarAmana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
-              '<h3>' + escapeHtml(l.item_name) + '</h3>' +
-              '<p class="desc">' + escapeHtml(l.description) + '</p>' +
-              '<div class="price">' + formatNGN(l.price_ngn) + '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('')
-      : '<p class="market-empty">Nothing currently listed.</p>';
-
-    var avatarHtml = s.logoUrl
-      ? '<img src="' + s.logoUrl + '" alt="" style="width:56px; height:56px; border-radius:12px; object-fit:cover; border:1px solid var(--line);">'
-      : '<div style="width:56px; height:56px; border-radius:12px; background:var(--paper-dim); border:1px solid var(--line);"></div>';
-
-    contentEl.innerHTML =
-      '<div style="display:flex; align-items:center; gap:14px; margin-bottom:4px;">' +
-        avatarHtml +
-        '<div><h3 style="font-size:18px; margin:0;">' + escapeHtml(s.displayName) + '</h3>' +
-        '<p class="section-sub" style="margin:2px 0 0; max-width:none; font-size:13px;">' + s.itemsSold + ' item' + (s.itemsSold === 1 ? '' : 's') + ' sold on Kasuwar Amana' + (s.memberSince ? ' · Member since ' + fmtDate(s.memberSince) : '') + '</p></div>' +
-      '</div>' +
-      '<div class="market-grid" style="margin-top:16px;">' + itemsHtml + '</div>';
-  }catch(err){
-    contentEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
-  }
-}
-
-function closeSellerProfile(){
-  document.getElementById('sellerProfileSection').style.display = 'none';
-  document.getElementById('sellerSearchSection').style.display = 'block';
-}
+async function viewSellerProfile(email){return KAStore.open(email);}
+function closeSellerProfile(){KAStore.close();}
 
 // Full-detail view for a single marketplace listing — opened by tapping
 // a market-card's photo or title (the card's action buttons keep their
@@ -5698,7 +5642,7 @@ function toggleListingDescription(){
 // delivery_zone_label/delivery_fee_ngn for Katsina-network listings,
 // otherwise a plain nationwide-delivery note).
 function trustDeliveryHtml(l){
-  var badges = ['<span class="trust-badge">&#128274; Escrow protected</span>'];
+  var badges = ['<a class="trust-badge ka-trust-guide" href="terms.html#escrow">Buyer protection guide &rarr;</a>'];
   if(l.seller && l.seller.verified) badges.push('<span class="trust-badge">&#10003; Verified seller</span>');
   var deliveryLine = '';
   if(l.delivery_area === 'katsina_only'){
@@ -5733,13 +5677,15 @@ function sellerCardHtml(l){
   '</div>';
 }
 
-function openListingDetail(listingId){
+function openListingDetail(listingId,fromStore=false){
+  KAStore.noteDetailOrigin(fromStore);
   var l = marketListingCache[listingId];
   selectedVariantColor = null;
   hideMarketSidePanels();
   var section = document.getElementById('listingDetailSection');
   var contentEl = document.getElementById('listingDetailContent');
   section.style.display = 'block';
+  section.dataset.activeListing=listingId;
   if(!l){
     contentEl.innerHTML = '<p class="inline-error">Couldn\'t find that listing — it may have been removed.</p>';
     document.getElementById('listingDetailFooter').innerHTML = '';
@@ -5748,35 +5694,9 @@ function openListingDetail(listingId){
 
   document.getElementById('detailTitle').textContent = l.item_name;
   contentEl.scrollTop = 0;
-  var photos = (l.photo_urls && l.photo_urls.length) ? l.photo_urls : [];
+  var photos = KAItemUI.safePhotos(l.photo_urls);
   var saved = isSavedLocally(l.id);
-
-  var galleryHtml = photos.length
-    ? '<div class="gallery-hero" id="galleryHero">' +
-        '<div class="gallery-track" id="galleryTrack">' +
-          photos.map(function(url, i){
-            return '<div class="gallery-slide"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(l.item_name) + '" loading="' + (i ? 'lazy' : 'eager') + '" data-slide="' + i + '" ' +
-              'onerror="this.closest(&#39;.gallery-slide&#39;).innerHTML=&#39;' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '&#39;"></div>';
-          }).join('') +
-        '</div>' +
-        (photos.length > 1 ? '<div class="gallery-counter" id="galleryCounter">1 / ' + photos.length + '</div>' : '') +
-        '<button type="button" class="gallery-heart' + (saved ? ' saved' : '') + '" id="galleryHeart" data-listing-id="' + l.id + '" onclick="toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '">' + (saved ? '♥' : '♡') + '</button>' +
-        '<button type="button" class="gallery-share" onclick="shareListing(\'' + l.id + '\')" aria-label="Copy link to this item">&#128279;</button>' +
-        (photos.length > 1
-          ? '<div class="gallery-dots" id="galleryDots">' +
-              photos.map(function(_, i){ return '<span class="' + (i === 0 ? 'active' : '') + '"></span>'; }).join('') +
-            '</div>'
-          : '') +
-      '</div>'
-    : '<div class="gallery-hero"><div class="photo-wrap" style="width:100%; height:100%;">' + PHOTO_PLACEHOLDER_SVG + '</div></div>';
-
-  var thumbsHtml = photos.length > 1
-    ? '<div class="gallery-thumbs" id="galleryThumbs">' +
-        photos.map(function(url, i){
-          return '<button type="button" class="gallery-thumb' + (i === 0 ? ' active' : '') + '" data-thumb-index="' + i + '" onclick="jumpToGalleryPhoto(' + i + ', this)"><img src="' + url + '" alt=""></button>';
-        }).join('') +
-      '</div>'
-    : '';
+  var galleryHtml = KAItemUI.galleryHtml(l, photos, saved);
 
   var inCart = isInCart(l.id);
   var s = l.seller || {};
@@ -5789,89 +5709,53 @@ function openListingDetail(listingId){
   // Look up the same schema the seller form used when creating this
   // listing so the buyer sees the right word here too, instead of every
   // listing being labeled "Color" regardless of what's actually varying.
-  var variantSchema = KasuwarAmana.itemDetailSchemaFor(l.category, l.subcategory);
-  var variantLabel = variantSchema.variantLabel || 'Color';
-  var variants = Array.isArray(l.variants) ? l.variants : [];
-  var swatchesHtml = variants.length
-    ? '<div class="variant-swatch-row" data-variant-label="' + escapeHtml(variantLabel) + '" style="margin:2px 0 14px;">' +
-        '<div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:8px;">' + escapeHtml(variantLabel) + (selectedVariantColor ? ': ' + escapeHtml(selectedVariantColor) : '') + '</div>' +
-        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-          variants.map(function(v){
-            var thumb = (v.photos && v.photos[0] && v.photos[0].url) || photos[0] || '';
-            var isSelected = selectedVariantColor === v.color;
-            return '<button type="button" class="variant-swatch-btn" data-color="' + escapeHtml(v.color) + '" ' +
-              'onclick="selectVariantColor(\'' + l.id + '\', this.dataset.color)" ' +
-              'aria-label="' + escapeHtml(v.color) + '" title="' + escapeHtml(v.color) + '" ' +
-              'style="width:44px; height:44px; border-radius:10px; padding:0; overflow:hidden; cursor:pointer; ' +
-              'border:2px solid ' + (isSelected ? 'var(--ink)' : 'transparent') + '; background:var(--sand,#F3EEE3);">' +
-              (thumb ? '<img src="' + thumb + '" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">' : '') +
-            '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>'
-    : '';
+  var swatchesHtml = KAItemUI.swatchesHtml(l, null);
 
-  var compatibleModelsHtml = compatibleModelsHtmlFor(l, selectedVariantColor || (variants[0] && variants[0].color));
-
-  var soldOut = l.in_stock === false;
-
-  // Item rating is derived from the seller's own review average — there's
-  // no per-item review table, so this is the closest honest signal
-  // available. Only shown once the seller has at least one review, same
-  // gating as the seller chip's rating elsewhere.
-  var itemRatingHtml = (s.avg_rating != null)
-    ? '<span class="item-rating-line"><span class="stars">&#9733; ' + s.avg_rating.toFixed(1) + '</span><span class="count">(' + (s.rating_count || 0) + ' seller review' + (s.rating_count === 1 ? '' : 's') + ')</span></span>'
-    : '';
-
-  var stockUrgencyHtml = (!l.always_in_stock && l.stock_qty > 0 && l.stock_qty <= 3)
-    ? '<div class="stock-urgency-chip">&#9888; Only ' + l.stock_qty + ' left in stock</div>'
-    : '';
+  var soldOut = l.in_stock === false || (KAItemUI.variants(l).length>0 && !KAItemUI.variants(l).some(v=>KAItemUI.stock(v.stock_qty)>0));
 
   contentEl.innerHTML =
     '<div class="sticky-price-bar" id="stickyPriceBar">' +
       '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-size:13px;">' + escapeHtml(l.item_name) + '</span>' +
-      '<span class="price">' + formatNGN(l.price_ngn) + '</span>' +
-      '<button class="btn btn-ink" style="padding:8px 14px; font-size:13px;" onclick="handleBuyThisClick(\'' + l.id + '\')">Buy this</button>' +
+      '<span class="price">' + escapeHtml(KAItemUI.moneyDescription(l,null).price) + '</span>' +
+      '<button class="btn btn-ink" style="padding:8px 14px; font-size:13px;" data-listing-id="'+escapeHtml(l.id)+'" onclick="handleBuyThisClick(this.dataset.listingId)">Buy this</button>' +
     '</div>' +
     '<div class="ka-gallery-wrap">' + galleryHtml +
-    thumbsHtml +
-    '</div><div class="listing-detail-body-pad" style="padding:16px 0 0;">' +
-    '<span class="cond">' + (l.subcategory ? KasuwarAmana.subcategoryLabel(l.subcategory) : categoryLabel(l.category)) + ' · ' + conditionLabel(l.condition) + '</span>' +
-    '<h3 style="margin:4px 0 6px;">' + escapeHtml(l.item_name) + '</h3>' +
-    (itemRatingHtml ? '<div style="margin:0 0 4px;">' + itemRatingHtml + '</div>' : '') +
+    '</div><div class="listing-detail-body-pad ka-rich-item-detail" style="padding:16px 0 0;">' +
+    '<div class="ka-detail-breadcrumb"><span>' + escapeHtml(categoryLabel(l.category)||'Marketplace') + '</span>' + (l.subcategory?'<span>›</span><span>'+escapeHtml(KasuwarAmana.subcategoryLabel(l.subcategory))+'</span>':'') + '</div>'+
+    '<h3 class="ka-item-detail-title">' + escapeHtml(l.item_name) + '</h3>' +
+    '<button type="button" class="item-rating-line" data-item-rating-jump hidden></button>' +
     listingMetaLineHtml(l) +
-    stockUrgencyHtml +
-    '<div class="listing-detail-price">' + formatNGN(l.price_ngn) + '</div>' +
+    KAItemUI.renderPrice(l,null) +
+    '<div class="ka-compare-detail-actions">'+KADiscovery.compareButton(l.id,'detail')+'<button type="button" data-compare-open id="kaCompareDetailOpen" hidden>View comparison</button></div>' +
+    '<nav class="ka-detail-jumps" aria-label="Product sections">'+
+      '<button type="button" data-detail-jump="ka-item-overview">Overview</button>'+
+      (KAItemUI.variants(l).length||KAItemUI.visualVariants(l).length?'<button type="button" data-detail-jump="ka-option-block">Options</button>':'')+
+      (KAItemUI.specs(l).length?'<button type="button" data-detail-jump="ka-spec-card">Specs</button>':'')+
+      '<button type="button" data-detail-jump="ka-seller-card">Seller</button><button type="button" data-detail-jump="ka-feedback-card">Reviews</button><button type="button" data-detail-jump="ka-qa-card">Q&amp;A</button></nav>' +
     KAEnhancements.renderSaleCountdown(l) +
     swatchesHtml +
-    compatibleModelsHtml +
     KAEnhancements.renderBuyerVariantSelector(l) +
-
-    '<div class="detail-section">' +
-      '<div class="detail-section-title">Details</div>' +
-      descriptionHtml(l) +
-    '</div>' +
-
-    (l.attributes && l.attributes.length
-      ? '<div class="detail-section">' +
-          '<div class="detail-section-title">Specifications</div>' +
-          attributesTableHtml(l.attributes) +
-        '</div>'
-      : '') +
+    KABuyerExplore.detailBudget(l) +
+    '<div id="kaSelectedInfo" aria-live="polite"></div>' +
+    '<section id="kaWatchDetail" class="ka-watch-inline" aria-label="Watch this exact item option"></section>' +
+    KAItemUI.quantityHtml() +
+    '<div id="kaCompatibilityHolder"></div>' +
+    KAItemUI.summaryHtml(l) +
+    (l.description ? '<section class="ka-info-card ka-about-item"><div class="ka-section-heading"><h4>About this item</h4></div>' + descriptionHtml(l) + '</section>' : '') +
+    KAItemUI.specHtml(l) +
 
     '<div class="detail-section">' +
       '<div class="detail-section-title">Delivery &amp; trust</div>' +
       trustDeliveryHtml(l) +
     '</div>' +
 
-    '<div class="detail-section">' +
+    '<div class="detail-section ka-seller-card">' +
       '<div class="detail-section-title">Seller</div>' +
       sellerCardHtml(l) +
     '</div>' +
 
-    '<button type="button" class="save-heart' + (saved ? ' saved' : '') + '" data-listing-id="' + l.id + '" onclick="toggleWishlist(\'' + l.id + '\', this)" aria-label="' + (saved ? 'Remove from saved items' : 'Save this item') + '" style="position:static; margin-top:10px;">' + (saved ? '♥ Saved' : '♡ Save this item') + '</button>' +
-
-    '<div class="detail-section" id="listingQaSection">' +
+    '<section class="ka-feedback-card" aria-label="Item reviews"></section>'+
+    '<div class="detail-section ka-qa-card" id="listingQaSection">' +
       '<div class="detail-section-title">Questions &amp; answers</div>' +
       '<div id="listingQaContent"><p class="qa-empty">Loading questions…</p></div>' +
     '</div>' +
@@ -5879,11 +5763,23 @@ function openListingDetail(listingId){
     '<div id="listingStripsContainer"></div>' +
     '</div>';
 
-  contentEl.querySelectorAll('[data-slide]').forEach(function(img){
-    img.addEventListener('click',function(){ KAEnhancements.openLightbox(photos,Number(img.dataset.slide),l.item_name); });
-  });
-  if(photos.length > 1) initGallerySwipe(photos.length);
+  bindListingGallery(l,photos);
+  KAWatch.mount(contentEl.querySelector('#kaWatchDetail'),l,{});
+  KAItemUI.bindFilters(l);
+  KADiscovery.updateToggles();
+  KAItemUI.refreshQuantity(l,null,null);
+  contentEl.querySelectorAll('[data-qty-step]').forEach(btn=>btn.addEventListener('click',()=>KAItemUI.refreshQuantity(l,currentStockSelection(l),selectedVariantColor,Number(btn.dataset.qtyStep))));
+  contentEl.querySelectorAll('[data-detail-jump]').forEach(btn=>{const section=contentEl.querySelector('.'+btn.dataset.detailJump);if(!section){btn.hidden=true;return;}btn.addEventListener('click',()=>{section.scrollIntoView({block:'start',behavior:'instant'});});});
   loadListingStrips(l);
+  const feedbackHost=contentEl.querySelector('.ka-feedback-card'),ratingJump=contentEl.querySelector('[data-item-rating-jump]');
+  ratingJump.addEventListener('click',()=>feedbackHost.scrollIntoView({block:'start'}));
+  if(window.KAFeedback)KAFeedback.mount(feedbackHost,l.id,{api:API_BASE,token:()=>{
+    const buyerToken=buyerSession?.email?KasuwarAmana.getSessionToken(buyerSession.email):null;
+    const sellerToken=sellSession?.email?KasuwarAmana.getSessionToken(sellSession.email):null;
+    return sellSession?.email===l.seller_email?(sellerToken||buyerToken):(buyerToken||sellerToken);
+  },login:toggleMyOrders,summary:stats=>{
+    ratingJump.hidden=false;ratingJump.textContent=stats.total_reviews?'★ '+stats.average_rating.toFixed(1)+' · '+stats.total_reviews+' item review'+(stats.total_reviews===1?'':'s'):'No item reviews yet';
+  }});
   loadListingQa(l.id);
 
   // Reveals the sticky price bar once the buyer has scrolled past the
@@ -5909,54 +5805,89 @@ function openListingDetail(listingId){
       (l.seller_email
         ? '<button type="button" class="footer-icon-btn" onclick="openMessageSellerFromListing(\'' + l.id + '\', \'' + l.seller_email + '\', \'' + escapeHtml(l.item_name || '').replace(/'/g, "\\'") + '\')" aria-label="Message the seller">' + marketIcon('message') + '</button>'
         : '') +
-      '<button type="button" class="footer-icon-btn" onclick="toggleCart()" aria-label="View cart">' + marketIcon('cart') + '' +
+      '<button type="button" class="footer-icon-btn" onclick="handleBottomNavClick(\'cart\')" aria-label="View cart">' + marketIcon('cart') + '' +
         (itemCount ? '<span class="footer-icon-badge">' + itemCount + '</span>' : '') +
       '</button>' +
       '<button class="btn btn-ochre" style="flex:1; justify-content:center;" onclick="handleBuyThisClick(\'' + l.id + '\')">Buy this</button>' +
     '</div>' +
     '<div style="display:flex; gap:8px;">' +
       '<button class="btn btn-ghost" style="flex:1; justify-content:center;" onclick="openMakeOffer(\'' + l.id + '\')">Make an offer</button>' +
-      '<button class="btn' + (inCart ? ' btn-ink' : ' btn-option') + '" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="handleAddToCartClick(\'' + l.id + '\', this)">' + (inCart ? 'Remove from cart' : 'Add to cart') + '</button>' +
+      '<button class="btn btn-option" style="flex:1; justify-content:center;" id="cartBtn-' + l.id + '" onclick="handleAddToCartClick(\'' + l.id + '\', this)">Add to cart</button>' +
     '</div>';
   if (soldOut) {
     footerEl.querySelectorAll('.btn').forEach(button=>button.disabled=true);
     footerEl.querySelector('.btn-ochre').textContent = 'Sold out';
+    var stickyBuy=document.querySelector('#stickyPriceBar button');if(stickyBuy){stickyBuy.disabled=true;stickyBuy.textContent='Sold out';}
   }
 }
 
 // Updates the in-memory selection and re-renders just the swatch row +
 // swaps the gallery to that color's photos, if it has any.
-function selectVariantColor(listingId, color){
-  selectedVariantColor = color;
-  var l = marketListingCache[listingId];
-  if(!l) return;
-  var variants = Array.isArray(l.variants) ? l.variants : [];
-  var v = variants.find(function(x){ return x.color === color; });
-
-  var track = document.getElementById('galleryTrack');
-  if(track && v && v.photos && v.photos.length){
-    var urls = v.photos.map(function(p){ return p.url; });
-    track.innerHTML = urls.map(function(url){
-      return '<div class="gallery-slide"><img src="' + url + '" alt="" loading="lazy" ' +
-        'onerror="this.closest(&#39;.gallery-slide&#39;).innerHTML=&#39;' + PHOTO_PLACEHOLDER_SVG.replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '&#39;"></div>';
-    }).join('');
-    var hero = document.getElementById('galleryHero');
-    if(hero) hero.scrollLeft = 0;
-    var counter = document.getElementById('galleryCounter');
-    if(counter) counter.textContent = '1 / ' + urls.length;
-    initGallerySwipe(urls.length);
-  }
-
-  document.querySelectorAll('.variant-swatch-btn').forEach(function(btn){
-    btn.style.borderColor = (btn.dataset.color === color) ? 'var(--ink)' : 'transparent';
+function bindListingGallery(l,photos){
+  if(window.__galleryCleanup){window.__galleryCleanup();window.__galleryCleanup=null;}
+  window.__galleryGoTo=null;
+  var wrap=document.querySelector('#listingDetailContent .ka-gallery-wrap');
+  if(!wrap) return;
+  wrap.querySelectorAll('[data-slide]').forEach(function(img){
+    img.addEventListener('click',function(){KAEnhancements.openLightbox(photos,Number(img.dataset.slide),l.item_name);});
+    img.addEventListener('error',function(){img.style.display='none';img.closest('.gallery-slide')?.classList.add('ka-gallery-missing');},{once:true});
   });
-  var row = document.querySelector('.variant-swatch-row');
-  var label = row ? row.querySelector('div') : null;
-  var rowVariantLabel = (row && row.dataset.variantLabel) || 'Color';
-  if(label) label.textContent = rowVariantLabel + ': ' + color;
-
-  var modelsRow = document.querySelector('.compatible-models-row');
-  if(modelsRow) modelsRow.outerHTML = compatibleModelsHtmlFor(l, color);
+  wrap.querySelectorAll('[data-thumb-index]').forEach(function(btn){btn.addEventListener('click',function(){jumpToGalleryPhoto(Number(btn.dataset.thumbIndex),btn);});});
+  wrap.querySelector('[data-gallery-action="save"]')?.addEventListener('click',function(){toggleWishlist(l.id,this);});
+  wrap.querySelector('[data-gallery-action="share"]')?.addEventListener('click',function(){shareListing(l.id);});
+  const current=()=>Number(wrap.querySelector('.gallery-thumb.active')?.dataset.thumbIndex||0);
+  wrap.querySelector('[data-gallery-action="expand"]')?.addEventListener('click',event=>{event.currentTarget.focus({preventScroll:true});KAEnhancements.openLightbox(photos,current(),l.item_name);});
+  wrap.querySelector('[data-gallery-action="prev"]')?.addEventListener('click',()=>window.__galleryGoTo?.(current()-1));
+  wrap.querySelector('[data-gallery-action="next"]')?.addEventListener('click',()=>window.__galleryGoTo?.(current()+1));
+  if(photos.length>1) initGallerySwipe(photos.length);
+}
+function updateListingGallery(l,color,option){
+  var wrap=document.querySelector('#listingDetailContent .ka-gallery-wrap');
+  if(!wrap) return;
+  var photos=KAItemUI.galleryPhotos(l,color,option);
+  wrap.innerHTML=KAItemUI.galleryHtml(l,photos,isSavedLocally(l.id));
+  bindListingGallery(l,photos);
+}
+function currentStockSelection(l){
+  var id=KAEnhancements.getSelectedStockVariantId(l.id);
+  return KAItemUI.variants(l).find(v=>v.id===id)||null;
+}
+function updateVisualSelection(l,color){
+  var row=document.querySelector('.variant-swatch-row');
+  if(row){
+    row.querySelectorAll('.variant-swatch-btn').forEach(function(btn){
+      var chosen=btn.dataset.color===color;
+      btn.classList.toggle('selected',chosen);btn.setAttribute('aria-pressed',String(chosen));
+    });
+    row.style.outline='';
+    row.querySelector('[role=alert]')?.remove();
+    var name=document.getElementById('kaVisualSelection');if(name)name.textContent=color||'Choose one';
+  }
+  var models=document.getElementById('kaCompatibilityHolder');
+  if(models)models.innerHTML=color?compatibleModelsHtmlFor(l,color):'';
+}
+function selectVariantColor(listingId,color){
+  var l=marketListingCache[listingId];
+  if(!l||!KAItemUI.visualVariants(l).some(x=>x.color===color))return;
+  selectedVariantColor=color;
+  var selected=currentStockSelection(l);
+  if(selected?.attributes?.color && selected.attributes.color!==color){
+    KAEnhancements.clearBuyerVariantSelection(listingId);selected=null;
+  }
+  document.querySelectorAll('#listingDetailContent [data-combo-axis]').forEach(el=>el.value='');KAItemUI.refreshFilters(l);
+  updateVisualSelection(l,color);
+  updateListingGallery(l,color,selected);
+  KAItemUI.refreshDynamic(l,selected,color);
+  KAWatch.update(l,selected?.id,color);
+}
+function onStockVariantSelected(listing,variant){
+  var color=variant?.attributes?.color;
+  if(color&&KAItemUI.visualVariants(listing).some(v=>v.color===color)) selectedVariantColor=color;
+  else if(color&&selectedVariantColor&&color!==selectedVariantColor)selectedVariantColor=null;
+  updateVisualSelection(listing,selectedVariantColor);
+  updateListingGallery(listing,selectedVariantColor,variant);
+  KAItemUI.refreshDynamic(listing,variant,selectedVariantColor);
+  KAWatch.update(listing,variant?.id,selectedVariantColor);
 }
 
 // Gate in front of openMarketOrder/toggleCartItem: a listing with color
@@ -5976,6 +5907,15 @@ function requireVariantColorIfNeeded(listingId){
     row.style.outline = '2px solid var(--red, #a23b3b)';
     row.style.outlineOffset = '4px';
     row.style.borderRadius = '8px';
+    if (!row.querySelector('[role=alert]')) {
+      var error = document.createElement('div');
+      error.className = 'inline-error';
+      error.setAttribute('role','alert');
+      error.textContent = 'Choose a '+(row.dataset.variantLabel || 'style').toLowerCase()+' to continue.';
+      row.appendChild(error);
+    }
+    row.scrollIntoView({block:'center',behavior:'instant'});
+    row.querySelector('button')?.focus({preventScroll:true});
   }
   return false;
 }
@@ -6004,6 +5944,7 @@ function requireStockVariantIfNeeded(listingId){
     el.style.outline = '2px solid var(--red, #a23b3b)';
     el.style.outlineOffset = '4px';
     el.style.borderRadius = '8px';
+    el.scrollIntoView({block:'center',behavior:'instant'});el.querySelector('button.variant-option-btn:not([disabled]):not([hidden])')?.focus({preventScroll:true});
   }
   return false;
 }
@@ -6011,19 +5952,13 @@ function requireStockVariantIfNeeded(listingId){
 function handleBuyThisClick(listingId){
   if(!requireVariantColorIfNeeded(listingId)) return;
   if(!requireStockVariantIfNeeded(listingId)) return;
-  openMarketOrder(listingId, selectedVariantColor);
+  openMarketOrder(listingId, selectedVariantColor, KAItemUI.getQuantity());
 }
 
 function handleAddToCartClick(listingId, btnEl){
-  // Removing from cart never needs a color, only adding does.
-  if(!isInCart(listingId)){
-    if(!requireVariantColorIfNeeded(listingId)) return;
-  }
-  if(!isInCart(listingId)){
-    if(!requireStockVariantIfNeeded(listingId)) return;
-    rememberCartVariant(listingId, KAEnhancements.getSelectedStockVariantId(listingId));
-  }
-  toggleCartItem(listingId, btnEl, selectedVariantColor);
+  if(!requireVariantColorIfNeeded(listingId)||!requireStockVariantIfNeeded(listingId))return;
+  const qty=KAItemUI.getQuantity(),variantId=KAEnhancements.getSelectedStockVariantId(listingId);
+  if(addCartLine(listingId,qty,selectedVariantColor,variantId))toast.success('Added selected option to cart');
 }
 
 // Wires touch/mouse drag-to-swipe on the listing detail's gallery-hero.
@@ -6064,6 +5999,7 @@ function initGallerySwipe(photoCount){
   function pointerY(e){ return (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY; }
 
   function onStart(e){
+    if(e.target.closest('button'))return;
     dragging = true; lockedAxis = null;
     startX = pointerX(e); startY = pointerY(e); deltaX = 0;
     track.classList.add('dragging');
@@ -6134,6 +6070,8 @@ function jumpToGalleryPhoto(index, btnEl){
 
 function closeListingDetail(){
   document.getElementById('listingDetailSection').style.display = 'none';
+  KASearch.renderHub();
+  KAStore.restore();
   document.getElementById('listingDetailFooter').innerHTML = '';
   if(window.__galleryCleanup){ window.__galleryCleanup(); window.__galleryCleanup = null; }
 }
@@ -6223,14 +6161,22 @@ function updateSellAttributeLabel(localId, value){
   if(a.suggested){
     a.suggested = false;
     a.placeholder = '';
-    renderSellAttributes();
+    var domainRow=document.querySelector('#sellAttributesList [data-attribute-id="'+Number(localId)+'"]');
+    if(domainRow) {
+      domainRow.querySelector('.ka-suggested-wrap')?.remove();
+      var valueInput=domainRow.querySelector('[aria-label="Detail value"]');
+      if(valueInput)valueInput.placeholder='e.g. Red velvet';
+    }
   }
+  refreshSellAttributeControls();
+  refreshSellerInfoPreview();
 }
 
 function updateSellAttributeValue(localId, value){
   sellAttributesUserEdited = true;
   var a = sellAttributes.find(function(x){ return x.localId === localId; });
   if(a) a.value = value;
+  refreshSellerInfoPreview();
 }
 
 // Only pairs with both a label and a value make it into the payload —
@@ -6241,8 +6187,11 @@ function collectAttributes(){
     .map(function(a){ return { label: a.label.trim(), value: a.value.trim() }; });
 }
 
+function refreshSellerInfoPreview(){if(window.KAItemUI)KAItemUI.sellerPreview(sellAttributes,typeof sellVariants!=='undefined'?sellVariants:[],typeof sellVariantLabel!=='undefined'?sellVariantLabel:'Colour');}
+
 function renderSellAttributes(){
   var wrap = document.getElementById('sellAttributesList');
+  refreshSellerInfoPreview();
   wrap.innerHTML = sellAttributes.map(function(a){
     // Suggested rows come from the category schema, pre-filled with the
     // right label and a relevant value placeholder. The label stays fully
@@ -6256,14 +6205,19 @@ function renderSellAttributes(){
       : '';
     var valuePlaceholder = a.suggested && a.placeholder ? a.placeholder : 'e.g. Red velvet';
     return '<div class="my-listing-card" style="display:block; margin-bottom:10px;" data-attribute-id="' + a.localId + '">' +
-      (chip ? '<div style="margin-bottom:6px;">' + chip + '</div>' : '') +
+      (chip ? '<div class="ka-suggested-wrap" style="margin-bottom:6px;">' + chip + '</div>' : '') +
       '<div style="display:flex; gap:8px; align-items:center;">' +
-        '<input type="text" placeholder="e.g. Flavor" maxlength="40" value="' + escapeHtml(a.label) + '" oninput="updateSellAttributeLabel(' + a.localId + ', this.value)" style="flex:1;">' +
-        '<input type="text" placeholder="' + escapeHtml(valuePlaceholder) + '" maxlength="200" value="' + escapeHtml(a.value) + '" oninput="updateSellAttributeValue(' + a.localId + ', this.value)" style="flex:1;">' +
+        '<input type="text" aria-label="Detail name" placeholder="e.g. Flavor" maxlength="40" value="' + escapeHtml(a.label) + '" oninput="updateSellAttributeLabel(' + a.localId + ', this.value)" style="flex:1;">' +
+        '<input type="text" aria-label="Detail value" placeholder="' + escapeHtml(valuePlaceholder) + '" maxlength="200" value="' + escapeHtml(a.value) + '" oninput="updateSellAttributeValue(' + a.localId + ', this.value)" style="flex:1;">' +
         '<button type="button" class="thumb-remove" style="position:static;" onclick="removeSellAttribute(' + a.localId + ')" aria-label="Remove this detail">&times;</button>' +
       '</div>' +
     '</div>';
   }).join('');
+  refreshSellAttributeControls();
+}
+
+function refreshSellAttributeControls(){
+  var wrap=document.getElementById('sellAttributesList');if(!wrap)return;
   var addBtn = wrap.nextElementSibling;
   if(addBtn) addBtn.style.display = sellAttributes.length >= MAX_SELL_ATTRIBUTES ? 'none' : '';
 
@@ -6295,6 +6249,7 @@ function removeSellVariant(localId){
 function updateSellVariantColor(localId, value){
   var v = sellVariants.find(function(x){ return x.localId === localId; });
   if(v) v.color = value;
+  refreshSellerInfoPreview();
 }
 
 function removeVariantPhoto(variantLocalId, photoLocalId){
@@ -6324,6 +6279,7 @@ function sellVariantsStillUploading(){
 
 function renderSellVariants(){
   var wrap = document.getElementById('sellVariantsList');
+  refreshSellerInfoPreview();
   wrap.innerHTML = sellVariants.map(function(v){
     var thumbsHtml = v.photos.map(function(p){
       var statusHtml = '';
@@ -6551,7 +6507,7 @@ async function handlePhotoVerifySubmit(email){
     if(!res.ok){ throw new Error(data.error || "That code doesn't match — try again."); }
     sellSession.email = email; KasuwarAmana.rememberLastEmail('seller', email);
     sellSession.sessionToken = data.token;
-    KasuwarAmana.saveSessionToken(email, data.token);
+    KasuwarAmana.saveSessionToken(email, data.token, data.refreshToken);
     closeModal();
     var files = window._pendingPhotoFiles;
     var variantId = window._pendingPhotoVariantId;
@@ -6925,7 +6881,7 @@ async function handleSellVerify(pendingListing){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || "That code doesn't match — try again."); }
     sellSession.sessionToken = data.token;
-    KasuwarAmana.saveSessionToken(sellSession.email, data.token);
+    KasuwarAmana.saveSessionToken(sellSession.email, data.token, data.refreshToken);
 
     await submitListing(data.token, pendingListing, errEl);
   }catch(err){
@@ -7020,6 +6976,8 @@ function priceEditPillHtml(l, isDemo){
 }
 
 async function loadMyListingsDemo(email){
+  window.KAQuality?.clear();
+  window.KAInventory?.clear();
   var section = document.getElementById('myListingsSection');
   var list = document.getElementById('myListingsList');
   var heading = document.getElementById('myListingsHeading');
@@ -7294,7 +7252,7 @@ async function handleViewListingsVerify(email){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || "That code doesn't match — try again."); }
     closeModal();
-    KasuwarAmana.saveSessionToken(email, data.token);
+    KasuwarAmana.saveSessionToken(email, data.token, data.refreshToken);
     showSellerDashboard(email, data.token);
   }catch(err){
     errEl.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
@@ -7302,17 +7260,23 @@ async function handleViewListingsVerify(email){
 }
 
 async function loadMyListings(email, token){
+  var qualityRequest = window.KAQuality?.clear();
+  var inventoryRequest = window.KAInventory?.clear();
   var section = document.getElementById('myListingsSection');
   var list = document.getElementById('myListingsList');
   var heading = document.getElementById('myListingsHeading');
   section.style.display = 'block';
   list.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">Loading…</p>';
   try{
-    var res = await fetch(API_BASE + '/listings/mine/' + email, {
+    var res = await fetch(API_BASE + '/listings/mine/' + encodeURIComponent(email), {
       headers:{ 'Authorization':'Bearer ' + token }
     });
     var data = await res.json();
+    if((window.KAInventory && !KAInventory.current(inventoryRequest)) || (window.KAQuality && !KAQuality.current(qualityRequest))) return;
     if(!res.ok){ throw new Error(data.error || 'Could not load your listings.'); }
+    if(!Array.isArray(data.listings)) throw new Error('Could not read your listings.');
+    window.KAInventory?.show(inventoryRequest, data.listings);
+    window.KAQuality?.show(qualityRequest, data.listings, {apiBase:API_BASE,email:email,token:token});
     heading.textContent = 'Your listings (' + data.listings.length + ')';
     if(!data.listings.length){
       list.innerHTML = '<p style="font-size:13.5px; color:var(--ink-soft);">No listings yet.</p>';
@@ -7330,6 +7294,7 @@ async function loadMyListings(email, token){
         '</div>';
     }).join('');
   }catch(err){
+    if((window.KAInventory && !KAInventory.current(inventoryRequest)) || (window.KAQuality && !KAQuality.current(qualityRequest))) return;
     list.innerHTML = '<p class="inline-error">' + friendlyError(err) + '</p>';
   }
 }
@@ -7658,8 +7623,10 @@ async function handleRateBuyer(orderId, btnEl){
 // Identical copy of app.html's version of this function.
 function toggleTrackingTimeline(orderId, btnEl){
   var panel = document.getElementById('timeline-' + orderId);
+  if(!panel) return;
   var open = panel.classList.toggle('open');
   btnEl.classList.toggle('open', open);
+  btnEl.setAttribute('aria-expanded', String(open));
   btnEl.querySelector('.toggle-label').textContent = open ? 'Hide tracking details' : 'View tracking details';
 }
 
@@ -7783,7 +7750,7 @@ async function loadMySales(email, token){
         riderPickupBlock +
         shipBlock +
         rateBuyerBlock +
-        '<button type="button" class="tracking-toggle" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
+        '<button type="button" class="tracking-toggle" aria-expanded="false" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
           '<span class="chev">▸</span><span class="toggle-label">View tracking details</span>' +
         '</button>' +
         KasuwarAmana.timelineHTML(o) +
@@ -7916,10 +7883,10 @@ function toggleFAQ(idx){ document.getElementById('faq' + idx).classList.toggle('
    check in this file (e.g. toggleMyOrders, openViewMyListings) already
    looks at buyerSession.sessionToken / sellSession.sessionToken, so
    nothing else needs to change for those flows to skip the OTP step. */
-function restoreRememberedSessions(){
+async function restoreRememberedSessions(){
   var lastBuyerEmail = KasuwarAmana.getLastEmail('buyer');
   if(lastBuyerEmail){
-    var buyerToken = KasuwarAmana.getSessionToken(lastBuyerEmail);
+    var buyerToken = await KasuwarAmana.getValidSessionToken(lastBuyerEmail, API_BASE);
     if(buyerToken){
       buyerSession.email = lastBuyerEmail;
       buyerSession.sessionToken = buyerToken;
@@ -7928,7 +7895,7 @@ function restoreRememberedSessions(){
 
   var lastSellerEmail = KasuwarAmana.getLastEmail('seller');
   if(lastSellerEmail){
-    var sellerToken = KasuwarAmana.getSessionToken(lastSellerEmail);
+    var sellerToken = await KasuwarAmana.getValidSessionToken(lastSellerEmail, API_BASE);
     if(sellerToken){
       sellSession.email = lastSellerEmail;
       sellSession.sessionToken = sellerToken;
@@ -8022,11 +7989,21 @@ async function updateAccountMenuLabel(){
 // currently shown, since a shared-device concern ("not you?") applies
 // to both if this person used the site as both a buyer and a seller.
 function handleSignOut(){
-  if(buyerSession.email) KasuwarAmana.clearSessionToken(buyerSession.email);
-  if(sellSession.email) KasuwarAmana.clearSessionToken(sellSession.email);
+  window.KAQuality?.clear();
+  window.KAInventory?.clear();
+  var pendingLogout = [];
+  if(buyerSession.email) pendingLogout.push(KasuwarAmana.logoutSession(buyerSession.email, API_BASE, buyerSession.sessionToken));
+  if(sellSession.email && sellSession.email !== buyerSession.email) pendingLogout.push(KasuwarAmana.logoutSession(sellSession.email, API_BASE, sellSession.sessionToken));
+  Promise.all(pendingLogout).then(function(results){
+    if(results.some(function(ok){ return !ok; })) window.alert('Signed out on this device, but the server could not be reached to revoke the session. If you need to revoke all remaining sessions, reset your password from a trusted device when online.');
+  });
   KasuwarAmana.clearLastEmail('buyer');
   KasuwarAmana.clearLastEmail('seller');
 
+  ++ordersLoadSequence;
+  myOrdersCache=Object.create(null);
+  document.getElementById('myOrdersList').replaceChildren();
+  document.getElementById('myOrdersHeading').textContent='Your orders';
   buyerSession.email = null;
   buyerSession.sessionToken = null;
   sellSession.email = null;
@@ -8096,7 +8073,9 @@ renderMarketCategoryPills();
 document.addEventListener('kasuwaramana:langchange', function(){
   renderMarketCategoryPills();
   renderMarketSubcategoryPills();
-  updateMarketHeading();
+  if(lastMarketListings.length) renderMarketWithAdvancedFilters();
+  else updateMarketHeading();
+  updateMarketplaceResultCount();
   if (typeof renderSellerSearchCategoryPills === 'function') renderSellerSearchCategoryPills();
 });
 
@@ -8121,14 +8100,16 @@ if(initialHash === 'orders'){
 <!-- Mobile UX Enhancements -->
 <script src="mobile-ux-enhancements.js"></script>
 <script src="animation-helpers.js"></script>
+<script src="home-brand.js"></script>
 <nav class="bottom-nav" aria-label="Main navigation">
-  <button type="button" class="bottom-nav-item active" id="navHomeBtn" onclick="handleBottomNavClick('home')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#home"/></svg><span class="label">Shop</span></button>
-  <button type="button" class="bottom-nav-item" id="navSellersearchBtn" onclick="handleBottomNavClick('sellersearch')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#store"/></svg><span class="label">Sellers</span></button>
-  <button type="button" class="bottom-nav-item" id="navSellBtn" onclick="handleBottomNavClick('sell')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg><span class="label">Sell</span></button>
-  <button type="button" class="bottom-nav-item" id="navCartBtn" onclick="handleBottomNavClick('cart')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#cart"/></svg><span class="label">Cart</span><b id="navCartBadge" style="display:none"></b></button>
-  <button type="button" class="bottom-nav-item" id="navMessagesBtn" onclick="handleBottomNavClick('messages')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#message"/></svg><span class="label">Inbox</span><b id="navMessagesBadge" style="display:none"></b></button>
-  <button type="button" class="bottom-nav-item" id="navProfileBtn" onclick="handleBottomNavClick('profile')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#user"/></svg><span class="label">Account</span></button>
+  <button type="button" class="bottom-nav-item active" id="navHomeBtn" onclick="handleBottomNavClick('home')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#home"/></svg><span class="label" data-i18n="nav.shop">Shop</span></button>
+  <button type="button" class="bottom-nav-item" id="navSellersearchBtn" onclick="handleBottomNavClick('sellersearch')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#store"/></svg><span class="label" data-i18n="nav.sellers">Sellers</span></button>
+  <button type="button" class="bottom-nav-item" id="navSellBtn" onclick="handleBottomNavClick('sell')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg><span class="label" data-i18n="nav.sell">Sell</span></button>
+  <button type="button" class="bottom-nav-item" id="navCartBtn" onclick="handleBottomNavClick('cart')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#cart"/></svg><span class="label" data-i18n="cart">Cart</span><b id="navCartBadge" style="display:none"></b></button>
+  <button type="button" class="bottom-nav-item" id="navMessagesBtn" onclick="handleBottomNavClick('messages')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#message"/></svg><span class="label" data-i18n="nav.inbox">Inbox</span><b id="navMessagesBadge" style="display:none"></b></button>
+  <button type="button" class="bottom-nav-item" id="navProfileBtn" onclick="handleBottomNavClick('profile')"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#user"/></svg><span class="label" data-i18n="nav.account">Account</span></button>
 </nav>
+<script src="panel-focus.js"></script>
 <script>
 // Registers unconditionally on every load (not just when a buyer opts into
 // push) so the app shell gets cached and the site becomes installable for

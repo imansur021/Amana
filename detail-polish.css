@@ -1,0 +1,588 @@
+/*
+ * Kasuwar Amana product detail polish (UI only).
+ * The scope is deliberately limited to the actual product overlay. Existing
+ * listing data, actions, review proof, option selection and cart logic remain
+ * unchanged. Neutral surfaces and the established amber-orange/forest palette.
+ */
+.ka-shop #listingDetailSection.mobile-overlay-panel {
+  --ka-detail-paper:#f6f4ef;
+  --ka-detail-white:#fff;
+  --ka-detail-edge:#e3e1d8;
+  --ka-detail-ink:#17382c;
+  --ka-detail-support:#4c6054;
+  --ka-detail-accent:#df4716;
+  --ka-detail-action:#c83b10;
+  --ka-detail-deep:#a73313;
+  --ka-detail-green:#0e483f;
+  --ka-detail-soft:#eaf2e9;
+  background:var(--ka-detail-paper);
+  overflow:hidden;
+}
+.ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-header {
+  height:auto; min-height:58px;
+  padding:8px 16px;
+  gap:12px; background:#fffdf9;
+  border-bottom:1px solid var(--ka-detail-edge);
+  box-shadow:none;
+}
+.ka-shop #listingDetailSection .listing-detail-back {
+  width:44px; height:44px; min-width:44px;
+  border:1px solid #e9e4d8; border-radius:12px;
+  background:#f6f2e9; color:var(--ka-detail-green);
+}
+.ka-shop #listingDetailSection .listing-detail-header #detailTitle {
+  font-size:16px; font-weight:800; line-height:1.3;
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-scroll {
+  background:var(--ka-detail-paper);
+  min-height:0; min-width:0;
+  scrollbar-gutter:stable;
+  scroll-padding-top:50px;scroll-padding-bottom:8px;
+  overscroll-behavior:contain;
+}
+.ka-shop #listingDetailSection .ka-gallery-wrap {
+  min-width:0;
+}
+.ka-shop #listingDetailSection .gallery-hero{
+  background:#fff;
+  border:1px solid var(--ka-detail-edge);
+  border-radius:18px;
+  box-shadow:0 6px 18px #263a2610;
+  isolation:isolate;
+}
+.ka-shop #listingDetailSection .gallery-slide img { background:#fff; object-fit:contain; }
+.ka-shop #listingDetailSection .gallery-counter{
+  inset:auto auto 12px 12px; padding:5px 9px; border-radius:8px;
+  font:700 12px/1.3 var(--font-body); letter-spacing:.01em;
+  background:#17382eea;
+}
+.ka-shop #listingDetailSection .gallery-dots{ bottom:19px; }
+.ka-shop #listingDetailSection .gallery-dots span{background:#203c2c55}
+.ka-shop #listingDetailSection .gallery-dots span.active{background:var(--ka-detail-green)}
+.ka-shop #listingDetailSection .gallery-share,
+.ka-shop #listingDetailSection .gallery-heart{
+  top:12px;right:12px;border-radius:12px;border-color:#e6e2d9;
+  box-shadow:0 3px 8px #28352417;background:#fff;
+}
+.ka-shop #listingDetailSection .gallery-share{right:64px}
+.ka-shop #listingDetailSection .ka-gallery-arrow{
+  border-color:#deded5;color:var(--ka-detail-green);
+  background:#fffffff5;width:44px;height:44px;
+}
+.ka-shop #listingDetailSection .ka-photo-expand{
+  min-height:44px; font-size:12px; font-weight:800;
+  background:#fff; color:var(--ka-detail-green);border-color:#deded5;
+}
+.ka-shop #listingDetailSection .gallery-thumbs{
+  margin:9px 0 0;padding:3px 3px 5px; gap:8px;
+  max-width:100%; overflow-x:auto;
+}
+.ka-shop #listingDetailSection .gallery-thumb{
+  flex:0 0 auto; width:58px;height:58px;
+  border:1px solid #deded5;background:#fff;border-radius:9px;
+}
+.ka-shop #listingDetailSection .gallery-thumb.active{
+  border:2px solid var(--ka-detail-accent);box-shadow:none;
+}
+.ka-shop #listingDetailSection .ka-photo-empty{height:100%;min-height:0;aspect-ratio:auto;}
+.ka-shop #listingDetailSection .ka-rich-item-detail{
+  min-width:0; color:var(--ka-detail-ink);
+}
+.ka-shop #listingDetailSection .ka-detail-breadcrumb {
+  font-size:12px;font-weight:650;gap:7px;
+  letter-spacing:.01em; margin:0 0 7px;
+}
+.ka-shop #listingDetailSection .ka-rich-item-detail .ka-item-detail-title{
+  font-size:clamp(24px,2.45vw,36px);line-height:1.16;
+  font-weight:850;letter-spacing:-.04em;color:#142e23;
+  margin:0 0 7px;
+}
+.ka-shop #listingDetailSection [data-item-rating-jump]{
+  min-height:44px;padding:7px 10px;gap:6px;max-width:100%;
+  background:#fff0e7;border:1px solid #f0d7c6;border-radius:8px;
+  color:#9b3415;text-decoration:none;font-size:13px;font-weight:800;
+  overflow-wrap:anywhere;
+}
+.ka-shop #listingDetailSection [data-item-rating-jump][hidden]{display:none!important}
+.ka-shop #listingDetailSection .listing-meta-line{
+  font-size:12px!important;line-height:1.4;margin:5px 0 10px!important;
+}
+.ka-shop #listingDetailSection .ka-price-panel{
+  margin:10px 0 12px;
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  align-items:center; gap:10px;
+  border:1px solid #ead6c8;border-left:4px solid var(--ka-detail-accent);
+  padding:14px 16px;border-radius:12px;background:#fffaf5;box-shadow:none;
+}
+.ka-shop #listingDetailSection .ka-price-panel .listing-detail-price{
+  font:850 clamp(25px,2.35vw,35px)/1.14 var(--font-body);
+  color:var(--ka-detail-deep);letter-spacing:-.035em;overflow-wrap:anywhere;
+}
+.ka-shop #listingDetailSection .ka-price-eyebrow{
+  font-size:11px;color:#59655b;letter-spacing:.10em;margin-bottom:4px;
+}
+.ka-shop #listingDetailSection .ka-price-caption{font-size:12px;line-height:1.4;color:#55645a;margin-top:5px;}
+.ka-shop #listingDetailSection .ka-item-availability{
+  max-width:180px;min-width:0;text-align:right;gap:4px;
+}
+.ka-shop #listingDetailSection .ka-availability{
+  padding:6px 9px;border-radius:7px;font-size:12px;line-height:1.25;
+}
+.ka-shop #listingDetailSection .ka-item-availability small{font-size:11px;line-height:1.4;}
+.ka-shop #listingDetailSection .ka-compare-detail-actions{margin:5px 0 9px}
+.ka-shop #listingDetailSection .ka-compare-detail-actions button {min-height:40px;}
+.ka-shop #listingDetailSection .ka-detail-jumps{
+  margin:8px 0 14px;padding:4px;gap:3px;
+  border:1px solid #dce3d9;background:#fff;border-radius:10px;
+}
+.ka-shop #listingDetailSection .ka-detail-jumps button{
+  min-height:40px;flex:1 1 auto;
+  color:#344e41;font-size:12px;line-height:1.3;
+  padding:8px 7px;white-space:normal;
+}
+.ka-shop #listingDetailSection .ka-detail-jumps button:hover,
+.ka-shop #listingDetailSection .ka-detail-jumps button:focus-visible {
+  color:#123d30;background:#eaf2e9;
+}
+/* Read once, choose quickly: less nested card chrome, stronger selected states. */
+.ka-shop #listingDetailSection .ka-info-card,
+.ka-shop #listingDetailSection .ka-option-block,
+.ka-shop #listingDetailSection .ka-variant-selector,
+.ka-shop #listingDetailSection .detail-section,
+.ka-shop #listingDetailSection .ka-quantity-panel,
+.ka-shop #listingDetailSection .listing-strip-block{
+  background:#fff; border:1px solid var(--ka-detail-edge);border-radius:13px;
+  box-shadow:none;margin:12px 0;padding:18px;
+}
+.ka-shop #listingDetailSection .ka-section-heading h4,
+.ka-shop #listingDetailSection .ka-option-heading>span,
+.ka-shop #listingDetailSection .detail-section-title{
+  font-size:19px;font-weight:850;line-height:1.22;letter-spacing:-.028em;
+  margin:0;color:var(--ka-detail-ink);
+}
+.ka-shop #listingDetailSection .detail-section-title{margin:0 0 10px;}
+.ka-shop #listingDetailSection .ka-section-heading>span,
+.ka-shop #listingDetailSection .ka-option-heading>strong{
+  font-size:12px;line-height:1.35;color:#8b482d;letter-spacing:0;text-transform:none;
+}
+.ka-shop #listingDetailSection .ka-option-help{
+  font-size:13px;line-height:1.45;color:var(--ka-detail-support);
+  margin:5px 0 12px;
+}
+.ka-shop #listingDetailSection .ka-swatch-grid{
+  gap:8px;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));
+}
+.ka-shop #listingDetailSection .variant-swatch-btn{
+  background:#fff;border:1px solid #dce2d8;border-radius:9px;padding:6px;
+  min-height:96px;
+}
+.ka-shop #listingDetailSection .variant-swatch-btn[aria-pressed=true]{
+  border:2px solid var(--ka-detail-accent);
+  padding:5px;background:#fff5ec;box-shadow:none;
+}
+.ka-shop #listingDetailSection .ka-swatch-label{
+  font-size:12px;font-weight:800;line-height:1.3;color:#17382c;
+}
+.ka-shop #listingDetailSection .ka-swatch-preview{background:#f4f1eb;height:58px;border-radius:6px;}
+.ka-shop #listingDetailSection .ka-swatch-check{border-radius:50%;box-shadow:none;background:var(--ka-detail-action)}
+.ka-shop #listingDetailSection .ka-combination-check{background:var(--ka-detail-action);}
+.ka-shop #listingDetailSection .ka-compare-filter{
+  background:#f3f6f2;border:0;border-radius:9px;padding:12px;
+  margin:10px 0 14px;
+}
+.ka-shop #listingDetailSection .ka-filter-head strong{font-size:14px;}
+.ka-shop #listingDetailSection .ka-clear-combo {min-height:44px;min-width:48px;color:var(--ka-detail-deep);}
+.ka-shop #listingDetailSection .ka-filter-selects{gap:9px;margin:6px 0 8px;}
+.ka-shop #listingDetailSection .ka-filter-selects label{font-size:12px;line-height:1.3;}
+.ka-shop #listingDetailSection .ka-filter-selects select {
+  min-height:44px; padding:8px; font-size:14px;border-radius:8px;
+}
+.ka-shop #listingDetailSection .ka-filter-result{font-size:12px;line-height:1.45;}
+.ka-shop #listingDetailSection .variant-option-group{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));}
+.ka-shop #listingDetailSection .ka-option-card{
+  background:#fff;border:1px solid #d8ddd5;border-radius:10px;
+  padding:10px;gap:10px;min-height:118px;
+  color:#1b392d;
+}
+.ka-shop #listingDetailSection .ka-option-card.selected{
+  background:#fff6ed;border:2px solid var(--ka-detail-accent);padding:9px;
+  box-shadow:none;color:#1b392d;
+}
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out{
+  background:#f2f2ee;border-color:#e3e3db;color:#737970;
+}
+.ka-shop #listingDetailSection .ka-combination-main{gap:8px;align-items:flex-start}
+.ka-shop #listingDetailSection .ka-combination-main>img{
+  width:48px;height:48px;background:#f5f4ee;border:1px solid #e9e7df;
+  border-radius:7px; object-fit:contain;
+}
+.ka-shop #listingDetailSection .ka-combination-attrs {
+  display:flex;flex-wrap:wrap;gap:6px 12px;
+}
+.ka-shop #listingDetailSection .ka-combination-attrs small{
+  font-size:11px;line-height:1.25;letter-spacing:0;text-transform:none;
+  color:#56665c;font-weight:650;
+}
+.ka-shop #listingDetailSection .ka-combination-attrs b{
+  font-size:13px;line-height:1.3;color:inherit;font-weight:800;
+}
+.ka-shop #listingDetailSection .ka-combination-bottom strong{
+  font-size:16px;font-weight:850;color:var(--ka-detail-deep);
+}
+.ka-shop #listingDetailSection .ka-combination-stock{
+  font-size:11px;font-weight:750;line-height:1.35;padding:4px 6px;
+  border-radius:6px;white-space:normal;text-align:center;
+}
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out .ka-combination-bottom strong{color:#737970;}
+.ka-shop #listingDetailSection #kaSelectedInfo:not(:empty) {margin:12px 0 10px;}
+.ka-shop #listingDetailSection .ka-choice-summary {
+  padding:12px 14px;background:#eaf2e7;border:0;border-left:4px solid #317149;border-radius:9px;
+}
+.ka-shop #listingDetailSection .ka-choice-summary>span{
+  font-size:12px;font-weight:800;color:#21583b;letter-spacing:.06em;
+}
+.ka-shop #listingDetailSection .ka-choice-summary>div{gap:7px;margin:8px 0 0;}
+.ka-shop #listingDetailSection .ka-choice-tag{
+  border:1px solid #cfdccf;background:#fff;gap:5px;padding:7px 8px;border-radius:7px;
+}
+.ka-shop #listingDetailSection .ka-choice-tag small{font-size:11px;color:#4f6656;}
+.ka-shop #listingDetailSection .ka-choice-tag b{font-size:13px;font-weight:800;color:#1b4934;}
+.ka-shop #listingDetailSection .ka-watch-inline{background:#fff;border-color:var(--ka-detail-edge);border-radius:11px;}
+.ka-shop #listingDetailSection .ka-watch-inline h4{font-size:16px;}
+.ka-shop #listingDetailSection .ka-watch-hint,.ka-shop #listingDetailSection .ka-watch-message{font-size:13px;}
+.ka-shop #listingDetailSection .ka-watch-inline-head{flex-wrap:wrap;}
+.ka-shop #listingDetailSection .ka-fact small{font-size:12px;color:#52665a;line-height:1.3;}
+
+.ka-shop #listingDetailSection .ka-quantity-panel {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:10px;align-items:center;
+}
+.ka-shop #listingDetailSection .ka-quantity-panel>div:first-child strong {font-size:17px;}
+.ka-shop #listingDetailSection .ka-quantity-panel small{font-size:12px;line-height:1.4;}
+.ka-shop #listingDetailSection .ka-quantity-stepper{
+  border:1px solid #dce1d8;background:#f4f6f3;border-radius:10px;
+}
+.ka-shop #listingDetailSection .ka-quantity-stepper button {
+  width:44px; height:44px; min-width:44px; font-size:22px;
+}
+.ka-shop #listingDetailSection .ka-quantity-stepper output {min-width:30px;font-size:15px}
+.ka-shop #listingDetailSection .ka-quantity-total{padding-top:11px;border-color:#e3e6de}
+.ka-shop #listingDetailSection .ka-quantity-total>strong{font-size:21px;color:var(--ka-detail-deep)}
+.ka-shop #listingDetailSection .ka-quantity-total>span{font-size:13px;}
+.ka-shop #listingDetailSection .ka-fact-grid{gap:8px}
+.ka-shop #listingDetailSection .ka-fact{
+  padding:10px;min-width:0;background:#f5f6f1;border:0;border-radius:8px;
+}
+.ka-shop #listingDetailSection .ka-fact strong{font-size:13px;line-height:1.3}
+.ka-shop #listingDetailSection .ka-spec-list{margin-top:8px}
+.ka-shop #listingDetailSection .ka-spec-list>div{
+  font-size:14px;line-height:1.45;gap:12px;padding:10px 8px;
+  border-bottom:1px solid #e9e9e2;border-radius:0;
+}
+.ka-shop #listingDetailSection .ka-spec-list>div:nth-child(odd){background:#f6f7f3}
+.ka-shop #listingDetailSection .ka-spec-list dt{color:#4c6054;}
+.ka-shop #listingDetailSection .ka-spec-list dd{color:#163c2e;}
+.ka-shop #listingDetailSection .trust-delivery-block{
+  margin:4px 0 0;padding:12px;background:#eff4ed;border:0;border-radius:9px;gap:9px;
+}
+.ka-shop #listingDetailSection .trust-badge{
+  color:#184c3a;border:1px solid #ccddcb;background:#fff;font-size:12px;
+  border-radius:7px;white-space:normal;text-align:center;
+}
+.ka-shop #listingDetailSection .delivery-line{font-size:13px;line-height:1.5;color:#3d594a;}
+.ka-shop #listingDetailSection .seller-card-block{margin:2px 0 0;border:0;background:#f5f6f2;padding:12px;border-radius:9px;}
+.ka-shop #listingDetailSection .seller-card-block .seller-chip{font-size:14px;}
+.ka-shop #listingDetailSection .seller-card-block .btn{min-height:44px;}
+/* Buyer feedback: readable data, not promotional graphics. */
+.ka-shop #listingDetailSection .ka-feedback-card{
+  background:#fff;border:1px solid var(--ka-detail-edge);border-radius:13px;
+  margin:12px 0;padding:18px;scroll-margin-top:54px;
+}
+.ka-shop #listingDetailSection .ka-fb-kicker{color:#8b482d;font-size:11px;letter-spacing:.09em;}
+.ka-shop #listingDetailSection .ka-feedback-card h4{
+  font-size:22px;line-height:1.24;letter-spacing:-.035em;color:#17382c;margin:3px 0 5px;
+}
+.ka-shop #listingDetailSection .ka-fb-sub,.ka-shop #listingDetailSection .ka-fb-status,
+.ka-shop #listingDetailSection .ka-fb-muted{font-size:13px;line-height:1.55;color:#4d6255}
+.ka-shop #listingDetailSection .ka-fb-summary{
+  display:grid;grid-template-columns:minmax(82px,0.75fr) minmax(0,2fr);
+  background:#f4f7f2;border:0;border-radius:10px;gap:14px;align-items:center;
+  padding:13px;margin:12px 0;
+}
+.ka-shop #listingDetailSection .ka-fb-score{align-items:flex-start;gap:3px}
+.ka-shop #listingDetailSection .ka-fb-score small{font-size:11px;color:#385d49;letter-spacing:.05em;}
+.ka-shop #listingDetailSection .ka-fb-score strong{font-size:clamp(36px,7vw,52px);font-weight:850;color:var(--ka-detail-green)}
+.ka-shop #listingDetailSection .ka-fb-score span{font-size:13px;font-weight:650;color:#385445;}
+.ka-shop #listingDetailSection .ka-fb-star-row{
+  min-height:31px;padding:3px 4px;grid-template-columns:32px minmax(0,1fr) 22px;gap:7px;
+}
+.ka-shop #listingDetailSection .ka-fb-star-row span {font-size:12px;line-height:1.25;color:#344a3b;}
+.ka-shop #listingDetailSection .ka-fb-track{height:9px;background:#e0e7dc;}
+.ka-shop #listingDetailSection .ka-fb-track i{background:#d64e22}
+.ka-shop #listingDetailSection .ka-fb-star-row[aria-pressed=true]{background:#dfeadf}
+.ka-shop #listingDetailSection .ka-fb-controls{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;
+  align-items:end;margin:12px 0 8px;
+}
+.ka-shop #listingDetailSection .ka-fb-field>span,
+.ka-shop #listingDetailSection .ka-fb-check{font-size:13px;color:#314d3e;}
+.ka-shop #listingDetailSection .ka-fb-field select,
+.ka-shop #listingDetailSection .ka-fb-field input,
+.ka-shop #listingDetailSection .ka-fb-field textarea{min-height:44px;font-size:14px;}
+.ka-shop #listingDetailSection .ka-fb-check{min-height:36px;gap:8px;grid-column:1/-1}
+.ka-shop #listingDetailSection .ka-fb-check input{width:16px;height:16px;}
+.ka-shop #listingDetailSection .ka-fb-status{margin:8px 0 10px;}
+.ka-shop #listingDetailSection .ka-fb-feed{gap:10px}
+.ka-shop #listingDetailSection .ka-fb-card{
+  padding:14px;background:#fff;border:1px solid #dfe4d9;border-radius:10px;
+}
+.ka-shop #listingDetailSection .ka-fb-meta{gap:7px 8px;align-items:center;}
+.ka-shop #listingDetailSection .ka-fb-stars{font-size:16px;letter-spacing:.015em;line-height:1.15;color:#ad441e}
+.ka-shop #listingDetailSection .ka-fb-proof{
+  font-size:12px;line-height:1.3;background:#e8f2e7;color:#225d43;padding:4px 7px;border-radius:6px;
+}
+.ka-shop #listingDetailSection .ka-fb-meta time{font-size:12px;color:#52665a;}
+.ka-shop #listingDetailSection .ka-fb-card h5{font-size:16px;margin:11px 0 4px;color:#183b2e;}
+.ka-shop #listingDetailSection .ka-fb-card p{font-size:14px;line-height:1.55;margin:4px 0 0;}
+.ka-shop #listingDetailSection .ka-fb-reply {
+  border:0;border-left:3px solid #90b39d;background:#f1f6ef;border-radius:0 8px 8px 0;
+  font-size:13px;padding:10px 12px;margin-top:12px;color:#264c38;
+}
+.ka-shop #listingDetailSection .ka-fb-engagement{
+  font-size:12px;gap:7px;align-items:center;color:#405d4b;
+}
+.ka-shop #listingDetailSection .ka-fb-engagement button,
+.ka-shop #listingDetailSection .ka-fb-write button,
+.ka-shop #listingDetailSection .ka-fb-pager button,
+.ka-shop #listingDetailSection .ka-qa-filter button{
+  min-height:44px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:700;
+}
+.ka-shop #listingDetailSection .ka-fb-pager{justify-content:space-between;margin:12px 0 0}
+.ka-shop #listingDetailSection .ka-fb-write{margin-top:14px;padding-top:12px}
+.ka-shop #listingDetailSection .ka-fb-write button{color:var(--ka-detail-green)}
+.ka-shop #listingDetailSection .ka-fb-write .ka-fb-send{color:#fff;background:var(--ka-detail-green)}
+/* Keep Q&A readable. Previous flex row squeezed the real textarea and button
+ * into single-character columns on narrow phones. The form now flows by row. */
+.ka-shop #listingDetailSection .ka-qa-filter{gap:6px;flex-wrap:wrap;margin:12px 0}
+.ka-shop #listingDetailSection .ka-qa-filter button{
+  flex:1 1 auto;white-space:normal;line-height:1.35;
+  border-color:#ccdbcf;
+}
+.ka-shop #listingDetailSection .ka-qa-filter button[aria-pressed=true]{
+  color:#fff;background:var(--ka-detail-green);border-color:var(--ka-detail-green);
+}
+.ka-shop #listingDetailSection .qa-list{display:grid;gap:10px}
+.ka-shop #listingDetailSection .qa-item {
+  background:#f7f8f3;border:1px solid #e5e9db;border-radius:10px;padding:12px;
+  font-size:14px;line-height:1.5;overflow-wrap:anywhere;
+}
+.ka-shop #listingDetailSection .qa-question,
+.ka-shop #listingDetailSection .qa-answer{display:grid;grid-template-columns:23px minmax(0,1fr);gap:7px;align-items:start;}
+.ka-shop #listingDetailSection .qa-question .qa-q-mark,
+.ka-shop #listingDetailSection .qa-answer .qa-a-mark{
+  width:23px;height:23px;display:grid;place-items:center;border-radius:6px;
+  color:#a83814;background:#ffebdc;font-size:13px;line-height:1;font-weight:850;
+}
+.ka-shop #listingDetailSection .qa-answer{background:#edf3eb;border-radius:8px;padding:9px;margin:10px 0 0;color:#244f38;}
+.ka-shop #listingDetailSection .qa-answer .qa-a-mark{color:#1c553b;background:#dcebdc;}
+.ka-shop #listingDetailSection .qa-meta{color:#4c6254;font-size:12px;margin:4px 0 0 30px;line-height:1.45;}
+.ka-shop #listingDetailSection #listingQaContent .qa-ask-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:8px 10px;align-items:center; margin:14px 0 0;min-width:0;
+}
+.ka-shop #listingDetailSection .qa-ask-row label{
+  grid-column:1/-1;font-size:14px;color:#214a36;font-weight:850;
+}
+.ka-shop #listingDetailSection .qa-ask-row textarea{
+  grid-column:1/-1;width:100%;min-width:0;min-height:104px;max-width:100%;
+  resize:vertical;padding:12px;background:#fff;border:1px solid #ccd9cc;
+  border-radius:9px;font:400 14px/1.5 var(--font-body);
+}
+.ka-shop #listingDetailSection .qa-ask-row small{min-width:0;font-size:12px;line-height:1.45;}
+.ka-shop #listingDetailSection .qa-ask-row button{
+  align-self:stretch!important;min-height:44px;min-width:78px;white-space:nowrap;
+  background:var(--ka-detail-green);border-color:var(--ka-detail-green);color:#fff;
+  font-weight:750;border-radius:9px;
+}
+.ka-shop #listingDetailSection .ka-strip-heading h3{
+  font-size:18px!important;line-height:1.3;letter-spacing:-.025em;
+}
+.ka-shop #listingDetailSection .ka-strip-heading button{min-height:40px;}
+/* Keep purchase actions in the existing DOM/keyboard order. The two
+ * wrappers become grid contents only when there is adequate space. */
+.ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-footer{
+  display:grid;gap:6px;align-items:center;
+  grid-template-columns:44px 44px minmax(0,1.5fr) minmax(0,1.06fr) minmax(0,1.16fr);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  background:#fff;border-top:1px solid #dcded5;
+  box-shadow:0 -4px 18px #27392512;
+}
+.ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-footer>div{display:contents!important;}
+.ka-shop #listingDetailSection .listing-detail-footer button{
+  min-width:0;min-height:44px;
+}
+.ka-shop #listingDetailSection .footer-icon-btn{
+  width:44px;height:44px;border:1px solid #dbe2d7;
+  border-radius:10px;color:var(--ka-detail-green);background:#fff;
+}
+.ka-shop #listingDetailSection .listing-detail-footer .btn{
+  min-height:44px;width:100%;white-space:normal;line-height:1.15;
+  padding:7px 8px;border-radius:10px!important;font-size:13px;font-weight:800;
+}
+.ka-shop #listingDetailSection .listing-detail-footer .btn-ochre {
+  background:var(--ka-detail-action)!important;border-color:var(--ka-detail-action)!important;color:#fff!important;
+}
+.ka-shop #listingDetailSection .listing-detail-footer .btn-option{background:#fff6ed;border-color:#e39a75;color:#9c3515;}
+.ka-shop #listingDetailSection .listing-detail-footer .btn-ghost{background:#fff;border-color:#ced8cd;color:#234f3d;}
+.ka-shop #listingDetailSection .listing-detail-footer button:disabled{opacity:.55;cursor:not-allowed;}
+.ka-shop #listingDetailSection .sticky-price-bar {
+  z-index:9; background:#fffdf9; border-bottom:1px solid #e7dfd4;
+  padding:9px 12px;min-height:42px;font-size:13px;
+}
+.ka-shop #listingDetailSection .sticky-price-bar .price{color:var(--ka-detail-deep);font-size:14px;font-weight:850;white-space:nowrap;}
+.ka-shop #listingDetailSection :where(button,select,input,textarea,a):focus-visible{
+  outline:3px solid #c64b1c;outline-offset:2px;
+}
+@media(min-width:900px){
+  .ka-shop #listingDetailSection.mobile-overlay-panel{
+    padding-inline:max(18px,calc((100vw - 1290px)/2));
+    background:#fff;
+  }
+  .ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-scroll{
+    display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+    gap:clamp(20px,2.3vw,34px);padding:20px 20px 26px;align-items:start;
+    scroll-padding-top:16px;
+  }
+  .ka-shop #listingDetailSection .ka-gallery-wrap{position:sticky;top:0}
+  .ka-shop #listingDetailSection .gallery-hero{aspect-ratio:1/1;max-height:calc(100dvh - 225px);min-height:240px;}
+  .ka-shop #listingDetailSection .ka-rich-item-detail{padding-top:0!important;}
+  .ka-shop #listingDetailSection .listing-detail-footer{
+    grid-template-columns:48px 48px minmax(0,1.8fr) minmax(0,1fr) minmax(0,1.2fr)!important;
+    padding:12px 20px!important;gap:10px!important;
+  }
+  .ka-shop #listingDetailSection .listing-detail-footer .btn{min-height:48px;font-size:15px;}
+  .ka-shop #listingDetailSection .footer-icon-btn{width:48px;height:48px;border-radius:10px;}
+  .ka-shop #listingDetailSection .ka-fb-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  .ka-shop #listingDetailSection .ka-fb-check{grid-column:auto;min-height:44px;}
+  .ka-shop #listingDetailSection .ka-feedback-card,
+  .ka-shop #listingDetailSection .ka-info-card,
+  .ka-shop #listingDetailSection .ka-option-block,
+  .ka-shop #listingDetailSection .detail-section{scroll-margin-top:16px;}
+}
+/* Phone view and narrow tablets: touch targets remain intact and price is
+ * above other product choices. At 360px and below, preserve a readable 2-row
+ * purchase layout rather than force 5 tiny actions into one row. */
+@media(max-width:899px){
+  .ka-shop #listingDetailSection.mobile-overlay-panel{padding:0;}
+  .ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-scroll{
+    display:block;padding:8px 11px 17px;scrollbar-gutter:auto;
+  }
+  .ka-shop #listingDetailSection .ka-gallery-wrap{position:static;}
+  .ka-shop #listingDetailSection .gallery-hero{
+    aspect-ratio:1.32;max-width:none;max-height:none;border-radius:14px;
+    margin:0;
+  }
+  .ka-shop #listingDetailSection .ka-rich-item-detail{padding:10px 0 0!important;}
+  .ka-shop #listingDetailSection .ka-rich-item-detail .ka-item-detail-title{font-size:24px;margin:0 0 5px;}
+  .ka-shop #listingDetailSection .ka-detail-breadcrumb{font-size:12px;margin-bottom:6px;}
+  .ka-shop #listingDetailSection .ka-price-panel{padding:10px 12px;grid-template-columns:minmax(0,1fr);gap:6px;margin:8px 0 10px;}
+  .ka-shop #listingDetailSection .ka-price-panel .listing-detail-price{font-size:clamp(24px,7.25vw,30px);}
+  .ka-shop #listingDetailSection .ka-item-availability{max-width:none;justify-content:flex-start;align-items:center;text-align:left;flex-wrap:wrap;flex-direction:row;}
+  .ka-shop #listingDetailSection .ka-detail-jumps button{min-height:44px;font-size:12px;padding:7px 6px;}
+  .ka-shop #listingDetailSection .ka-section-heading h4,
+  .ka-shop #listingDetailSection .ka-option-heading>span,
+  .ka-shop #listingDetailSection .detail-section-title{font-size:18px;}
+  .ka-shop #listingDetailSection .ka-info-card,.ka-shop #listingDetailSection .ka-option-block,
+  .ka-shop #listingDetailSection .ka-variant-selector,.ka-shop #listingDetailSection .detail-section,
+  .ka-shop #listingDetailSection .ka-quantity-panel,.ka-shop #listingDetailSection .listing-strip-block,
+  .ka-shop #listingDetailSection .ka-feedback-card{padding:14px;margin:10px 0;}
+  .ka-shop #listingDetailSection .ka-option-card{padding:9px;min-height:132px;gap:8px;}
+  .ka-shop #listingDetailSection .ka-option-card.selected{padding:8px;}
+  .ka-shop #listingDetailSection .ka-combination-main>img{width:34px;height:34px;}
+  .ka-shop #listingDetailSection .ka-combination-attrs{gap:6px 9px;}
+  .ka-shop #listingDetailSection .ka-combination-attrs small{font-size:11px;}
+  .ka-shop #listingDetailSection .ka-combination-attrs b{font-size:13px;}
+  .ka-shop #listingDetailSection .ka-fb-meta time{margin-left:auto;}
+  .ka-shop #listingDetailSection .ka-fb-card{padding:12px;}
+  .ka-shop #listingDetailSection .listing-detail-footer .btn{font-size:12px;line-height:1.2;padding:6px 5px}
+}
+@media(max-width:360px){
+  .ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-scroll{padding-inline:9px}
+  .ka-shop #listingDetailSection .gallery-hero{aspect-ratio:1.33;}
+  .ka-shop #listingDetailSection .ka-gallery-arrow{width:44px;height:44px;}
+  .ka-shop #listingDetailSection .ka-swatch-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px;}
+  .ka-shop #listingDetailSection .ka-detail-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+  .ka-shop #listingDetailSection .gallery-thumb{width:51px;height:51px;}
+  .ka-shop #listingDetailSection .ka-rich-item-detail .ka-item-detail-title{font-size:22px}
+  .ka-shop #listingDetailSection .ka-price-panel .listing-detail-price{font-size:24px}
+  .ka-shop #listingDetailSection .ka-option-card{min-height:128px;}
+  .ka-shop #listingDetailSection .ka-fb-summary{padding:9px;gap:7px;grid-template-columns:minmax(73px,.8fr) minmax(0,2fr);}
+  .ka-shop #listingDetailSection .ka-fb-star-row{grid-template-columns:27px minmax(0,1fr) 16px;gap:4px;}
+  .ka-shop #listingDetailSection .ka-fb-meta time{margin-left:0;flex:1 0 100%;}
+  .ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-footer{
+    display:flex;flex-direction:column;gap:4px;
+    padding:5px 9px calc(5px + env(safe-area-inset-bottom,0px));
+  }
+  .ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-footer>div{
+    display:flex!important;gap:5px!important;align-items:center;width:100%;
+  }
+  .ka-shop #listingDetailSection .listing-detail-footer .btn{font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .ka-shop #listingDetailSection .variant-swatch-btn,
+  .ka-shop #listingDetailSection .ka-option-card {transition:none;}
+}
+
+/* Scrolling into a section leaves clear space under the single sticky price
+ * bar. This supersedes duplicated legacy margins only inside the overlay. */
+.ka-shop #listingDetailSection .ka-option-block,
+.ka-shop #listingDetailSection .ka-variant-selector,
+.ka-shop #listingDetailSection .ka-option-card,
+.ka-shop #listingDetailSection .ka-info-card,
+.ka-shop #listingDetailSection .ka-seller-card,
+.ka-shop #listingDetailSection .ka-qa-card,
+.ka-shop #listingDetailSection .ka-feedback-card,
+.ka-shop #listingDetailSection .ka-clear-combo,
+.ka-shop #listingDetailSection .qa-ask-row textarea{
+  scroll-margin-top:8px;
+}
+/* Tablet: put the product itself beside the decision information, rather than
+ * requiring a screen-height gallery before showing price. Keep the existing
+ * sticky price indicator available on this intermediate viewport. */
+@media(min-width:680px) and (max-width:899px){
+  .ka-shop #listingDetailSection.mobile-overlay-panel .listing-detail-scroll{
+    display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+    align-items:start;gap:16px;padding:14px 16px 20px;
+  }
+  .ka-shop #listingDetailSection .ka-gallery-wrap{
+    position:sticky;top:0;min-width:0;
+  }
+  .ka-shop #listingDetailSection .gallery-hero{
+    aspect-ratio:1/1;max-height:calc(100dvh - 210px);
+  }
+  .ka-shop #listingDetailSection .ka-rich-item-detail{padding:0!important;}
+  .ka-shop #listingDetailSection #stickyPriceBar.visible{
+    display:flex;grid-column:1/-1;top:0;margin:0;
+  }
+  .ka-shop #listingDetailSection #stickyPriceBar.visible~.ka-gallery-wrap{top:54px;}
+  .ka-shop #listingDetailSection #stickyPriceBar>button{display:none;}
+  .ka-shop #listingDetailSection .listing-detail-footer .btn{font-size:14px;}
+}
+/* A hover is not a selected purchasable variant; only the true selection
+ * gets the strong orange border/check. Unavailable attributes stay legible. */
+@media(hover:hover){
+  .ka-shop #listingDetailSection .variant-swatch-btn:hover:not([aria-pressed=true]),
+  .ka-shop #listingDetailSection .ka-option-card:hover:enabled:not(.selected){
+    background:#f3f6f1;border-color:#86a290;
+  }
+}
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out{
+  color:#515a50;text-decoration:none!important;
+}
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out .ka-combination-attrs,
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out .ka-combination-attrs b,
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out .ka-combination-attrs small{
+  color:#515a50;text-decoration:none!important;
+}
+.ka-shop #listingDetailSection .ka-option-card.variant-sold-out .ka-combination-bottom strong{color:#515a50;}

@@ -1,0 +1,44 @@
+/* Listing Studio uses Amana's own shop palette; no site-wide selectors. */
+.ka-quality{background:var(--cream,#fff);border:1px solid var(--line,#dde4df);border-radius:17px;padding:clamp(14px,2.8vw,24px);margin:0 0 24px;color:var(--ink,#152029);text-align:left}
+.ka-quality *{box-sizing:border-box;min-width:0}
+.ka-quality h3{font-size:clamp(22px,3vw,28px);letter-spacing:-.045em;margin:4px 0}
+.ka-quality h4{font-size:19px;letter-spacing:-.03em;margin:0 0 5px}
+.ka-quality p{font-size:14px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.ka-quality h5{font-size:15px;margin:8px 0}
+.ka-quality .sq-kicker{font-size:10px;letter-spacing:.145em;font-weight:800;color:var(--ka-dark,#b63105)}
+.ka-quality .sq-chips,.ka-quality .sq-filter,.ka-quality .sq-pair{display:grid;gap:8px}
+.ka-quality .sq-chips{grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+.ka-quality button{border:1px solid var(--line,#dde4df);border-radius:9px;background:white;color:inherit;padding:9px 12px;font:inherit;font-weight:650;font-size:13px;min-height:44px;cursor:pointer}
+.ka-quality button:disabled{opacity:.55;cursor:default}
+.ka-quality button:hover:not(:disabled){border-color:var(--ka-green,#0e483f)}
+.ka-quality button.sq-chip{display:grid;text-align:left;gap:4px;padding:11px 9px}
+.ka-quality .sq-chip strong{font-size:22px;letter-spacing:-.045em}
+.ka-quality .sq-chip span{font-size:11px}
+.ka-quality button[aria-pressed=true]{background:#eef6f2;border-color:#8db5a1}
+.ka-quality summary{cursor:pointer;color:var(--ka-dark,#b63105);font-weight:700;padding:9px 0;min-height:44px}
+.ka-quality .sq-filter{grid-template-columns:1.3fr 1fr}
+.ka-quality label{display:grid;gap:5px;font-size:12px;color:var(--ink-soft,#535f66);font-weight:650;margin:8px 0}
+.ka-quality input,.ka-quality select,.ka-quality textarea{width:100%;min-width:0;background:white;border:1px solid var(--line,#dde4df);border-radius:8px;padding:10px;font:inherit;font-size:14px;color:var(--ink,#152029);min-height:44px}
+.ka-quality .sq-note,.ka-quality small{font-size:12px;line-height:1.45;color:var(--ink-soft,#535f66)}
+.ka-quality .sq-warn{color:#9a2e23;font-weight:700}
+.ka-quality .sq-list{list-style:none;padding:0;margin:6px 0}
+.ka-quality .sq-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;border-top:1px solid var(--line,#dde4df);padding:11px 0}
+.ka-quality .sq-list li>div{display:grid;gap:4px;overflow-wrap:anywhere}
+.ka-quality .sq-list li span{font-size:12px;color:var(--ink-soft,#535f66)}
+.ka-quality .sq-inspect-button{color:var(--ka-dark,#b63105)}
+.ka-quality .sq-actions{display:flex;gap:8px;margin-bottom:8px}
+.ka-quality .sq-inspector{background:var(--ka-back,#f6f7f9);border:1px solid var(--line,#dde4df);border-radius:12px;padding:14px;margin:14px 0 0;overflow-wrap:anywhere}
+.ka-quality .sq-review{white-space:pre-wrap;background:#fff0da;border-left:3px solid #b77b30;padding:10px;font-size:13px;margin:10px 0}
+.ka-quality .sq-status{font-weight:600}
+.ka-quality .sq-check,.ka-quality .sq-perf,.ka-quality .sq-edit{background:white;border-radius:10px;padding:12px;margin-top:12px}
+.ka-quality .sq-check ul{padding-left:20px;font-size:13px;line-height:1.5;margin:7px 0 10px}
+.ka-quality .sq-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.ka-quality .sq-facts>div{background:var(--ka-back,#f6f7f9);border:1px solid var(--line,#dde4df);border-radius:8px;padding:8px;overflow-wrap:anywhere}
+.ka-quality .sq-facts dt{font-size:11px;color:var(--ink-soft,#535f66)}
+.ka-quality .sq-facts dd{margin:5px 0 0;font-size:17px;font-weight:700}
+.ka-quality .sq-pair{grid-template-columns:1fr 1fr auto;align-items:end}
+.ka-quality .sq-pair button{margin-bottom:8px}
+.ka-quality .sq-preview{display:grid;gap:6px;background:#f0f7f3;color:var(--ink,#152029);border-radius:9px;margin:14px 0;padding:12px;white-space:pre-wrap}
+.ka-quality .sq-preview .sq-facts dd{font-size:13px}
+.ka-quality .sq-primary{background:var(--ka-green,#0e483f);color:white}
+@media(max-width:600px){.ka-quality .sq-filter,.ka-quality .sq-pair{grid-template-columns:1fr}.ka-quality .sq-facts{grid-template-columns:1fr 1fr}.ka-quality .sq-inspector{padding:9px}.ka-quality .sq-check,.ka-quality .sq-perf,.ka-quality .sq-edit{padding:10px}.ka-quality .sq-pair{gap:0;border-bottom:1px solid var(--line,#dde4df)}}

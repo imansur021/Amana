@@ -252,3 +252,6 @@
   0%,100%{ transform:translateY(0); }
   50%{ transform:translateY(-6px); }
 }
+
+/* Animation is optional: never hide essential cards when reduced motion is requested. */
+@media(prefers-reduced-motion:reduce){.market-card.anim-in,.my-listing-card.anim-in,.strip-card.anim-in{opacity:1!important;transform:none!important;animation:none!important}}

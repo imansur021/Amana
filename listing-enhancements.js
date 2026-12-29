@@ -100,6 +100,7 @@
      listing-detail photos into a tap-to-zoom viewer without
      touching how those photos are fetched or cached.
      --------------------------------------------------------- */
+  var lightboxReturnFocus=null,lightboxPreviousOverflow='';
   var lightboxState = { photos: [], index: 0, name: '', zoomed: false };
 
   function ensureLightboxRoot(){
@@ -109,6 +110,7 @@
     root.id = 'kaLightboxRoot';
     root.className = 'ka-lightbox';
     root.setAttribute('aria-hidden', 'true');
+    root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Product photo viewer');
     root.innerHTML =
       '<div class="ka-lightbox-backdrop" onclick="KAEnhancements.closeLightbox()"></div>' +
       '<button type="button" class="ka-lightbox-close" aria-label="Close" onclick="KAEnhancements.closeLightbox()">&times;</button>' +
@@ -118,7 +120,7 @@
         'ontouchmove="KAEnhancements.lightboxTouchMove(event)" ' +
         'ontouchend="KAEnhancements.lightboxTouchEnd(event)"></div>' +
       '<button type="button" class="ka-lightbox-nav next" aria-label="Next photo" onclick="KAEnhancements.navigateLightbox(1)">&#8250;</button>' +
-      '<div class="ka-lightbox-counter" id="kaLightboxCounter"></div>';
+      '<div class="ka-lightbox-toolbar"><button type="button" class="ka-lightbox-zoom" aria-pressed="false" onclick="KAEnhancements.toggleLightboxZoom()">Zoom in</button><div class="ka-lightbox-counter" id="kaLightboxCounter" aria-live="polite"></div></div>';
     document.body.appendChild(root);
     return root;
   }
@@ -128,22 +130,27 @@
   function openLightbox(photoUrls, startIndex, name){
     if(!photoUrls || !photoUrls.length) return;
     lightboxState.photos = photoUrls;
-    lightboxState.index = startIndex || 0;
+    lightboxState.index = Math.max(0,Math.min(photoUrls.length-1,Number(startIndex)||0));
     lightboxState.name = name || '';
     lightboxState.zoomed = false;
     var root = ensureLightboxRoot();
+    if(!root.classList.contains('open')){lightboxReturnFocus=document.activeElement;lightboxPreviousOverflow=document.body.style.overflow;}
     root.classList.add('open');
     root.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     renderLightboxFrame();
-    document.addEventListener('keydown', handleLightboxKeydown);
+    root.querySelector('.ka-lightbox-close').focus();
+    document.addEventListener('keydown', handleLightboxKeydown,true);
   }
 
   function closeLightbox(){
     var root = document.getElementById('kaLightboxRoot');
-    if(root){ root.classList.remove('open'); root.setAttribute('aria-hidden', 'true'); }
-    document.body.style.overflow = '';
-    document.removeEventListener('keydown', handleLightboxKeydown);
+    if(!root?.classList.contains('open'))return;
+    root.classList.remove('open');root.querySelector('#kaLightboxFrame').replaceChildren();
+    if(lightboxReturnFocus?.isConnected)lightboxReturnFocus.focus();
+    root.setAttribute('aria-hidden','true');
+    document.body.style.overflow=lightboxPreviousOverflow;
+    document.removeEventListener('keydown', handleLightboxKeydown,true);
   }
 
   function navigateLightbox(direction){
@@ -162,6 +169,7 @@
     lightboxState.zoomed = !lightboxState.zoomed;
     var img = document.getElementById('kaLightboxImg');
     if(img) img.classList.toggle('zoomed', lightboxState.zoomed);
+    var zoom=document.querySelector('.ka-lightbox-zoom');if(zoom){zoom.textContent=lightboxState.zoomed?'Zoom out':'Zoom in';zoom.setAttribute('aria-pressed',String(lightboxState.zoomed));}
   }
 
   function renderLightboxFrame(){
@@ -174,6 +182,8 @@
       ? '<video id="kaLightboxImg" src="' + esc(url) + '" controls playsinline autoplay></video>'
       : '<img id="kaLightboxImg" src="' + esc(url) + '" alt="' + safeName + '" ondblclick="KAEnhancements.toggleLightboxZoom()">';
     if(counter) counter.textContent = (lightboxState.index + 1) + ' / ' + lightboxState.photos.length;
+    var zoom=document.querySelector('.ka-lightbox-zoom');if(zoom){zoom.hidden=isVideoSrc(url);zoom.textContent='Zoom in';zoom.setAttribute('aria-pressed','false');}
+    document.querySelectorAll('.ka-lightbox-nav').forEach(b=>b.hidden=lightboxState.photos.length<2);
   }
 
   var lightboxTouch = { startX: 0, startY: 0, lastTap: 0, dragging: false };
@@ -211,9 +221,11 @@
   }
 
   function handleLightboxKeydown(e){
-    if(e.key === 'Escape') closeLightbox();
-    else if(e.key === 'ArrowLeft') navigateLightbox(-1);
-    else if(e.key === 'ArrowRight') navigateLightbox(1);
+    if(['Escape','ArrowLeft','ArrowRight','Tab'].includes(e.key))e.stopImmediatePropagation();
+    if(e.key==='Tab'){const nodes=[...document.querySelectorAll('#kaLightboxRoot button:not([hidden]),#kaLightboxFrame video')];const first=nodes[0],last=nodes[nodes.length-1];if(nodes.length&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last))){e.preventDefault();(e.shiftKey?last:first).focus();}return;}
+    if(e.key === 'Escape'){e.preventDefault();closeLightbox();}
+    else if(e.key === 'ArrowLeft'){e.preventDefault();navigateLightbox(-1);}
+    else if(e.key === 'ArrowRight'){e.preventDefault();navigateLightbox(1);}
   }
 
   var galleryIdCounter = 0;
@@ -283,6 +295,7 @@
     root.id = 'kaQuickViewRoot';
     root.className = 'ka-quickview';
     root.setAttribute('aria-hidden', 'true');
+    root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Product photo viewer');
     root.innerHTML =
       '<div class="ka-quickview-backdrop" onclick="KAEnhancements.closeQuickView()"></div>' +
       '<div class="ka-quickview-panel">' +
@@ -343,8 +356,11 @@
 
   function closeQuickView(){
     var root = document.getElementById('kaQuickViewRoot');
-    if(root){ root.classList.remove('open'); root.setAttribute('aria-hidden', 'true'); }
-    document.body.style.overflow = '';
+    if(!root?.classList.contains('open'))return;
+    root.classList.remove('open');root.querySelector('#kaLightboxFrame').replaceChildren();
+    if(lightboxReturnFocus?.isConnected)lightboxReturnFocus.focus();
+    root.setAttribute('aria-hidden','true');
+    document.body.style.overflow=lightboxPreviousOverflow;
     document.removeEventListener('keydown', handleQuickViewKeydown);
   }
 
@@ -373,8 +389,8 @@
   function sortListings(listings, sortBy){
     var arr = (listings || []).slice();
     switch(sortBy){
-      case 'price_asc': return arr.sort(function(a,b){ return (a.price_ngn||0) - (b.price_ngn||0); });
-      case 'price_desc': return arr.sort(function(a,b){ return (b.price_ngn||0) - (a.price_ngn||0); });
+      case 'price_asc': return global.KADiscovery?global.KADiscovery.sortByDisplayedPrice(arr):arr.sort(function(a,b){ return (a.price_ngn||0) - (b.price_ngn||0); });
+      case 'price_desc': return global.KADiscovery?global.KADiscovery.sortByDisplayedPrice(arr,true):arr.sort(function(a,b){ return (b.price_ngn||0) - (a.price_ngn||0); });
       case 'newest': return arr.sort(function(a,b){ return new Date(b.created_at||0) - new Date(a.created_at||0); });
       default: return arr;
     }
@@ -384,7 +400,7 @@
     filters = filters || {};
     return (listings || []).filter(function(l){
       if(filters.condition && filters.condition.length && filters.condition.indexOf(l.condition) === -1) return false;
-      if(filters.inStockOnly && !l.always_in_stock && !(l.stock_qty > 0)) return false;
+      if(filters.inStockOnly && !(global.KADiscovery?global.KADiscovery.available(l):(l.always_in_stock||l.stock_qty>0))) return false;
       if(filters.onSaleOnly && !(l.sale_end_at && new Date(l.sale_end_at).getTime() > Date.now())) return false;
       if(filters.minPrice != null && filters.minPrice !== '' && l.price_ngn < Number(filters.minPrice)) return false;
       if(filters.maxPrice != null && filters.maxPrice !== '' && l.price_ngn > Number(filters.maxPrice)) return false;
@@ -404,12 +420,13 @@
       '<div class="ka-af-row">' +
         '<label for="kaSortSelect">Sort by</label>' +
         '<select id="kaSortSelect" onchange="KAEnhancements.applyAdvancedFilters()">' +
-          '<option value="">Newest first</option>' +
+          '<option value="">Best match (or newest)</option>' +
+          '<option value="newest">Newest first</option>' +
           '<option value="price_asc">Price: Low to High</option>' +
           '<option value="price_desc">Price: High to Low</option>' +
         '</select>' +
       '</div>' +
-      '<div class="ka-af-row ka-af-conditions">' +
+      '<div class="ka-af-row ka-af-conditions" role="group" aria-label="Condition">' +
         conditions.map(function(c){
           return '<label class="ka-af-check"><input type="checkbox" value="' + esc(c.value) + '" class="ka-af-condition" onchange="KAEnhancements.applyAdvancedFilters()"> ' + esc(c.label) + '</label>';
         }).join('') +
@@ -422,6 +439,7 @@
   }
 
   var SORT_LABELS = {
+    newest: 'Newest first',
     price_asc: 'Price: Low to High',
     price_desc: 'Price: High to Low'
   };
@@ -519,25 +537,30 @@
   // A button represents one actual purchasable combination. This works
   // for colour/size as well as model, capacity and other seller attributes.
   function variantLabel(v) {
-    return Object.values(v.attributes || {}).join(' / ') || v.sku || 'Option';
+    return Object.values(v.attributes || {}).filter(Boolean).join(' / ') || v.sku || 'Option';
   }
   function renderBuyerVariantSelector(listing) {
     if (!listing.stock_variants?.length) return '';
-    return '<div class="ka-variant-selector" id="kaVariantSelector-'+esc(listing.id)+'">'+
-      '<div class="ka-variant-axis"><label>Choose an option</label><div class="variant-option-group">'+
-      listing.stock_variants.map(v => '<button type="button" aria-pressed="false" data-variant-id="'+esc(v.id)+
-        '" class="variant-option-btn'+(v.stock_qty>0?'':' variant-sold-out')+'" '+(v.stock_qty>0?'':'disabled')+
-        ' onclick="KAEnhancements.selectStockVariantById(this.dataset.variantId)">'+esc(variantLabel(v))+
-        ' · '+(v.stock_qty>0 ? ngn(v.price_ngn ?? listing.price_ngn) : 'Sold out')+'</button>').join('')+
-      '</div></div><div class="ka-variant-stock-line" role="status"></div></div>';
+    const U=global.KAItemUI;
+    const axes=U.axisNames(listing);
+    return '<section class="ka-option-block ka-variant-selector" id="kaVariantSelector-'+esc(listing.id)+'" aria-label="Available product options">'+
+      '<div class="ka-option-heading"><span>Choose an option</span><strong>'+listing.stock_variants.length+' combinations</strong></div>'+
+      '<p class="ka-option-help">'+(axes.length?'Options by '+esc(axes.join(', '))+'. ':'')+'Each card is a real seller-configured combination.</p>'+
+      U.filterHtml(listing)+
+      '<div class="variant-option-group" role="group" aria-label="Purchasable combinations">'+
+      listing.stock_variants.map(v=>{
+        const n=U.stock(v.stock_qty), available=n>0, attrs=U.attrEntries(v.attributes), pic=U.safePhotos(v.photo_urls)[0];
+        return '<button type="button" aria-pressed="false" data-variant-id="'+esc(v.id)+'" class="variant-option-btn ka-option-card'+(available?'':' variant-sold-out')+'" '+(available?'':'disabled')+' onclick="KAEnhancements.selectStockVariantById(this.dataset.variantId)">'+
+        '<span class="ka-combination-main">'+(pic?'<img src="'+esc(pic)+'" alt="" loading="lazy">':'')+'<span class="ka-combination-attrs">'+(attrs.length?attrs.map(([k,val])=>'<span><small>'+esc(U.label(k))+'</small><b>'+esc(val)+'</b></span>').join(''):'<b>'+esc(variantLabel(v))+'</b>')+'</span></span>'+
+        '<span class="ka-combination-bottom"><strong>'+ngn(v.price_ngn ?? listing.price_ngn)+'</strong><span class="ka-combination-stock '+(available?n<=3?'low':'in':'out')+'">'+(available?n+' in stock':'Sold out')+'</span><span class="ka-combination-check" aria-hidden="true">✓</span></span></button>'
+      }).join('')+'</div><div class="ka-variant-stock-line" role="status">Choose an available option to continue.</div></section>';
   }
-
   function selectStockVariantById(variantId) {
     const selector = document.querySelector('#listingDetailContent .ka-variant-selector');
     if (!selector) return;
     const listingId = selector.id.slice('kaVariantSelector-'.length);
     const listing = global.marketListingCache[listingId];
-    const variant = listing.stock_variants.find(v=>v.id===variantId && v.stock_qty>0);
+    const variant = listing?.stock_variants?.find(v=>v.id===variantId && v.stock_qty>0);
     if (!variant) return;
     selector.querySelectorAll('.variant-option-btn').forEach(btn=>{
       const chosen = btn.dataset.variantId===variantId;
@@ -545,14 +568,19 @@
       btn.setAttribute('aria-pressed',String(chosen));
     });
     selector.style.outline = '';
-    selector.querySelector('[role=status]').textContent = variant.stock_qty+' in stock';
-    document.querySelectorAll('#listingDetailContent .listing-detail-price,#stickyPriceBar .price')
-      .forEach(el=>el.textContent=ngn(variant.price_ngn ?? listing.price_ngn));
-    const color = variant.attributes.color;
-    if (color && listing.variants?.some(v=>v.color===color)) global.selectVariantColor(listingId, color);
+    selector.querySelector('[role=status]').textContent = 'Selected: '+variantLabel(variant)+' · '+variant.stock_qty+' in stock';
+    if(typeof global.onStockVariantSelected==='function')global.onStockVariantSelected(listing,variant);
+    else {
+      document.querySelectorAll('#listingDetailContent .listing-detail-price,#stickyPriceBar .price').forEach(el=>el.textContent=ngn(variant.price_ngn??listing.price_ngn));
+    }
+  }
+  function clearBuyerVariantSelection(listingId){
+    const selector=document.getElementById('kaVariantSelector-'+listingId);if(!selector)return;
+    selector.querySelectorAll('.variant-option-btn').forEach(btn=>{btn.classList.remove('selected');btn.setAttribute('aria-pressed','false');});
+    selector.querySelector('[role=status]').textContent='Choose an available option matching your selection.';
   }
   function getSelectedStockVariantId(listingId) {
-    return document.getElementById('kaVariantSelector-'+listingId)?.querySelector('[aria-pressed=true]')?.dataset.variantId || null;
+    return document.getElementById('kaVariantSelector-'+listingId)?.querySelector('.variant-option-btn[aria-pressed=true]')?.dataset.variantId || null;
   }
 
   function apiBase(){
@@ -566,25 +594,26 @@
     return data.variants || [];
   }
 
-  function optionForm(v, colors) {
+  function optionForm(v, listing) {
+    const U=global.KAItemUI, colors=listing.variants, axis=global.KasuwarAmana.itemDetailSchemaFor(listing.category,listing.subcategory).variantLabel||'Colour';
     const color = colors?.length
-      ? '<select name="color" aria-label="Colour"><option value="">All styles</option>'+
-        colors.map(x=>'<option>'+esc(x.color)+'</option>').join('')+'</select>'
-      : '<input aria-label="Colour" name="color" maxlength="80" placeholder="Colour">';
-    return '<form class="ka-option-row" data-variant="'+esc(v?.id || '')+'">'+
-      (v ? '<b>'+esc(variantLabel(v))+'</b>' : '<b>New option</b>'+color+'<input name="size" aria-label="Size" placeholder="Size" maxlength="80">')+
-      '<input name="stock_qty" type="number" aria-label="Stock" placeholder="Stock" step="1" min="0" max="1000000" required value="'+(v?.stock_qty ?? '')+'">'+
-      '<input name="price_ngn" type="number" aria-label="Price in naira" placeholder="Price ₦" step="1" min="1000" value="'+(v?.price_ngn ?? '')+'">'+
-      '<button class="btn btn-outline">'+(v?'Save':'Add')+'</button>'+
+      ? '<select name="color" aria-label="'+esc(axis)+'"><option value="">Not applicable</option>'+colors.map(x=>'<option>'+esc(x.color)+'</option>').join('')+'</select>'
+      : '<input aria-label="'+esc(axis)+'" name="color" maxlength="80" placeholder="'+esc(axis)+'">';
+    const extra=(n)=>'<div class="ka-extra-axis"><input name="axis_key_'+n+'" aria-label="Extra option name '+n+'" maxlength="40" placeholder="'+(n===1?'e.g. Storage':'e.g. Material')+'"><input name="axis_value_'+n+'" aria-label="Extra option value '+n+'" maxlength="80" placeholder="'+(n===1?'e.g. 128GB':'e.g. Cotton')+'"></div>';
+    return '<form class="ka-option-row ka-seller-stock-card" data-variant="'+esc(v?.id || '')+'">'+
+      (v ? '<b>'+esc(variantLabel(v))+'</b>' : '<b>Create a stock combination</b><div class="ka-stock-fields">'+color+'<input name="size" aria-label="Size" placeholder="Size (optional)" maxlength="80"></div>'+extra(1)+extra(2))+
+      '<div class="ka-stock-fields"><label><span>Quantity</span><input name="stock_qty" type="number" aria-label="Stock" placeholder="Stock" step="1" min="0" max="1000000" required value="'+(v?.stock_qty ?? '')+'"></label>'+
+      '<label><span>Price override (₦)</span><input name="price_ngn" type="number" aria-label="Price in naira" placeholder="Use item price" step="1" min="1000" value="'+(v?.price_ngn ?? '')+'"></label></div>'+
+      '<button class="btn btn-outline">'+(v?'Save stock':'Add combination')+'</button>'+
       (v?'<button type="submit" class="ka-option-delete" formnovalidate value="remove">Remove</button>':'')+
       '</form>';
   }
   function renderSellerVariantManager(listing) {
     const variants = listing.stock_variants || [];
-    return '<details class="ka-variant-manager" data-listing="'+esc(listing.id)+'"><summary>Stock options ('+
-      variants.length+')</summary><p>Set stock for each colour or size. Leave the price blank to use '+ngn(listing.price_ngn)+'.</p>'+
-      variants.map(v=>optionForm(v)).join('')+optionForm(null,listing.variants)+
-      '<div role="status"></div></details>';
+    return '<details class="ka-variant-manager" data-listing="'+esc(listing.id)+'"><summary>Manage stock options ('+
+      variants.length+')</summary><p>Add only real combinations buyers can choose, such as colour, size, storage or flavour. Set quantity and an optional different price. Leave the price blank to use '+ngn(listing.price_ngn)+'.</p>'+
+      variants.map(v=>optionForm(v,listing)).join('')+optionForm(null,listing)+
+      '<div role="status" aria-live="polite"></div></details>';
   }
 
   document.addEventListener('submit', async e=>{
@@ -600,16 +629,26 @@
     const auth = global.sellSession;
     if (!auth?.sessionToken) { status.textContent='Sign in again to manage options.'; return; }
     if (remove && !confirm('Remove this option?')) return;
-    const {color, size, stock_qty, price_ngn} = Object.fromEntries(new FormData(form));
-    if (!id && !color.trim() && !size.trim()) {
-      status.textContent='Enter a colour or size.';
-      return;
+    const fields = Object.fromEntries(new FormData(form));
+    const {stock_qty, price_ngn} = fields;
+    const attributes=Object.create(null);
+    if (!id) {
+      for(const key of ['color','size'])if(String(fields[key]||'').trim())attributes[key]=String(fields[key]).trim();
+      for(const n of [1,2]){
+        const k=String(fields['axis_key_'+n]||'').trim().toLowerCase().replace(/\s+/g,'_'),val=String(fields['axis_value_'+n]||'').trim();
+        if(!k&&!val)continue;
+        if(!/^[a-z][a-z0-9_]{0,39}$/.test(k)||['constructor','prototype','__proto__','color','size'].includes(k)||Object.hasOwn(attributes,k)||!val){
+          status.textContent='Complete each custom option with a unique name and value.';return;
+        }
+        attributes[k]=val;
+      }
+      if(!Object.keys(attributes).length){status.textContent='Enter at least one real product option.';return;}
     }
     const values = {stock_qty:Number(stock_qty), price_ngn:price_ngn ? Number(price_ngn) : null};
     let payload = {email:auth.email};
     if (!id) {
       payload.listing_id = listingId;
-      payload.variants = [{...values,attributes:{color:color.trim(),size:size.trim()}}];
+      payload.variants = [{...values,attributes}];
     } else if (!remove) Object.assign(payload,values);
     panel.setAttribute('aria-busy','true');
     status.textContent='Saving…';
@@ -665,6 +704,7 @@
     removeActiveFilterTag: removeActiveFilterTag,
     renderBuyerVariantSelector: renderBuyerVariantSelector,
     selectStockVariantById,
+    clearBuyerVariantSelection,
     getSelectedStockVariantId,
     fetchListingVariants,
     renderSellerVariantManager

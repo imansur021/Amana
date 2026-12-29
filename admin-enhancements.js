@@ -435,16 +435,16 @@
     const t = quickStats.today;
     const y = quickStats.yesterday;
     const cards = [
-      { label: 'Orders', value: formatNumber(t.orders), delta: deltaBadge(t.orders, y.orders) },
-      { label: 'Paid sales', value: formatCurrency(t.revenueNgn), delta: deltaBadge(t.revenueNgn, y.revenueNgn, formatCurrency) },
-      { label: 'Avg order value', value: formatCurrency(t.avgOrderValueNgn), delta: deltaBadge(t.avgOrderValueNgn, y.avgOrderValueNgn, formatCurrency) },
-      { label: 'Pending', value: formatNumber(t.pending), delta: deltaBadge(t.pending, y.pending) },
+      { icon:'package', label: 'Orders', value: formatNumber(t.orders), delta: deltaBadge(t.orders, y.orders) },
+      { icon:'wallet', label: 'Paid sales', value: formatCurrency(t.revenueNgn), delta: deltaBadge(t.revenueNgn, y.revenueNgn, formatCurrency) },
+      { icon:'stats', label: 'Avg order value', value: formatCurrency(t.avgOrderValueNgn), delta: deltaBadge(t.avgOrderValueNgn, y.avgOrderValueNgn, formatCurrency) },
+      { icon:'clock', label: 'Pending', value: formatNumber(t.pending), delta: deltaBadge(t.pending, y.pending) },
     ];
     return `
       <div class="admin-quickstats-grid">
         ${cards.map(c => `
           <div class="admin-quickstat-card">
-            <div class="admin-quickstat-label">${esc(c.label)}</div>
+            <div class="admin-quickstat-label"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#${c.icon}"/></svg>${esc(c.label)}</div>
             <div class="admin-quickstat-value">${c.value}</div>
             ${c.delta}
           </div>
@@ -456,10 +456,10 @@
   // ---- Activity feed ---------------------------------------------------
 
   const ACTIVITY_ICONS = {
-    order_placed: '🛒',
-    listing_submitted: '📝',
-    listing_approved: '✅',
-    listing_rejected: '❌',
+    order_placed: 'package',
+    listing_submitted: 'tag',
+    listing_approved: 'shield',
+    listing_rejected: 'close',
   };
 
   // "2m ago", "1h ago", "3d ago" — coarse relative time, recomputed each
@@ -478,17 +478,17 @@
     const items = (events || []).length
       ? events.map(e => `
           <div class="admin-activity-item">
-            <span><span class="admin-activity-icon">${ACTIVITY_ICONS[e.type] || '•'}</span>${esc(e.summary)}</span>
+            <span><span class="admin-activity-icon"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#${ACTIVITY_ICONS[e.type] || 'clock'}"/></svg></span>${esc(e.summary)}</span>
             <span class="admin-activity-time">${relativeTime(e.at)}</span>
           </div>
         `).join('')
       : '<div class="admin-activity-empty">No recent activity.</div>';
     return `
       <div class="admin-activity-feed${collapsed ? ' collapsed' : ''}" id="adminActivityFeedWrap">
-        <div class="admin-activity-header" data-activity-toggle>
+        <button type="button" class="admin-activity-header" data-activity-toggle aria-expanded="${!collapsed}">
           <span>Recent activity</span>
           <span class="chevron">▾</span>
-        </div>
+        </button>
         <div class="admin-activity-list">${items}</div>
       </div>
     `;
@@ -500,7 +500,7 @@
     container.innerHTML = renderActivityFeed(events, wasCollapsed);
     const feedEl = container.querySelector('.admin-activity-feed');
     const header = container.querySelector('[data-activity-toggle]');
-    if (header && feedEl) header.onclick = () => feedEl.classList.toggle('collapsed');
+    if (header && feedEl) header.onclick = () => header.setAttribute('aria-expanded',String(!feedEl.classList.toggle('collapsed')));
   }
 
   // ---- Auto-refresh controller -----------------------------------------

@@ -341,6 +341,7 @@
 <link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="admin.css">
 <meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="item-feedback.css">
 </head>
 <body class="ka-admin">
 <main id="login">
@@ -373,7 +374,7 @@
   </aside>
   <main class="admin-main" id="adminMain">
     <header class="admin-top">
-      <button id="adminSearch" type="button"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#search"/></svg> <span>Search orders, people, listings</span><kbd>Ctrl K</kbd></button>
+      <button id="adminSearch" type="button"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#search"/></svg> <span>Search<span class="search-detail"> orders, people, listings</span></span><kbd>Ctrl K</kbd></button>
       <button id="auditToggle" aria-expanded="false" type="button"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg> Audit log</button>
       <button id="mobileSignOut" type="button" aria-label="Sign out"><svg class="ka-icon" focusable="false" aria-hidden="true"><use href="assets/icons.svg#out"/></svg></button>
     </header>
@@ -386,12 +387,12 @@
     <section class="ka-worklist">
       <div class="toolbar">
         <div><h1 id="panelTitle">Orders</h1><span class="sub" id="countLabel" role="status">Loading…</span></div>
-        <button id="refreshQueue" type="button" class="ghost">Refresh</button>
+        <button id="refreshQueue" type="button" class="ghost"><svg class="ka-icon" aria-hidden="true"><use href="assets/icons.svg#refresh"/></svg> Refresh</button>
       </div>
       <div class="filters" id="filters"></div>
       <div id="queueMessage" role="status" hidden></div>
   <div id="ordersPanel"><div id="list"></div></div>
-  <div id="listingsPanel" style="display:none;"><div id="listingsBulkBar"></div><div id="listingsList"></div></div>
+  <div id="listingsPanel" style="display:none;"><details class="ka-admin-feedback" id="kaFeedbackAdmin"><summary>Buyer item reviews</summary><button type="button">Load pending reviews</button><div data-review-queue></div></details><div id="listingsBulkBar"></div><div id="listingsList"></div></div>
   <div id="sellersPanel" style="display:none;"><div id="sellersList"></div></div>
   <div id="ridersPanel" style="display:none;">
     <div id="riderApplicationsWrap" style="margin-bottom:16px; display:none;">
@@ -437,6 +438,7 @@
 
 <script src="kasuwaramana-shared.js"></script>
 <script src="admin-enhancements.js"></script>
+<script src="item-feedback-admin.js"></script>
 <script>
   // Point this at your deployed backend. Defaults to same-origin, which
   // works if this file is served by the backend itself; override if hosted
@@ -543,6 +545,8 @@
     return data;
   }
 
+  window.KAFeedbackAdmin.render(document.getElementById('kaFeedbackAdmin'),api);
+
   function renderFilters() {
     if (currentTab === 'orders') {
       const options = [{ label: 'All', value: null }, ...STATUSES.map(s => ({ label: s, value: s }))];
@@ -550,8 +554,12 @@
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.textContent = opt.label;
-        if (opt.value === currentFilter) btn.classList.add('active');
-        btn.onclick = () => { currentFilter = opt.value; loadOrders(); };
+        if (opt.value === currentFilter && (opt.value || !(claimedPaidOnly || disputedOnly || payoutOnly))) btn.classList.add('active');
+        btn.onclick = () => {
+          currentFilter = opt.value;
+          if (!opt.value) claimedPaidOnly = disputedOnly = payoutOnly = false;
+          loadOrders();
+        };
         el.filters.appendChild(btn);
       });
       const claimBtn = document.createElement('button');
@@ -596,13 +604,17 @@
     } else {
       el.filters.innerHTML = '';
     }
+    if (['orders','listings','sellers'].includes(currentTab)) {
+      for (const btn of el.filters.querySelectorAll('button')) {
+        btn.setAttribute('aria-pressed',String(btn.classList.contains('active')));
+      }
+    }
   }
 
 
   function switchTab(tab) {
     queueVersion++;
     document.getElementById('queueMessage').hidden = true;
-    document.querySelectorAll('.tab').forEach(btn => btn.setAttribute('aria-current',String(btn.id.toLowerCase() === 'tab' + tab)));
     currentTab = tab;
     el.tabOrders.classList.toggle('active', tab === 'orders');
     el.tabListings.classList.toggle('active', tab === 'listings');
@@ -617,6 +629,10 @@
     el.customersPanel.style.display = tab === 'customers' ? 'block' : 'none';
     el.statsPanel.style.display = tab === 'stats' ? 'block' : 'none';
     renderFilters();
+    for (const btn of document.querySelectorAll('.admin-side .tab')) {
+      if (btn.classList.contains('active')) btn.setAttribute('aria-current','page');
+      else btn.removeAttribute('aria-current');
+    }
     el.panelTitle.textContent = tab === 'orders' ? 'Orders' : tab === 'listings' ? 'Listings' : tab === 'sellers' ? 'Sellers' : tab === 'riders' ? 'Riders' : tab === 'customers' ? 'Customers' : 'Reports';
     document.title = el.panelTitle.textContent + ' · Kasuwar Amana Admin';
     const selected = document.querySelector('.tab.active');
@@ -641,10 +657,20 @@
       : 'No orders yet.';
 
     if (!orders.length) {
-      el.list.innerHTML = '<div class="empty">Nothing here yet.</div>';
+      const filtered = currentFilter || claimedPaidOnly || disputedOnly || payoutOnly;
+      el.countLabel.textContent = '0 orders';
+      el.list.innerHTML = filtered
+        ? '<div class="empty">No orders match these filters.<br><button class="clear-filters" type="button">Show all orders</button></div>'
+        : '<div class="empty">New orders will appear here.</div>';
+      el.list.querySelector('.clear-filters')?.addEventListener('click',()=>el.filters.querySelector('button').click());
       return;
     }
 
+    const labels = document.createElement('div');
+    labels.className = 'order-headings';
+    labels.setAttribute('aria-hidden','true');
+    labels.innerHTML = '<span>Item and order ID</span><span>Buyer</span><span>Total</span><span>Order status</span><span>Payment</span>';
+    el.list.appendChild(labels);
     orders.forEach(order => {
       const isClaimedUnpaid = !!order.claimed_paid_at && order.payment_status === 'unpaid';
       const isMarketplace = order.order_type === 'marketplace';
@@ -1138,7 +1164,9 @@
       : 'No listings here.';
 
     if (!listings.length) {
-      el.listingsList.innerHTML = '<div class="empty">Nothing here yet.</div>';
+      el.listingsList.innerHTML = currentReviewFilter === 'pending_review'
+        ? '<div class="empty">All caught up. No listings need review.</div>'
+        : '<div class="empty">No listings in this view.</div>';
       return;
     }
 
@@ -1509,7 +1537,9 @@
       : 'No applications here.';
 
     if (!applications.length) {
-      el.sellersList.innerHTML = '<div class="empty">Nothing here yet.</div>';
+      el.sellersList.innerHTML = currentApplicationFilter === 'pending'
+        ? '<div class="empty">No seller applications are waiting for review.</div>'
+        : '<div class="empty">No sellers in this view.</div>';
       return;
     }
 
@@ -2296,6 +2326,7 @@
   }
 
   function logout() {
+    const feedbackQueue=document.querySelector('[data-review-queue]');if(feedbackQueue){feedbackQueue.dataset.session=String(Number(feedbackQueue.dataset.session||0)+1);feedbackQueue.replaceChildren();}
     queueVersion++;
     globalSearch.close();
     if (auditLogEl) { auditLogEl.remove(); auditLogEl = null; }
@@ -2306,8 +2337,9 @@
     sessionStorage.removeItem('kasuwaramana_admin_key');
     if (adminAutoRefresh) { adminAutoRefresh.stop(); adminAutoRefresh = null; }
     el.app.style.display = 'none';
-    el.login.style.display = 'block';
+    el.login.style.display = 'flex';
     el.keyInput.value = '';
+    el.keyInput.focus();
   }
 
   document.getElementById('adminLogin').onsubmit = async event => {

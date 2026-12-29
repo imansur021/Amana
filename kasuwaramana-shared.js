@@ -584,11 +584,11 @@
     }
     switch (order.payout_status) {
       case 'held':
-        return 'KasuwarAmana is holding this payment in escrow until you confirm the item has arrived.';
+        return 'This order shows funds held. Open order support for the current dispute window or contact support if you have concerns.';
       case 'released':
         return 'Payment has been released to the seller.';
       case 'refunded':
-        return 'This payment was refunded to you.';
+        return 'A refund is recorded for this order. Contact support if you need confirmation of the actual transfer.';
       default:
         return '';
     }
@@ -632,14 +632,14 @@
     var tier = sellerTier(seller);
     var ratingHtml = seller.avg_rating
       ? '<span class="rating' + (tier === 'top' ? ' tier-top' : '') + '">★' + seller.avg_rating.toFixed(1) + '</span>'
-      : '<span class="new-badge" title="No sales history yet">New</span>';
+      : '<span class="new-badge" title="No public seller rating yet">Unrated</span>';
     var verifiedHtml = seller.verified
-      ? '<span class="verified" title="Verified seller">✓</span>'
+      ? '<span class="verified" title="Approved seller with identity checked by marketplace staff">✓</span>'
       : '';
     return (
       '<div class="seller-chip">' +
         '<span class="avatar tier-' + tier + '" title="' +
-          (tier === 'top' ? 'Top-rated seller' : tier === 'rated' ? 'Rated seller' : 'New seller') +
+          (tier === 'top' ? 'Top-rated seller' : tier === 'rated' ? 'Rated seller' : 'Unrated seller') +
         '">' + sellerInitials(seller.display_name) + '</span>' +
         '<span class="name">' + name + '</span>' +
         ratingHtml +
@@ -708,71 +708,112 @@
     if (!entry || !entry.token) return null;
     var expiresAt = jwtExpiry(entry.token);
     if (expiresAt === null || expiresAt < Date.now() + 5 * 60 * 1000) {
-      delete store[key];
-      writeSessionStore(store);
+      // Do not discard the refresh credential when the access token expires.
+      // Keep the pair so an async caller can exchange it; no stale access JWT
+      // is ever returned to a synchronous caller.
+      if (!entry.refreshToken) {
+        delete store[key];
+        writeSessionStore(store);
+      }
       return null;
     }
     return entry.token;
   }
 
-  // Called right after a successful /auth/verify-otp — remembers the
-  // token so every later action for this email skips straight past the
-  // OTP step for as long as the token stays valid. refreshToken is
-  // optional (verify-otp/login responses include one) — when present it's
-  // stored alongside the access token so getValidSessionToken below can
-  // silently renew an expired access token without asking for a fresh OTP.
   function saveSessionToken(email, token, refreshToken) {
     var key = normalizeEmailKey(email);
     if (!key || !token) return;
     var store = readSessionStore();
     var existing = store[key] || {};
-    store[key] = { token: token, savedAt: Date.now(), refreshToken: refreshToken || existing.refreshToken };
+    // A new login must never accidentally inherit an older session's refresh
+    // token. Re-saving the very same access token can preserve its pair.
+    store[key] = { token: token, savedAt: Date.now(), refreshToken: refreshToken || (existing.token === token ? existing.refreshToken : undefined) };
     writeSessionStore(store);
   }
 
-  // Async counterpart to getSessionToken: if the stored access token is
-  // still good, returns it immediately (no network call). If it's expired
-  // or about to be, but a refresh token was saved for this email, calls
-  // POST /auth/refresh to silently get a new pair before falling back to
-  // asking the visitor to re-verify by OTP. Callers that can't await
-  // (e.g. code that must stay synchronous) should keep using
-  // getSessionToken and treat a null as "ask for OTP" like before — this
-  // is an opt-in upgrade for flows that can await it.
+  var refreshInFlight = Object.create(null);
+
   function getValidSessionToken(email, apiBase) {
     var key = normalizeEmailKey(email);
     if (!key) return Promise.resolve(null);
-    var existingToken = getSessionToken(email);
+    var existingToken = getSessionToken(key);
     if (existingToken) return Promise.resolve(existingToken);
+    if (refreshInFlight[key]) return refreshInFlight[key];
 
-    var store = readSessionStore();
-    var entry = store[key];
-    var refreshToken = entry && entry.refreshToken;
-    if (!refreshToken) return Promise.resolve(null);
+    function refreshOnce() {
+      // Re-read after acquiring a cross-tab lock: another tab may have
+      // already exchanged the credential while this tab was waiting.
+      var cached = getSessionToken(key);
+      if (cached) return Promise.resolve(cached);
+      var entry = readSessionStore()[key];
+      var refreshToken = entry && entry.refreshToken;
+      if (!refreshToken) return Promise.resolve(null);
 
-    return fetch((apiBase || '') + '/auth/refresh', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: refreshToken })
-    }).then(function(res) {
-      if (!res.ok) { delete store[key]; writeSessionStore(store); return null; }
-      return res.json();
-    }).then(function(data) {
-      if (!data || !data.ok || !data.token) { return null; }
-      saveSessionToken(email, data.token, data.refreshToken);
-      return data.token;
-    }).catch(function() { return null; });
+      return fetch((apiBase || '') + '/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: refreshToken })
+      }).then(function(res) {
+        if (!res.ok) {
+          // A failed/network-throttled refresh is not evidence that the
+          // session was revoked. Preserve it for a later retry.
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            var latest = readSessionStore();
+            if (latest[key] && latest[key].refreshToken === refreshToken) {
+              delete latest[key];
+              writeSessionStore(latest);
+            }
+          }
+          return null;
+        }
+        return res.json();
+      }).then(function(data) {
+        if (!data || !data.ok || !data.token || !data.refreshToken) {
+          return getSessionToken(key);
+        }
+        // Do not resurrect a signed-out browser or overwrite a newer login.
+        var latest = readSessionStore()[key];
+        if (!latest || latest.refreshToken !== refreshToken) return getSessionToken(key);
+        saveSessionToken(key, data.token, data.refreshToken);
+        return data.token;
+      }).catch(function() { return getSessionToken(key); });
+    }
+
+    var run = (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request)
+      ? navigator.locks.request('kasuwaramana-refresh:' + key, refreshOnce)
+      : refreshOnce();
+    refreshInFlight[key] = Promise.resolve(run).catch(function() { return null; }).finally(function() {
+      delete refreshInFlight[key];
+    });
+    return refreshInFlight[key];
   }
 
-  // Called on a 401/403 from the backend (token rejected server-side —
-  // expired, or signature no longer valid e.g. JWT_SECRET rotated) so the
-  // next attempt for this email falls back to asking for a fresh OTP
-  // instead of retrying a dead token forever.
+  // Clear local credentials on a definitive authorization failure.
   function clearSessionToken(email) {
     var key = normalizeEmailKey(email);
     if (!key) return;
     var store = readSessionStore();
     delete store[key];
     writeSessionStore(store);
+  }
+
+  // Explicit sign-out also asks the server to revoke the entire device
+  // session. Clear local state immediately so in-flight refresh can't restore
+  // it. The boolean return allows the UI to warn about an offline logout.
+  function logoutSession(email, apiBase, accessToken) {
+    var key = normalizeEmailKey(email);
+    if (!key) return Promise.resolve(true);
+    var entry = readSessionStore()[key] || {};
+    clearSessionToken(key);
+    var access = entry.token || accessToken;
+    if (!entry.refreshToken && !access) return Promise.resolve(true);
+    var headers = { 'Content-Type': 'application/json' };
+    if (access) headers.Authorization = 'Bearer ' + access;
+    return fetch((apiBase || '') + '/auth/logout', {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({ refreshToken: entry.refreshToken || '' }),
+      keepalive: true
+    }).then(function(res) { return res.ok || res.status === 401; }).catch(function() { return false; });
   }
 
   // ---- remembering *which* email to look a session up for ----
@@ -994,138 +1035,96 @@
       '</div></div>';
   }
 
-  // Builds the expandable, timestamped event log for one order — moved
-  // here from status.html so the seller dashboard can show the exact
-  // same step-by-step history a buyer sees, instead of a single raw
-  // status word. fmtFn lets a page use its own date formatting (e.g.
-  // status.html's terser no-year format for a compact list); defaults
-  // to this module's own fmtDate. waLinkFn is optional: a function that
-  // takes a plain-text message and returns a wa.me href (the same
-  // pattern app.html/index.html/rider.html already use for their own
-  // "Message Kasuwar Amana" links) — when supplied, the stalled-order
-  // note below renders as a real tappable link instead of plain text.
+  // Recorded fulfillment milestones. The order row has a current status and
+  // selected timestamps, not a full carrier event history. Never reconstruct
+  // missing scans, infer how long a stage lasted, or equate delivery with cash release.
   function timelineHTML(order, fmtFn, audience, waLinkFn) {
-    var fmt = fmtFn || fmtDate;
-    var asBuyer = audience === 'buyer'; // status.html passes this; seller/rider views don't
-    if (order.status === 'cancelled') {
-      return '<ul class="timeline" id="timeline-' + order.id + '">' +
-        '<li class="timeline-item cancelled-note-item">' +
-          '<div class="timeline-head"><span class="timeline-title">Order cancelled</span></div>' +
-          '<div class="timeline-desc">This order was cancelled. Message KasuwarAmana on WhatsApp if you have questions.</div>' +
-        '</li>' +
-        '<li class="timeline-item done">' +
-          '<div class="timeline-head"><span class="timeline-title">Order placed</span>' +
-            (order.created_at ? '<span class="timeline-time">' + fmt(order.created_at) + '</span>' : '') + '</div>' +
-          '<div class="timeline-desc">Order confirmed, seller was notified to prepare it.</div>' +
-        '</li>' +
-      '</ul>';
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+      });
     }
-
+    function parsed(v) {
+      if(typeof v !== 'string') return null;
+      var text = v.trim().replace(' ', 'T');
+      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?$/.test(text)) return null;
+      if(!/(?:Z|[+-]\d{2}:\d{2})$/.test(text)) text += 'Z';
+      var ms = Date.parse(text);
+      return Number.isFinite(ms) ? ms : null;
+    }
+    function timeLabel(ms) {
+      if(ms === null) return 'Time not recorded';
+      return new Intl.DateTimeFormat('en-NG', {
+        timeZone:'Africa/Lagos', day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false
+      }).format(ms) + ' WAT';
+    }
+    var status = String(order.status || '');
+    var paid = order.payment_status === 'paid';
+    var automatic = order.auto_confirmed === 1 || order.auto_confirmed === true;
+    var current = {
+      pending: paid ? 'Payment marked paid; awaiting processing' : 'Order placed; payment not confirmed',
+      ordered: 'Processing recorded',
+      shipped: 'Shipment recorded',
+      arrived: 'Arrival recorded',
+      cancelled: 'Order cancelled'
+    };
+    var currentDetail = {
+      pending: paid ? 'Order processing status has not advanced yet.' : 'Check your payment status. Do not pay again solely because an update is missing.',
+      ordered:'The order is marked processing. No exact preparation or collection time is promised.',
+      shipped:'The order is marked shipped. A current rider report, if one exists, is shown below.',
+      arrived: automatic ? 'Arrival was marked automatically by the system.' : 'The order is marked arrived. Receipt confirmation and payout are separate records.',
+      cancelled:'Cancellation alone does not confirm a refund. Prior recorded milestones may still appear below.'
+    };
+    if(status === 'ordered' && order.delivery_zone && order.seller_handoff_confirmed_at && !order.rider_status) currentDetail.ordered = 'Seller handoff is recorded; waiting for a rider pickup report.';
+    if(status === 'shipped' && order.delivery_zone && order.rider_status === 'delivered' && !order.buyer_arrival_confirmed_at) currentDetail.shipped = 'Rider reports delivery; buyer receipt confirmation has not been recorded. Confirm only after checking the item.';
+    if(status === 'shipped' && order.delivery_zone && order.buyer_arrival_confirmed_at && order.rider_status !== 'delivered') currentDetail.shipped = 'Buyer receipt confirmation is recorded; rider delivery has not been recorded.';
     var events = [];
+    function add(title,detail,timestamp) { events.push({title:title,detail:detail,ms:parsed(timestamp)}); }
 
-    if (order.status === 'arrived') {
-      events.push({
-        done: true,
-        title: 'Delivered',
-        time: order.arrived_at,
-        desc: (asBuyer ? 'You confirmed' : 'The buyer confirmed') + ' this order arrived. Payment has been released to the seller.'
-      });
+    if(order.created_at || order.id) add('Order placed','The order record was created.',order.created_at);
+    if(order.seller_handoff_confirmed_at) add('Seller handoff reported','Seller-side handoff confirmation is recorded.',order.seller_handoff_confirmed_at);
+    if(order.shipped_at || status === 'shipped') add('Shipment recorded','The marketplace records a shipment stage; no carrier scan is implied.',order.shipped_at);
+    var rider = {
+      picked_up:['Rider reported pickup','Latest rider update reports the item was collected.'],
+      en_route:['Rider reports being on the way','Latest rider update reports travel toward delivery. No exact arrival time is known.'],
+      delivered:['Rider marked delivered','Latest rider update reports delivery; this is separate from buyer receipt confirmation.']
+    };
+    if(Object.prototype.hasOwnProperty.call(rider,order.rider_status)) {
+      var r = rider[order.rider_status];
+      add(r[0],r[1],order.rider_status_updated_at);
     }
+    if(order.rider_issue_reported_at) add('Rider reported a delivery issue','A delivery issue is on record. Contact support if it remains unresolved.',order.rider_issue_reported_at);
+    if(order.buyer_arrival_confirmed_at) add('Buyer receipt confirmation recorded','The buyer submitted a receipt confirmation.',order.buyer_arrival_confirmed_at);
+    if(status === 'arrived') add('Order marked arrived',automatic ? 'The system marked arrival automatically.' : 'The marketplace records arrival; the source of this change is not inferred.',order.arrived_at);
+    if(!paid && order.claimed_paid_at) add('Payment claim recorded','A payment claim is recorded, but payment is not marked paid.',order.claimed_paid_at);
+    if(order.disputed_at) add('Order issue submitted','Issue recorded. No decision or refund receipt is implied.',order.disputed_at);
+    events.sort(function(a,b){return (b.ms === null ? -Infinity : b.ms) - (a.ms === null ? -Infinity : a.ms);});
 
-    if (order.rider_status && RIDER_STATUS_TIMELINE_LABELS[order.rider_status]) {
-      var rl = RIDER_STATUS_TIMELINE_LABELS[order.rider_status];
-      events.push({
-        done: true,
-        title: rl.title,
-        time: order.rider_status_updated_at,
-        desc: (asBuyer ? rl.desc : rl.desc.replace('Your order', 'This order').replace('the rider needs to reach you', 'the rider needs to reach the buyer')) + (order.rider_name ? ' Rider: ' + order.rider_name + (order.rider_phone ? ' · ' + order.rider_phone : '') + '.' : '')
-      });
+    function row(title,detail,ms,cls,showTime) {
+      return '<li class="timeline-item'+(cls?' '+cls:'')+'"><div class="timeline-head"><span class="timeline-title">'+esc(title)+'</span>'+
+        (showTime?'<span class="timeline-time">'+esc(timeLabel(ms))+'</span>':'')+'</div><div class="timeline-desc">'+esc(detail)+'</div></li>';
     }
-
-    if (order.shipped_at || order.status === 'shipped' || order.status === 'arrived') {
-      events.push({
-        done: true,
-        title: 'Shipped',
-        time: order.shipped_at,
-        desc: order.delivery_zone
-          ? (asBuyer ? 'The seller handed this order to a rider for delivery to ' : 'Handed to a rider for delivery to ') + deliveryZoneLabel(order.delivery_zone) + '.'
-          : (asBuyer ? 'The seller handed this order off for delivery.' : 'Handed off for delivery.')
-      });
+    var payment = paid ? 'Payment marked paid' : order.payment_status === 'unpaid' ? 'Payment not confirmed' : 'Payment status not reported';
+    var payout = {
+      held:['Seller payout held','Amana records the payout as held; seller payment is not released.'],
+      processing:['Seller payout processing','The payout is marked processing; transfer receipt is not confirmed.'],
+      released:['Seller payout marked released','Amana records payout release; this is not an independent bank receipt.'],
+      payout_failed:['Seller payout requires review','A payout problem is recorded. Contact support if unresolved.'],
+      refunded:['Refund status recorded','A refund bookkeeping status is recorded; it does not verify a returned amount or bank receipt.']
+    };
+    var html = '<ul class="timeline" aria-label="Recorded order tracking" id="timeline-'+esc(order.id)+'">'+
+      row(Object.prototype.hasOwnProperty.call(current,status)?current[status]:'Order status not reported',
+        Object.prototype.hasOwnProperty.call(currentDetail,status)?currentDetail[status]:'Refresh your order or contact support.',null,status==='cancelled'?'cancelled-note-item current':'current',false)+
+      row(payment,'Current payment record; an exact confirmation time is not supplied here.',null,'',false);
+    if(order.order_type==='marketplace' && Object.prototype.hasOwnProperty.call(payout,order.payout_status)) {
+      var p = payout[order.payout_status];
+      html += row(p[0],p[1],parsed(order.payout_released_at),'',order.payout_status==='released');
     }
-
-    if (order.status === 'ordered' || order.status === 'shipped' || order.status === 'arrived') {
-      events.push({
-        done: true,
-        title: 'Order confirmed',
-        time: null,
-        desc: 'The seller confirmed ' + (asBuyer ? 'your' : 'this') + ' order and is preparing the item.'
-      });
+    if(order.order_type!=='marketplace' && typeof order.tracking_number==='string' && order.tracking_number.trim()) {
+      html += row('Tracking reference on record',order.tracking_number.trim(),null,'',false);
     }
-
-    events.push({
-      done: true,
-      title: 'Order placed',
-      time: order.created_at,
-      desc: (asBuyer ? 'You placed this order and it was' : 'The order was placed and') + ' sent to the seller.'
-    });
-
-    var currentTitleByStatus = { pending: 'Order placed', ordered: 'Order confirmed', shipped: 'Shipped', arrived: 'Delivered' };
-    var currentTitle = currentTitleByStatus[order.status];
-    var markedCurrent = false;
-    events.forEach(function (e) {
-      if (!markedCurrent && e.title === currentTitle) { e.current = true; e.done = false; markedCurrent = true; }
-    });
-
-    // ---- "time in current stage" + stall flag ----
-    // A timeline that only shows *what* happened looks identical whether
-    // an order has been "Shipped" for 3 minutes or 3 hours — buyers have
-    // no way to tell if something's stuck without messaging support. We
-    // don't track a dedicated "stage entered at" timestamp for every
-    // status (no confirmed_at field exists), so we use the best
-    // available proxy per stage and a per-stage threshold past which we
-    // surface a gentle "taking longer than usual" note rather than
-    // leaving the buyer to guess.
-    var STAGE_STALL_THRESHOLD_MIN = { pending: 30, ordered: 120, shipped: 90 };
-    var stageStartedAt = {
-      pending: order.created_at,
-      ordered: order.created_at,
-      shipped: order.rider_status_updated_at || order.shipped_at
-    }[order.status];
-    var stalled = false;
-    if (stageStartedAt && STAGE_STALL_THRESHOLD_MIN[order.status]) {
-      var startMs = new Date(String(stageStartedAt).replace(' ', 'T') + 'Z').getTime();
-      if (!isNaN(startMs)) {
-        var elapsedMin = (Date.now() - startMs) / 60000;
-        stalled = elapsedMin > STAGE_STALL_THRESHOLD_MIN[order.status];
-      }
-    }
-
-    return '<ul class="timeline" id="timeline-' + order.id + '">' +
-      events.map(function (e) {
-        var cls = 'timeline-item' + (e.current ? ' current' : (e.done ? ' done' : ''));
-        var elapsedLine = '';
-        if (e.current && stageStartedAt) {
-          if (stalled) {
-            var waMsg = 'Hi Kasuwar Amana, checking on order #' + order.id + ' — it\'s been at "' + e.title + '" since ' + timeAgo(stageStartedAt) + '. Could you give me an update?';
-            var waInner = 'message us on WhatsApp for an update';
-            var waHTML = (asBuyer && typeof waLinkFn === 'function')
-              ? '<a href="' + waLinkFn(waMsg) + '" target="_blank" rel="noopener">' + waInner + '</a>'
-              : waInner;
-            elapsedLine = '<div class="timeline-elapsed timeline-stalled">' +
-              'Taking longer than usual (last update ' + timeAgo(stageStartedAt) + ') — feel free to ' + waHTML + '.' +
-              '</div>';
-          } else {
-            elapsedLine = '<div class="timeline-elapsed">Last update: ' + timeAgo(stageStartedAt) + '.</div>';
-          }
-        }
-        return '<li class="' + cls + '">' +
-          '<div class="timeline-head"><span class="timeline-title">' + e.title + '</span>' +
-            (e.time ? '<span class="timeline-time">' + fmt(e.time) + '</span>' : '') + '</div>' +
-          '<div class="timeline-desc">' + e.desc + '</div>' +
-          elapsedLine +
-        '</li>';
-      }).join('') +
-    '</ul>';
+    html += events.map(function(e){return row(e.title,e.detail,e.ms,'done',true);}).join('');
+    return html+'</ul>';
   }
 
   // Short, imperative labels — this is the rider's own vocabulary for
@@ -1194,6 +1193,7 @@
     getValidSessionToken: getValidSessionToken,
     saveSessionToken: saveSessionToken,
     clearSessionToken: clearSessionToken,
+    logoutSession: logoutSession,
     rememberLastEmail: rememberLastEmail,
     getLastEmail: getLastEmail,
     clearLastEmail: clearLastEmail,

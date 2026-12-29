@@ -302,12 +302,15 @@
   .top-actions .email-label{ font-size:13px; color:var(--ink-soft); }
 </style>
 <link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="help-centre.css">
+<link rel="stylesheet" href="after-sales.css">
 </head>
 <body class="ka-secondary">
 
 <header class="site-header">
   <a class="ka-brand" href="./" aria-label="Kasuwar Amana home"><img src="assets/favicon.svg" alt="" width="42" height="42"><span>Kasuwar<span>Amana</span></span></a>
   <div class="header-links">
+    <button type="button" class="ka-help-link" data-ka-help-open="delivery"><span data-help-launch-text>Help centre</span></button>
     <a class='header-link' href='/'>Back to marketplace</a>
   </div>
 </header>
@@ -386,6 +389,8 @@
 
 
 <script src="kasuwaramana-shared.js"></script>
+<script src="after-sales.js"></script>
+<script src="help-centre.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* ================= config — match index.html ================= */
@@ -410,11 +415,11 @@ var session = { email:null, token:null };
 // other half, reading that back. If there's a remembered email but the
 // token's expired, still prefill the email field (not just leave it
 // blank) so at least the address doesn't need retyping, only the OTP.
-function tryAutoResumeSession(){
+async function tryAutoResumeSession(){
   var lastEmail = KasuwarAmana.getLastEmail('buyer');
   if(!lastEmail) return;
   document.getElementById('emailInput').value = lastEmail;
-  var cachedToken = KasuwarAmana.getSessionToken(lastEmail);
+  var cachedToken = await KasuwarAmana.getValidSessionToken(lastEmail, API_BASE);
   if(cachedToken){
     session.email = lastEmail;
     session.token = cachedToken;
@@ -480,7 +485,7 @@ async function handleEmailContinue(){
 
   // One session per device: if this browser already logged in and holds
   // an unexpired token, skip straight to the order list.
-  var cachedToken = KasuwarAmana.getSessionToken(email);
+  var cachedToken = await KasuwarAmana.getValidSessionToken(email, API_BASE);
   if(cachedToken){
     session.token = cachedToken;
     loadOrders(false);
@@ -546,7 +551,7 @@ async function handlePasswordLogin(){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Incorrect password.'); }
     session.token = data.token;
-    KasuwarAmana.saveSessionToken(session.email, data.token);
+    KasuwarAmana.saveSessionToken(session.email, data.token, data.refreshToken);
     loadOrders(false);
   }catch(err){
     errEl.textContent = err.message;
@@ -592,6 +597,7 @@ async function handleVerify(){
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || "That code doesn't match — try again."); }
     session.token = data.token;
+    KasuwarAmana.saveSessionToken(session.email, data.token, data.refreshToken);
 
     // Reset flow must end in a new password; signup flow can skip and
     // just fall back to a code again next time.
@@ -626,7 +632,8 @@ async function handleSetPassword(){
     });
     var data = await res.json();
     if(!res.ok){ throw new Error(data.error || 'Could not save that password.'); }
-    KasuwarAmana.saveSessionToken(session.email, session.token);
+    session.token = data.token || session.token;
+    KasuwarAmana.saveSessionToken(session.email, session.token, data.refreshToken);
     loadOrders(false);
   }catch(err){
     errEl.textContent = err.message;
@@ -803,8 +810,10 @@ function timelineHTML(order){
 
 function toggleTrackingTimeline(orderId, btnEl){
   var panel = document.getElementById('timeline-' + orderId);
+  if(!panel) return;
   var open = panel.classList.toggle('open');
   btnEl.classList.toggle('open', open);
+  btnEl.setAttribute('aria-expanded', String(open));
   btnEl.querySelector('.toggle-label').textContent = open ? 'Hide tracking details' : 'View tracking details';
 }
 
@@ -904,49 +913,6 @@ async function handleClaimPaid(orderId, file, clickedEl){
 
 // Toggles the dispute textarea open for one order card. Only one open at a
 // time in practice since the button disappears once the form is shown.
-function showDisputeForm(orderId){
-  var el = document.getElementById('disputeForm-' + orderId);
-  if(el) el.style.display = 'block';
-  var btn = document.getElementById('disputeLink-' + orderId);
-  if(btn) btn.style.display = 'none';
-}
-
-function hideDisputeForm(orderId){
-  var el = document.getElementById('disputeForm-' + orderId);
-  if(el) el.style.display = 'none';
-  var btn = document.getElementById('disputeLink-' + orderId);
-  if(btn) btn.style.display = 'block';
-}
-
-async function handleSubmitDispute(orderId, btnEl){
-  var textarea = document.getElementById('disputeReason-' + orderId);
-  var reason = textarea ? textarea.value.trim() : '';
-  var errEl = document.getElementById('disputeError-' + orderId);
-  if(errEl) errEl.textContent = '';
-
-  if(!reason){
-    if(errEl) errEl.textContent = 'Tell us briefly what was wrong with the item.';
-    return;
-  }
-
-  btnEl.disabled = true;
-  btnEl.textContent = 'Sending...';
-  try{
-    var res = await fetch(API_BASE + '/orders/' + orderId + '/dispute', {
-      method:'POST',
-      headers:{ 'Authorization':'Bearer ' + session.token, 'Content-Type':'application/json' },
-      body: JSON.stringify({ reason: reason })
-    });
-    var data = await res.json();
-    if(!res.ok){ throw new Error(data.error || 'Could not send that right now.'); }
-    fetchAndRenderOrders();
-  }catch(err){
-    if(errEl) errEl.textContent = err.message;
-    btnEl.disabled = false;
-    btnEl.textContent = 'Send to Kasuwar Amana';
-  }
-}
-
 // ---- Review widget (arrived orders, marketplace only) ----
 var pendingRatings = {}; // orderId -> selected star count, kept across re-renders within one session
 
@@ -994,6 +960,8 @@ async function handleSubmitReview(orderId, btnEl){
 
 function renderOrders(orders, isDemo){
   var listEl = document.getElementById('orderList');
+  var asDraft=window.KAAfterSales?KAAfterSales.snapshot(listEl):[];
+  var expandedTracking = new Set(Array.from(listEl.querySelectorAll('.timeline.open'),function(el){return el.id;}));
   // Every renderOrders() pass wipes and rebuilds orderList's innerHTML, which
   // detaches any existing rider-map containers from the DOM — the Leaflet
   // instances in riderMaps still reference those now-orphaned nodes, so
@@ -1041,35 +1009,20 @@ function renderOrders(orders, isDemo){
     // 'arrived' — same trust checkpoint the backend gates both on. Once
     // payout has moved past 'held' (released/refunded), disputing no
     // longer does anything through this route, so the button is hidden.
-    var disputeBlock = '';
-    if(!isDemo && isMarketplace && o.status === 'arrived'){
-      if(o.disputed_at){
-        disputeBlock = ''; // escrowNote already covers this via payoutNote()
-      }else if(o.payout_status === 'held'){
-        // Undo only makes sense for a real buyer tap, within the same
-        // short window the backend enforces — auto_confirmed orders (the
-        // system confirmed on their behalf after a shipping timeout) have
-        // no "undo" concept, since the buyer never made the claim in the
-        // first place; 'This isn't as described' is the correct button
-        // for those instead, same as after the undo window closes.
-        var minutesSinceArrival = o.arrived_at ? (Date.now() - new Date(o.arrived_at + 'Z').getTime()) / 60000 : Infinity;
-        var undoBlock = (!o.auto_confirmed && minutesSinceArrival <= UNDO_ARRIVAL_MINUTES_LABEL)
-          ? '<button class="small-link" onclick="handleUndoConfirmArrival(\'' + o.id + '\', this)">Undo (tapped by mistake)</button>'
-          : '';
-        disputeBlock = undoBlock +
-          '<button class="small-link dispute-link" id="disputeLink-' + o.id + '" onclick="showDisputeForm(\'' + o.id + '\')">This isn\'t as described</button>' +
-          '<div class="dispute-form" id="disputeForm-' + o.id + '" style="display:none;">' +
-            '<textarea id="disputeReason-' + o.id + '" placeholder="What was wrong with the item?" maxlength="1000"></textarea>' +
-            '<div class="inline-error" id="disputeError-' + o.id + '"></div>' +
-            '<div class="dispute-form-actions">' +
-              '<button class="btn btn-ochre" onclick="handleSubmitDispute(\'' + o.id + '\', this)">Send to Kasuwar Amana</button>' +
-              '<button class="btn" onclick="hideDisputeForm(\'' + o.id + '\')">Cancel</button>' +
-            '</div>' +
-          '</div>';
+      var disputeBlock = '';
+    if(!isDemo && isMarketplace && o.status === 'arrived' && !o.disputed_at && o.payout_status === 'held'){
+      var minutesSinceArrival = o.arrived_at ? (Date.now() - new Date(o.arrived_at + 'Z').getTime()) / 60000 : Infinity;
+      if(!o.auto_confirmed && minutesSinceArrival >= 0 && minutesSinceArrival <= UNDO_ARRIVAL_MINUTES_LABEL){
+        disputeBlock = '<button class="small-link" onclick="handleUndoConfirmArrival(\'' + o.id + '\', this)">Undo (tapped by mistake)</button>';
       }
     }
+    if(window.KAAfterSales){
+      disputeBlock += KAAfterSales.render(o, {demo:isDemo,supportHref:waLink('Hi Kasuwar Amana, I need help with an order.')});
+    } else {
+      disputeBlock += '<p>Order support is temporarily unavailable. <a href="terms.html#contact">Contact support</a>.</p>';
+    }
 
-    var reviewBlock = '';
+  var reviewBlock = '';
     if(!isDemo && isMarketplace && o.status === 'arrived'){
       if(o.review_id){
         reviewBlock = '<div class="review-submitted-note">You rated this seller ' + o.review_rating + ' / 5. Thanks for the feedback.</div>';
@@ -1204,16 +1157,20 @@ function renderOrders(orders, isDemo){
       receiptNote +
       claimBtn +
       stampsHTML(o.status) +
-      '<button type="button" class="tracking-toggle" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
+      '<button type="button" class="tracking-toggle" aria-expanded="false" onclick="toggleTrackingTimeline(\'' + o.id + '\', this)">' +
         '<span class="chev">&#9656;</span><span class="toggle-label">View tracking details</span>' +
       '</button>' +
       timelineHTML(o) +
-      payoutNote(o) +
+      (window.KAAfterSales && isMarketplace ? '' : payoutNote(o)) +
       confirmBtn +
       disputeBlock +
       reviewBlock +
       '</div>';
   }).join('');
+  listEl.querySelectorAll('.timeline').forEach(function(panel){
+    if(expandedTracking.has(panel.id) && panel.previousElementSibling?.matches('.tracking-toggle')) toggleTrackingTimeline(panel.id.slice(9),panel.previousElementSibling);
+  });
+  if(window.KAAfterSales){KAAfterSales.bind(listEl,function(){return {apiBase:API_BASE,token:session.token,refresh:fetchAndRenderOrders};});KAAfterSales.restore(listEl,asDraft);}
 
   scrollToDeepLinkedOrder();
   refreshAllChatUnreadDots();
@@ -1471,7 +1428,9 @@ async function refreshAllChatUnreadDots(){
 function handleLogout(){
   stopOrdersPolling();
   if(session.email){
-    KasuwarAmana.clearSessionToken(session.email);
+    KasuwarAmana.logoutSession(session.email, API_BASE, session.token).then(function(ok){
+      if(!ok) window.alert('Signed out on this device, but the server could not be reached to revoke the session. If you need to revoke all remaining sessions, reset your password from a trusted device when online.');
+    });
     KasuwarAmana.clearLastEmail('buyer');
   }
   session = { email:null, token:null, otpPurpose:'signup' };
@@ -1544,7 +1503,7 @@ async function checkPendingPaystackPayment(){
     return;
   }
 
-  var cachedToken = KasuwarAmana.getSessionToken(pending.email);
+  var cachedToken = await KasuwarAmana.getValidSessionToken(pending.email, API_BASE);
   if(!cachedToken){ tryAutoResumeSession(); return; } // session expired between leaving and coming back — fall back to normal auto-resume/login
 
   session.email = pending.email;
@@ -1558,6 +1517,12 @@ async function checkPendingPaystackPayment(){
   var verifyUrl = pending.groupId
     ? API_BASE + '/orders/group/' + pending.groupId + '/pay/verify'
     : API_BASE + '/orders/' + pending.orderId + '/pay/verify';
+  // A later checkout attempt must never overwrite the older reference
+  // returned by Paystack. Backend verifies reference ownership and amount.
+  var callbackQuery = new URLSearchParams(window.location.search);
+  var paymentReference = callbackQuery.get('reference') || callbackQuery.get('trxref');
+  if (paymentReference) verifyUrl += '?reference=' + encodeURIComponent(paymentReference);
+
 
   // Paystack's own confirmation can lag by a second or two right at the
   // callback moment, so one retry after a short pause before giving up
@@ -1596,13 +1561,13 @@ checkPendingPaystackPayment();
 // and briefly highlighted once the list renders, since "Your orders"
 // links to a specific order, not just the list in general.
 var deepLinkOrderId = null;
-(function autoLoginFromQueryParams(){
+(async function autoLoginFromQueryParams(){
   var params = new URLSearchParams(window.location.search);
   var email = normalizeEmailClient(params.get('email') || '');
   deepLinkOrderId = params.get('order') || null;
   if(!email) return;
 
-  var cachedToken = KasuwarAmana.getSessionToken(email);
+  var cachedToken = await KasuwarAmana.getValidSessionToken(email, API_BASE);
   if(!cachedToken) return; // no valid cached session — fall back to the normal login panel
 
   session.email = email;

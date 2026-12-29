@@ -1,0 +1,174 @@
+/* Customer/account and seller console visual system. No global storefront
+   selectors, commerce-state changes, or replacement of native input controls. */
+.ka-shop :is(#cartSection,#accountHubSection,#myOrdersSection,#myStoreSection){
+  --console-line:#e5ddd1;--console-paper:#fffefc;--console-green:var(--ka-green,#0e483f);
+  --console-ink:var(--ink,#152029);--console-soft:var(--ink-soft,#53616b);
+  --console-tint:#eef5f0;--console-radius:16px;color:var(--console-ink);
+}
+.ka-shop :is(#cartSection,#accountHubSection,#myOrdersSection,#myStoreSection) *{box-sizing:border-box}
+.ka-shop :is(#cartSection,#accountHubSection,#myOrdersSection,#myStoreSection) :is(button,input,select,summary):focus-visible{outline:3px solid #0b75b5;outline-offset:3px}
+.ka-shop #cartSection .cart-page-header{padding:3px 0 13px;margin-bottom:8px;border-bottom:1px solid var(--console-line)}
+.ka-shop #cartSection .cart-page-title{font-size:clamp(23px,3vw,31px);font-weight:850;letter-spacing:-.055em;line-height:1.12}
+.ka-shop #cartSection .cart-page-count{display:inline-block;margin-left:4px;padding:4px 8px;background:var(--console-tint);border-radius:20px;color:var(--console-green);font-size:13px;letter-spacing:0;font-weight:750;vertical-align:middle}
+.ka-shop #cartSection .cart-page-count:empty{display:none}
+.ka-shop #cartSection .cart-page-actions{gap:6px}
+.ka-shop #cartSection .cart-page-icon-btn{width:44px;height:44px;border:1px solid var(--console-line);background:var(--console-paper);border-radius:12px;margin:0;flex:none}
+.ka-shop #cartSection .cart-select-all-row{background:var(--console-paper);border:1px solid var(--console-line);border-radius:13px;padding:4px 8px;margin:0 0 10px;gap:4px;font-weight:700;color:var(--console-green)}
+.ka-shop #cartSection .cart-product-check{position:relative;width:44px;height:44px;margin:0;min-width:44px;flex-shrink:0;border:0;border-radius:10px;background:transparent}
+.ka-shop #cartSection .cart-product-check::before{content:"";width:22px;height:22px;border:1.5px solid #9baa9e;background:white;border-radius:7px;display:block}
+.ka-shop #cartSection .cart-product-check.checked::before{background:var(--console-green);border-color:var(--console-green)}
+.ka-shop #cartSection .cart-product-check.checked::after{content:"";position:absolute;top:17px;left:17px;width:10px;height:6px;background:none;border-radius:0;border:2px solid white;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.ka-shop #cartSection .cart-seller-group{background:white;padding:0;border:1px solid var(--console-line);border-radius:14px;overflow:hidden;box-shadow:0 3px 14px #352a1b09;margin-bottom:13px}
+.ka-shop #cartSection .cart-seller-group-header{background:#eef4ee;border-bottom:1px solid #e0e8de;min-height:60px;margin:0;padding:11px 12px;gap:8px;color:var(--console-green);font-size:14px}
+.ka-shop #cartSection .cart-seller-group-header input[data-cart-seller]{width:24px;height:24px;min-width:24px}
+.ka-shop #cartSection .ka-cart-seller-subtotal{font-size:12px;color:var(--console-green);overflow-wrap:anywhere}
+.ka-shop #cartSection .cart-product-card{display:grid;grid-template-columns:44px 94px minmax(0,1fr);gap:9px 12px;position:relative;padding:14px 13px;margin:0;border:0;border-radius:0;background:white;align-items:start}
+.ka-shop #cartSection .cart-product-card+.cart-product-card{border-top:1px solid var(--console-line)}
+.ka-shop #cartSection .cart-product-thumb-wrap{display:grid;place-items:center;width:94px;height:94px;border-radius:12px;background:#f1f4ef;overflow:hidden}
+.ka-shop #cartSection .cart-product-thumb{width:100%;height:100%;object-fit:cover;border-radius:0}
+.ka-shop #cartSection .cart-product-body{min-width:0}
+.ka-shop #cartSection .cart-product-name{font-size:15px;font-weight:750;line-height:1.35;display:block;overflow-wrap:anywhere;margin:0 0 3px}
+.ka-shop #cartSection .cart-product-price{color:var(--console-ink);font-size:18px;font-weight:850;line-height:1.2;overflow-wrap:anywhere;margin:0}
+.ka-shop #cartSection .ka-cart-line-total{color:var(--console-green);font-size:13px;font-weight:750;display:block;margin-top:5px}
+.ka-shop #cartSection .ka-cart-selection-summary{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;margin:8px 0;color:var(--console-soft);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.ka-shop #cartSection .ka-cart-selected-option{font-weight:700;color:var(--console-ink)}
+.ka-shop #cartSection .ka-cart-stock-fact{font-size:11px;font-weight:650;color:var(--console-green);background:var(--console-tint);padding:3px 7px;border-radius:6px}
+.ka-shop #cartSection .ka-stock-choice{min-height:44px;width:min(100%,350px);max-width:100%;margin:7px 0;background:#fbfcfa;border:1px solid #d6dfd5;border-radius:9px;color:var(--console-ink);font-size:13px}
+.ka-shop #cartSection .ka-line-actions{justify-content:space-between;align-items:center;margin-top:9px;gap:8px;flex-wrap:wrap}
+.ka-shop #cartSection .ka-stepper{height:44px;min-height:44px;border:1px solid #d7dfd6;border-radius:11px;gap:3px;background:white;overflow:visible}
+.ka-shop #cartSection .ka-stepper button{height:44px;width:44px;min-width:44px;min-height:44px;border-radius:9px;font-size:18px;color:var(--console-green)}
+.ka-shop #cartSection .ka-stepper button:disabled{opacity:.4}
+.ka-shop #cartSection .ka-stepper span{min-width:20px;font-weight:750;text-align:center}
+.ka-shop #cartSection .cart-product-remove{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;color:var(--console-soft);margin:0;font-weight:700;text-decoration:none;border-radius:9px}
+.ka-shop #cartSection .cart-product-remove:hover{color:#97292a;background:#fff2ef}
+.ka-shop #cartSection .ka-fee-info{border:1px solid #e5e7de;background:#f5f7f2;color:var(--console-soft);padding:12px 13px;border-radius:10px;font-size:12px;line-height:1.5;margin:0 0 12px}
+.ka-shop #cartSection .cart-page-footer{background:#153f34;color:white;border:1px solid #153f34;padding:15px;border-radius:15px;box-shadow:0 4px 18px #153f3430}
+.ka-shop #cartSection .cart-page-footer .btn-ochre{background:var(--ka-accent,#e84813);color:#fff;min-height:48px;border-radius:11px;font-weight:850;padding:10px 18px}
+.ka-shop #cartSection .cart-page-footer .label{color:#e0f2e9;font-size:12px;line-height:1.4}
+.ka-shop #cartSection .cart-page-footer .amount{font-size:clamp(21px,3vw,27px);font-weight:900;color:white;line-height:1.13;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ka-shop #cartSection .ka-empty-cart{border:1px solid var(--console-line);border-radius:14px;background:white;padding:35px 15px;width:100%;margin:14px 0}
+.ka-shop #cartSection .ka-empty-cart button{min-height:48px}
+.ka-shop #accountHubSection .account-hub-header{background:linear-gradient(125deg,#123b30,#1a5443);padding:clamp(18px,3vw,32px);border-radius:19px;margin:0 0 16px;gap:15px;color:white;box-shadow:0 5px 19px #173b3122}
+.ka-shop #accountHubSection .account-hub-avatar{width:56px;height:56px;border:1px solid #c4e0d1;background:#d9efe3;color:#174936;font-size:22px}
+.ka-shop #accountHubSection .ka-account-greeting{min-width:0;display:grid;gap:4px}
+.ka-shop #accountHubSection .ka-account-greeting small{font-size:10px;letter-spacing:.13em;font-weight:850;color:#d5eadb}
+.ka-shop #accountHubSection .account-hub-name{color:#fff;font-size:clamp(21px,3vw,27px);font-weight:850;letter-spacing:-.035em;overflow-wrap:anywhere;line-height:1.17}
+.ka-shop #accountHubSection .ka-account-greeting p{font-size:12px;color:#dcebe4;line-height:1.4;margin:1px 0 0}
+.ka-shop #accountHubSection .ka-account-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ka-shop #accountHubSection .account-hub-row{min-width:0;min-height:126px;margin:0;padding:12px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 6px;grid-template-rows:auto 1fr;align-items:start;border:1px solid var(--console-line);border-radius:14px;background:white;color:var(--console-ink);box-shadow:0 2px 10px #30271906}
+.ka-shop #accountHubSection .account-hub-row:hover{border-color:#a8c5ae;background:#fbfdfb}
+.ka-shop #accountHubSection .account-hub-row .icon{grid-area:1/1;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--console-tint);color:var(--console-green);font-size:19px}
+.ka-shop #accountHubSection .account-hub-row .ka-icon{width:21px;height:21px}
+.ka-shop #accountHubSection .account-hub-row .ka-account-tile-copy{grid-column:1/-1;grid-row:2;display:grid;gap:4px;font-size:14px;font-weight:780;line-height:1.2;overflow-wrap:anywhere}
+.ka-shop #accountHubSection .account-hub-row .ka-account-tile-copy small{font-size:11px;color:var(--console-soft);font-weight:500;line-height:1.35}
+.ka-shop #accountHubSection .account-hub-row .chev{position:absolute;top:17px;right:12px;font-size:19px;font-weight:500;color:#87988b;line-height:1}
+.ka-shop #accountHubSection .account-hub-row :is(.unread-badge,[data-watch-count]){grid-area:1/2;align-self:start;margin-right:14px;z-index:1;font-size:11px}
+.ka-shop #accountHubSection #accountHubSignOut{grid-column:1/-1;min-height:64px;color:#9a3232;border-color:#e5d7d1;text-align:left}
+.ka-shop #accountHubSection #accountHubSignOut .icon{display:inline-grid;vertical-align:middle;background:#fff1ef;color:#9a3232;margin-right:9px;width:33px;height:33px}
+.ka-shop #accountHubSection #accountHubSignOut .ka-account-tile-copy{display:inline-grid;vertical-align:middle}
+.ka-shop #myOrdersSection #myOrdersHeading{font-size:clamp(22px,3vw,30px)!important;font-weight:850;letter-spacing:-.055em;margin:0 0 13px!important}
+.ka-shop #myOrdersSection .ka-orders-centre{gap:12px}
+.ka-shop #myOrdersSection .ka-orders-intro{padding:18px;border-radius:15px;background:linear-gradient(120deg,#123b30,#1e5241);box-shadow:0 4px 14px #173a3121}
+.ka-shop #myOrdersSection .ka-orders-title{font-size:23px}
+.ka-shop #myOrdersSection .ka-orders-tab{min-height:44px;padding:10px 12px}
+.ka-shop #myOrdersSection .ka-orders-tabs{gap:6px;padding:3px 0}
+.ka-shop #myOrdersSection .ka-orders-search{min-height:48px;border:1px solid #c4d2c6}
+.ka-shop #myOrdersSection .ka-orders-card{border:1px solid var(--console-line);border-radius:14px;box-shadow:0 2px 12px #30271908;padding:17px}
+.ka-shop #myOrdersSection .ka-orders-card h4{font-size:16px;font-weight:780;line-height:1.3}
+.ka-shop #myOrdersSection .ka-orders-ref,.ka-shop #myOrdersSection .ka-orders-variant{font-size:12px;color:var(--console-soft)}
+.ka-shop #myOrdersSection .ka-orders-pill{padding:7px 9px;font-size:11px;line-height:1.25;border-radius:8px}
+.ka-shop #myOrdersSection .ka-orders-bottom{padding-top:13px;align-items:end}
+.ka-shop #myOrdersSection .ka-orders-amount strong{font-size:19px;font-weight:850;color:var(--console-green);font-variant-numeric:tabular-nums}
+.ka-shop #myOrdersSection .ka-orders-secondary{min-height:44px;border-radius:10px;font-weight:750}
+.ka-shop #myOrdersSection .ka-orders-card .ka-orders-secondary{background:#eef5f0;border-color:#d4e3d8}
+.ka-shop #myStoreSection>.small-link{display:inline-flex!important;align-items:center;min-height:44px;padding:8px 13px;background:white;border:1px solid var(--console-line);border-radius:11px;text-decoration:none;font-weight:750;color:var(--console-green)}
+.ka-shop #myStoreSection .ka-store-console-head{padding:19px 18px;background:var(--console-paper);border-radius:15px;border:1px solid var(--console-line);margin-bottom:14px}
+.ka-shop #myStoreSection .ka-store-console-head h3{font-size:clamp(24px,4vw,32px);letter-spacing:-.055em;margin:4px 0;font-weight:850}
+.ka-shop #myStoreSection .ka-store-console-head p{font-size:13px;line-height:1.5;margin:2px 0 0;color:var(--console-soft)}
+.ka-shop #myStoreSection .ka-console-eyebrow{color:var(--ka-dark,#b63105);font-size:10px;letter-spacing:.13em;font-weight:850}
+.ka-shop #myStoreSection .ka-seller-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 15px}
+.ka-shop #myStoreSection .ka-seller-workbench>.ka-inv,.ka-shop #myStoreSection .ka-seller-workbench>.ka-quality{margin:0;border:1px solid var(--console-line);border-radius:15px;min-width:0;box-shadow:0 3px 14px #352a1b08}
+.ka-shop #myStoreSection .ka-inv .ki-head{background:linear-gradient(120deg,#123b30,#205340);padding:16px}
+.ka-shop #myStoreSection .ka-inv .ki-head h3,.ka-shop #myStoreSection .ka-quality h3{font-size:22px;margin:3px 0 6px;letter-spacing:-.045em}
+.ka-shop #myStoreSection .ka-quality{padding:16px;background:#fffefc}
+.ka-shop #myStoreSection :is(.ka-inv .ki-tile,.ka-quality .sq-chip){min-height:68px;border-radius:10px;align-content:start;padding:10px}
+.ka-shop #myStoreSection :is(.ka-inv .ki-tile span,.ka-quality .sq-chip span){font-size:11px;line-height:1.35}
+.ka-shop #myStoreSection :is(.ka-inv,.ka-quality) :is(button,summary,select,input:not([type=checkbox])){min-height:44px}
+.ka-shop #myStoreSection .ka-inv .ki-row>input{width:23px;height:23px}
+.ka-shop #myStoreSection .ka-inv .ki-row{grid-template-columns:26px minmax(0,1fr) auto}
+.ka-shop #myStoreSection>.my-listings{padding:16px!important;border:1px solid var(--console-line)!important;border-radius:15px;background:white;margin:0 0 12px}
+.ka-shop #myStoreSection>.my-listings>h3{font-size:18px!important;font-weight:800}
+.ka-shop #myStoreSection .my-listing-card{padding:15px;border:1px solid var(--console-line);border-radius:12px;gap:8px;margin:11px 0}
+.ka-shop #myStoreSection .my-listing-card .name{font-size:15px;font-weight:750}
+.ka-shop #myStoreSection .my-listing-card :is(.btn,.restock-link,.price-edit-link,.tracking-toggle){min-height:44px}
+.ka-shop #myStoreSection .store-settings-card{min-width:0}
+@media(max-width:780px){
+ .ka-shop #cartSection .cart-product-card{grid-template-columns:44px 66px minmax(0,1fr);gap:7px 9px;padding:12px 8px}
+ .ka-shop #cartSection .cart-product-thumb-wrap{grid-column:2;grid-row:1 / 3;width:66px;height:66px}
+ .ka-shop #cartSection .cart-product-card>.cart-product-check{grid-column:1;grid-row:1 / 3}
+ .ka-shop #cartSection .cart-product-body{display:contents}
+ .ka-shop #cartSection .cart-product-name{grid-column:3;grid-row:1;margin:1px 0 0;font-size:14px}
+ .ka-shop #cartSection .cart-product-price{grid-column:3;grid-row:2;font-size:16px}
+ .ka-shop #cartSection .cart-product-body>:not(.cart-product-name):not(.cart-product-price){grid-column:2 / -1}
+ .ka-shop #cartSection .ka-stock-choice{width:100%;margin:0}
+ .ka-shop #cartSection .ka-cart-selection-summary{margin:3px 0}
+ .ka-shop #cartSection .ka-line-actions{margin-top:1px}
+ .ka-shop #cartSection .cart-page-footer-row{gap:9px;align-items:center}
+ .ka-shop #cartSection .cart-page-footer .label{font-size:11px}
+ .ka-shop #cartSection.mobile-overlay-panel .cart-page-footer{margin-top:auto;padding:12px}
+ .ka-shop #cartSection .cart-page-footer .btn-ochre{min-width:106px;padding:9px 13px}
+ .ka-shop #myStoreSection .ka-inv .ki-row{grid-template-columns:25px minmax(0,1fr)}
+ .ka-shop #myStoreSection .ka-seller-workbench>.ka-inv,.ka-shop #myStoreSection .ka-seller-workbench>.ka-quality{width:100%}
+}
+@media(max-width:360px){
+ .ka-shop #cartSection .cart-product-card{grid-template-columns:44px 54px minmax(0,1fr);gap:7px}
+ .ka-shop #cartSection .cart-product-thumb-wrap{width:54px;height:54px}
+ .ka-shop #accountHubSection .account-hub-row{padding:10px;min-height:122px}
+ .ka-shop #accountHubSection .account-hub-header{padding:15px;gap:10px}
+ .ka-shop #myOrdersSection .ka-orders-card{padding:12px}
+ .ka-shop #myOrdersSection .ka-orders-bottom{gap:7px}
+}
+@media(min-width:781px){
+ .ka-shop :is(#cartSection,#accountHubSection,#myOrdersSection,#myStoreSection){max-width:1120px}
+ .ka-shop #accountHubSection .ka-account-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .ka-shop #accountHubSection .account-hub-row{min-height:128px;padding:17px}
+ .ka-shop #myOrdersSection .ka-orders-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .ka-shop #myOrdersSection .ka-orders-group{grid-column:1/-1}
+ .ka-shop #myStoreSection .ka-seller-workbench{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .ka-shop #myStoreSection .ka-seller-workbench:has(details[open]){grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1060px){
+ .ka-shop #cartSection #cartList:has(.cart-page-footer){display:grid;grid-template-columns:minmax(0,1fr) minmax(242px,29%);gap:12px 20px;align-items:start}
+ .ka-shop #cartSection #cartList>:is(.cart-select-all-row,.cart-seller-group,.ka-cart-unavailable){grid-column:1;margin:0}
+ .ka-shop #cartSection #cartList>.ka-fee-info{grid-column:2;grid-row:1;margin:0}
+ .ka-shop #cartSection #cartList>.cart-page-footer{grid-column:2;grid-row:2;position:sticky;top:145px;bottom:auto;margin:0}
+ .ka-shop #cartSection .cart-page-footer-row{display:grid;gap:14px}
+ .ka-shop #cartSection .cart-page-footer .btn-ochre{width:100%}
+ .ka-shop #accountHubSection .ka-account-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Seller checkbox retains its native semantics with a 44px labelled hit area. */
+.ka-shop #cartSection .ka-cart-seller-toggle{display:grid;place-items:center;width:44px;height:44px;min-width:44px;margin:-4px 0;cursor:pointer;border-radius:9px}
+.ka-shop #cartSection .cart-page-footer .btn-ochre{justify-content:center}
+@media(max-width:460px){
+ .ka-shop #cartSection .cart-seller-group-header{display:grid;grid-template-columns:44px 18px minmax(0,1fr);gap:2px 7px;padding:8px}
+ .ka-shop #cartSection .ka-cart-seller-toggle{grid-row:1/3;grid-column:1}
+ .ka-shop #cartSection .cart-seller-group-header>svg{grid-row:1;grid-column:2}
+ .ka-shop #cartSection .ka-cart-seller-name{grid-row:1;grid-column:3;font-weight:800;line-height:1.3}
+ .ka-shop #cartSection .ka-cart-seller-subtotal{grid-row:2;grid-column:3;text-align:left;font-size:12px;font-weight:700}
+}
+/* Existing order/checkout modal close button and informational notification
+   placement. No dismissal, focus management, message or payment logic changes. */
+.ka-shop #orderModal>.modal-close{display:grid;place-items:center;width:44px;height:44px;min-height:44px;min-width:44px;border:1px solid #dcded7;background:#fff;color:#19392f;border-radius:11px;font-size:26px;right:12px;top:12px;line-height:1;z-index:3;cursor:pointer;padding:0}
+.ka-shop #orderModal>#modalBody{padding-top:16px}
+.ka-shop :is(#orderOverlay.open,#orderModal) :is(button,input,select,textarea):focus-visible{outline:3px solid #0b75b5;outline-offset:2px}
+.ka-shop:has(#orderOverlay.open) #toast-container{top:auto;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:none}
+.ka-shop:has(#orderOverlay.open) #toast-container .toast,.ka-shop.cart-footer-visible #toast-container .toast{pointer-events:none}
+@media(max-width:780px){
+ .ka-shop.cart-footer-visible:not(:has(#orderOverlay.open)) #toast-container{top:auto;bottom:calc(176px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:calc(100% - 20px);transform:none;padding:0}
+}
+
+/* Keep focused controls above the visible mobile nav; cart also has sticky subtotal. */
+@media(max-width:780px){
+ .ka-shop #panelMarket>.mobile-overlay-panel:not(#listingDetailSection):not(#cartSection){scroll-padding-block-end:calc(80px + env(safe-area-inset-bottom, 0px))}
+ .ka-shop #cartSection.mobile-overlay-panel{scroll-padding-block-end:calc(200px + env(safe-area-inset-bottom, 0px))}
+}

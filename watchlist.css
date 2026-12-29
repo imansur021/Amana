@@ -1,0 +1,35 @@
+/* Amana brand vocabulary: the existing orange, forest-green, cream and ink. */
+.ka-watch-inline{border:1px solid #e5ded2;border-radius:14px;background:#fffdf9;margin:12px 0;padding:14px;min-width:0}
+.ka-watch-inline-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ka-watch-kicker{font-size:10px;font-weight:800;letter-spacing:.07em;color:#8d3b17;display:block}
+.ka-watch-inline h4{font-size:15px;color:#193c31;margin:4px 0 0;font-weight:800}
+.ka-watch-hint,.ka-watch-message{font-size:12px;margin:8px 0;color:#5c625b;line-height:1.45;overflow-wrap:anywhere}
+.ka-watch-message:empty{display:none}
+.ka-watch-action,.ka-watch-secondary,.ka-watch-link,.ka-watch-close{min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-weight:750;font-size:13px;gap:6px;border-radius:9px;padding:9px 13px;cursor:pointer;text-decoration:none;line-height:1.3}
+.ka-watch-action{border:1px solid #163e32;background:#163e32;color:white}
+.ka-watch-action[aria-pressed=true]{background:#f0f7f2;color:#163e32}
+.ka-watch-action:disabled,.ka-watch-secondary:disabled{opacity:.57;cursor:not-allowed}
+.ka-watch-secondary,.ka-watch-link,.ka-watch-close{border:1px solid #ded6ca;background:#fff;color:#255044}
+.ka-watch-link{color:#a74316;background:transparent;border-color:#e5c9b8;white-space:normal}
+.ka-watch-inline :focus-visible,.ka-watch-dialog :focus-visible{outline:3px solid #c76429;outline-offset:3px}
+.ka-watch-dialog{border:0;border-radius:20px;width:min(620px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 24px);padding:0;overflow:auto;background:#f7f3eb;color:#192b25;box-shadow:0 20px 72px #132d2660}
+.ka-watch-dialog::backdrop{background:#112b23a6}
+.ka-watch-dialog-head{background:#173f34;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}
+.ka-watch-dialog-head .ka-watch-kicker{color:#f0c58b}
+.ka-watch-dialog-head h2{font-size:23px;line-height:1.15;margin:6px 0 0;font-weight:800}
+.ka-watch-dialog-head .ka-watch-close{background:transparent;color:#fff;border-color:#ffffff70}
+.ka-watch-privacy,.ka-watch-status{font-size:13px;line-height:1.5;margin:13px 18px;color:#506158}
+.ka-watch-toolbar{margin:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+.ka-watch-list{padding:0 18px 18px;display:grid;gap:10px}
+.ka-watch-empty{background:white;border:1px solid #e5ded2;border-radius:12px;padding:21px;color:#506158;line-height:1.5;margin:0}
+.ka-watch-card{background:#fffdf9;border:1px solid #e3dccf;border-radius:13px;padding:14px;min-width:0}
+.ka-watch-card h3{font-size:16px;line-height:1.3;margin:0;color:#203e33;overflow-wrap:anywhere}
+.ka-watch-option,.ka-watch-observation{font-size:13px;line-height:1.45;margin:6px 0 8px;color:#56655c;overflow-wrap:anywhere}
+.ka-watch-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.ka-watch-prices div{padding:9px;background:#f4f2ed;border-radius:8px;min-width:0}
+.ka-watch-prices dt{color:#626a61;font-size:11px;line-height:1.2}
+.ka-watch-prices dd{color:#883e17;font-size:16px;font-weight:800;margin:5px 0 0;overflow-wrap:anywhere}
+.ka-watch-difference{color:#183f33}
+.ka-watch-date{display:block;color:#657169;font-size:11px;line-height:1.5}
+.ka-watch-row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:390px){.ka-watch-dialog-head{padding:14px}.ka-watch-list{padding:0 12px 12px}.ka-watch-privacy,.ka-watch-status,.ka-watch-toolbar{margin-left:12px;margin-right:12px}.ka-watch-card{padding:12px}.ka-watch-prices dd{font-size:14px}}

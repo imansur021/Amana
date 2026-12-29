@@ -1,0 +1,14 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+global.KasuwarAmana=require('../kasuwaramana-shared.js');require('../item-detail-ui.js');require('../discovery.js');require('../smart-search.js');
+const S=global.KASearch;
+const phone={id:'1',item_name:'Demo Samsung smartphone',category:'electronics',subcategory:'mobile_phones',price_ngn:175000,stock_qty:2,stock_variants:[{id:'a',attributes:{storage:'256 GB',color:'Blue'},stock_qty:1}]};
+const caseItem={id:'2',item_name:'Demo phone case',category:'electronics',subcategory:'phone_accessories',price_ngn:2500,stock_qty:5};
+const cloth={id:'3',item_name:'Demo cotton shirt',category:'fashion',subcategory:'mens_clothing',price_ngn:5000};
+test('Normalization handles Hausa diacritics and attached units',()=>{assert.equal(S.normalize('Ƙwalliya 256GB'),'kwalliya 256 gb')});
+test('Typos including a transposition and one missing letter match',()=>{assert.equal(S.distanceOne('samsng','samsung'),true);assert.equal(S.distanceOne('smasung','samsung'),true);assert.equal(S.distanceOne('phone','motor'),false)});
+test('A typo finds a name and does not return unrelated stock',()=>assert.deepEqual(S.rank([phone,caseItem,cloth],'samsng').map(x=>x.id),['1']));
+test('Hausa phone alias finds real loaded category products',()=>assert.ok(S.rank([phone,caseItem,cloth],'waya').some(x=>x.id==='1')));
+test('Model specification and color search uses actual variant axes',()=>assert.deepEqual(S.rank([phone,caseItem,cloth],'blue 256GB').map(x=>x.id),['1']));
+test('Unknown numeric specs are not fuzzy matched',()=>assert.deepEqual(S.rank([phone,caseItem],'257 GB'),[]));
+test('Hausa category search maps to actual taxonomy and no fabricated category',()=>{assert.ok(S.categoryMatches('wayoyin hannu').some(x=>x.subcategory==='mobile_phones'));assert.equal(S.categoryMatches('xyzzy').length,0)});
+test('Empty and unrelated searches do not invent suggestions',()=>{assert.deepEqual(S.rank([phone],'zzz'),[]);assert.deepEqual(S.rank([phone],''),[])});

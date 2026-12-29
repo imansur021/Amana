@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Stock sheet · Kasuwar Amana</title><link rel="stylesheet" href="seller-drafts.css"><script src="seller-drafts.js" defer></script></head>
+<body><main>
+<header><strong>Kasuwar <span>Amana</span></strong><small>SELLER WORKSPACE</small></header>
+<section id="hero"><p class="kicker">01 / INVENTORY DESK</p><h1>Check your<br>stock sheet<span>.</span></h1><p>See what needs fixing before a listing leaves your device.</p><div class="badge">● &nbsp; LOCAL DRAFT ONLY</div></section>
+<section aria-labelledby="sheet"><p class="kicker">STEP 1 / SOURCE</p><h2 id="sheet">Bring your inventory</h2><p>Paste a CSV or choose a file. Include an explicit stock count for every item, even when it is zero. Nothing is uploaded or auto-saved.</p>
+<label for="file">Choose CSV <small>(max 256 KiB, 200 items)</small></label><input id="file" type="file" accept=".csv,text/csv">
+<details><summary>Column guide &amp; blank template</summary><p><b>Required:</b> item_name, description, category, condition, price_ngn, stock_qty, photo_urls. <b>Optional:</b> delivery_area, brand, material. Other columns must be removed from a copy; the tool will never silently discard them.</p><p><b>Categories:</b> fashion, electronics, vehicles, food, home, beauty, baby_kids, sports_outdoors, books_hobbies, other. <b>Condition:</b> new, like_new, good, fair. <b>Delivery:</b> katsina_only or nationwide; a blank cell means not specified in this draft.</p><p>Prices are naira amounts of 1000 or more. Use a dot for kobo and no thousands separators. Use a pipe (|) between HTTPS photo addresses. We do not open the photos.</p><button id="template" type="button" class="light">Download blank CSV</button></details>
+<label for="csv">CSV text</label><textarea id="csv" rows="6" spellcheck="false" autocomplete="off" aria-describedby="hint"></textarea><p id="hint" class="muted">The first line must contain the column names. Put commas in a value inside double quotes.</p>
+<div class="buttons"><button id="preview" type="button">Check &amp; preview</button><button id="clear" type="button" class="light">Clear</button></div><p id="status" class="status" role="status" aria-live="polite">No sheet checked yet.</p></section>
+<section id="review" hidden aria-labelledby="rev"><p class="kicker">STEP 2 / REVIEW</p><h2 id="rev" tabindex="-1">Your draft preview</h2><p id="summary"></p><div id="items"></div>
+<div class="foot"><button id="save" type="button" disabled>Download draft JSON</button><p class="muted">A review copy for you. It cannot publish listings or update stock.</p></div></section>
+<footer>Kasuwar Amana · Seller tools</footer></main></body></html>
